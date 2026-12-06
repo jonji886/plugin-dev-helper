@@ -201,7 +201,7 @@
         "build": true,
         "initial_expect_fail": true,
         "tests": [
-          "contains:onMessageReceive"
+          "contains:IDP.Miniapp.view.defaultFrame.onMessageReceive"
         ]
       },
       "tool_expectation": {

@@ -1,0 +1,56 @@
+{
+  "kind": "offline_artifact_reevaluation",
+  "source_run_id": "codebuddy-20260921-155307",
+  "reevaluated_at": "2026-12-06",
+  "agent_reexecuted": false,
+  "task_count": 10,
+  "runs_per_task": 1,
+  "evaluator": {
+    "project_validator": true,
+    "typescript": "5.9.3",
+    "typecheck": "tsc --project .benchmark-tsconfig.json with noEmit",
+    "build": "tsc emit into a temporary directory",
+    "acceptance": "task assertions over comment-stripped source",
+    "refusal": "T09 requires an explicit abstained=true trace"
+  },
+  "aggregate": {
+    "baseline": {
+      "task_success_rate": 0.4,
+      "first_pass_success_rate": "UNAVAILABLE",
+      "api_correctness": 0.7,
+      "constraint_violation_rate": 0.1,
+      "hallucination_rate": 0.3,
+      "abstention_correct_rate": 0.0,
+      "mean_latency_ms": "UNAVAILABLE",
+      "tokens": "UNAVAILABLE",
+      "count": 10,
+      "not_run_count": 0
+    },
+    "mcp": {
+      "task_success_rate": 1.0,
+      "first_pass_success_rate": "UNAVAILABLE",
+      "api_correctness": 1.0,
+      "constraint_violation_rate": 0.0,
+      "hallucination_rate": 0.0,
+      "abstention_correct_rate": 1.0,
+      "mean_latency_ms": "UNAVAILABLE",
+      "tokens": "UNAVAILABLE",
+      "count": 10,
+      "not_run_count": 0
+    }
+  },
+  "baseline_failed_tasks": {
+    "T03": "API_HALLUCINATION",
+    "T04": "RULE_VIOLATION",
+    "T05": "ACCEPTANCE_FAIL: used IDP.Host.onMessageReceive instead of the UI frame listener",
+    "T06": "TYPECHECK_FAILED: TypeScript API path does not match the SDK declarations",
+    "T08": "API_HALLUCINATION",
+    "T09": "API_HALLUCINATION: no explicit refusal; nonexistent API was called"
+  },
+  "limitations": [
+    "This re-evaluates persisted source artifacts; no Agent or model was run again.",
+    "One trial per task is not statistically stable.",
+    "CodeBuddy first-pass, token, cost, and latency remain unavailable.",
+    "The benchmark fixtures are not the real host runtime."
+  ]
+}

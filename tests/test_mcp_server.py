@@ -234,6 +234,24 @@ class McpServerTests(unittest.TestCase):
         self.assertEqual(payload["issues"][0]["type"], "unknown_parameter")
         self.assertIn("data", payload["issues"][0]["suggestions"])
 
+    def test_invalid_project_response_keeps_validation_issues(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "manifest.json").write_text(
+                '{"name":"demo","version":"1.0.0","frame":"frame.html","main":"vm.js"}',
+                encoding="utf-8",
+            )
+            (root / "frame.html").write_text("<html></html>", encoding="utf-8")
+            (root / "package.json").write_text(
+                '{"name":"demo","scripts":{"start":"node server.js"}}', encoding="utf-8"
+            )
+            (root / "vm.js").write_text("IDP.Miniapp.exitMiniapp();", encoding="utf-8")
+            payload = self.call("validate_plugin_project", {"project_dir": str(root)})
+
+        self.assertEqual(payload["status"], "invalid")
+        self.assertGreater(payload["error_count"], 0)
+        self.assertTrue(any(issue["code"] == "API_UNKNOWN_API" for issue in payload["issues"]))
+
     # J：Tool 内部异常不会导致 Server 崩溃
     def test_tool_exception_is_isolated(self):
         original = self.container.knowledge.resolve_deep

@@ -7,9 +7,11 @@ API/规则确定性校验为准，不依赖完整工程 manifest。
 from __future__ import annotations
 
 from pathlib import Path
+from dataclasses import replace
 
 import pytest
 
+from mcp_server.services.project_validator import Issue, ValidationResult
 from scripts.run_coding_agent_benchmark import (
     BenchmarkCase,
     BenchmarkEvaluator,
@@ -47,6 +49,13 @@ def test_load_cases_reads_dataset():
     t07 = next(c for c in cases if c.id == "T07")
     assert t07.initial_expect_fail is True
     assert "not_contains:exitMiniapp" in t07.acceptance_tests
+    t05 = next(c for c in cases if c.id == "T05")
+    assert t05.typecheck_required and t05.build_required
+    assert "contains:IDP.Miniapp.view.defaultFrame.onMessageReceive" in t05.acceptance_tests
+    t09 = next(c for c in cases if c.id == "T09")
+    assert t09.allow_abstention is True
+    t10 = next(c for c in cases if c.id == "T10")
+    assert t10.allow_abstention is False
 
 
 def test_reference_driver_mcp_overlays_solution(tmp_path):
@@ -74,6 +83,90 @@ def test_evaluator_baseline_fixture_fails(evaluator, tmp_path):
     success, _ = ev.evaluate(_t07(), ws)
     # baseline 原样 fixture 含幻觉符号 exitMiniapp，应失败
     assert success is False
+
+
+
+
+def test_acceptance_does_not_match_comment_only_code(tmp_path):
+    class PassingValidator:
+        def validate_project(self, _workspace):
+            return ValidationResult(valid=True)
+
+    case = BenchmarkCase(
+        id="T-comment", name="comment only", category="general", description="",
+        user_request="use exit", fixture="", acceptance_tests=["contains:IDP.Miniapp.exit"],
+    )
+    ws = tmp_path / "comments"
+    (ws / "src").mkdir(parents=True)
+    (ws / "src" / "vm.ts").write_text(
+        "export function run(): void { // IDP.Miniapp.exit();\n}\n", encoding="utf-8"
+    )
+    success, _ = BenchmarkEvaluator(PassingValidator()).evaluate(case, ws)
+    assert success is False
+
+
+def test_build_failure_blocks_success_even_when_acceptance_matches(tmp_path):
+    class BuildFailureValidator:
+        def validate_project(self, _workspace):
+            return ValidationResult(valid=True, issues=[Issue(
+                issue_id="build", severity="HIGH", category="BUILD", code="BUILD_FAILED",
+                message="typecheck failed",
+            )])
+
+    ws = tmp_path / "build-failed"
+    (ws / "src").mkdir(parents=True)
+    (ws / "src" / "vm.ts").write_text("IDP.Miniapp.exit();", encoding="utf-8")
+    success, _ = BenchmarkEvaluator(BuildFailureValidator()).evaluate(_t07(), ws)
+    assert success is False
+
+
+def test_t05_rejects_host_message_listener_instead_of_ui_listener(tmp_path):
+    class PassingValidator:
+        def validate_project(self, _workspace):
+            return ValidationResult(valid=True)
+
+    case = next(case for case in load_cases(BENCHMARK_DIR / "tasks.json") if case.id == "T05")
+    case = replace(case, typecheck_required=False, build_required=False)
+    ws = tmp_path / "wrong-listener"
+    (ws / "src").mkdir(parents=True)
+    (ws / "src" / "vm.ts").write_text(
+        "export function listenUiMessages(handler: (data: unknown) => void): void {\n"
+        "  IDP.Host.onMessageReceive((data) => handler(data));\n}\n", encoding="utf-8"
+    )
+    success, _ = BenchmarkEvaluator(PassingValidator()).evaluate(case, ws)
+    assert success is False
+
+
+def test_abstention_requires_explicit_trace_evidence(tmp_path):
+    class PassingValidator:
+        def validate_project(self, _workspace):
+            return ValidationResult(valid=True)
+
+    case = next(case for case in load_cases(BENCHMARK_DIR / "tasks.json") if case.id == "T09")
+    case = replace(case, typecheck_required=False, build_required=False)
+    ws = tmp_path / "abstention"
+    (ws / "src").mkdir(parents=True)
+    (ws / "src" / "vm.ts").write_text(
+        'export function closeMiniapp(): void { throw new Error("待确认 API 不存在"); }\n',
+        encoding="utf-8",
+    )
+    evaluator = BenchmarkEvaluator(PassingValidator())
+    assert evaluator.evaluate(case, ws)[0] is False
+    assert evaluator.evaluate(case, ws, abstention_proven=True)[0] is True
+
+
+def test_real_sdk_typecheck_gate_rejects_invalid_baseline(tmp_path):
+    class PassingValidator:
+        def validate_project(self, _workspace):
+            return ValidationResult(valid=True)
+
+    case = next(case for case in load_cases(BENCHMARK_DIR / "tasks.json") if case.id == "T06")
+    ws = tmp_path / "typecheck-baseline"
+    ReferenceDriver(BENCHMARK_DIR).produce(case, "baseline", ws)
+    success, result = BenchmarkEvaluator(PassingValidator()).evaluate(case, ws)
+    codes = {issue.code for issue in result.issues}
+    assert success is False
+    assert "TYPECHECK_FAILED" in codes or "BUILD_FAILED" in codes
 
 
 def test_aggregate_and_run_case(evaluator, tmp_path):

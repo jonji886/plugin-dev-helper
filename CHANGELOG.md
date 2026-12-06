@@ -15,6 +15,11 @@
 - 更新 `benchmark/README.md`：L2/L3 状态改为「已有真实轨迹 / 已执行（manual）」并记录真实 Baseline vs MCP 结果
 
 ### Changed
+- `validate_plugin_project` 现在扫描 manifest 指向的 build/dist 实际入口（其余生成依赖仍排除）；修复无效项目 MCP 响应错误读取 `error_count` 导致诊断丢失。
+- Coding Agent Benchmark 读取任务 typecheck/build 标记并执行真实 SDK TypeScript 检查/emit；构建失败阻断成功，注释不再满足源码断言，T05 校验完整 UI 消息通道，T09 拒答要求显式 trace。缺少源产物标 NOT_RUN 且不进成功率分母。
+- 对历史 CodeBuddy artifact 按新门禁离线重评：Baseline 4/10、MCP 10/10；未重新运行 Agent，结果另存 `benchmark/results/reevaluation-codebuddy-20261206.json`，原始历史文件不改。
+- LLM / 检索失败会返回结构化 `error_type`，API 指标不再把 fallback 错误答案记为成功；Badcase 晋升要求人工标准答案及正确来源，RAG Eval 与 Prompt A/B 共用回归集加载器。
+- 移除向量库导入时的强制 Hugging Face 离线默认；首次构建允许下载模型，缓存后可显式离线；本地与 CI 使用 `uv.lock`，Docker 使用从该锁导出的 hash-locked requirements 并单独固定 CPU Torch；Node engines 对齐锁定前端依赖。
 - `scripts/agent_drivers/reference.py` 承接原 harness 内 `ReferenceDriver`；旧 `ExternalDriver`（`--endpoint` stub）移除
 
 ### Added

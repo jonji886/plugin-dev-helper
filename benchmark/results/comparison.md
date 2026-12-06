@@ -10,7 +10,7 @@
 | L0 | MCP 工具级黄金评测 | EXECUTED（PASS） | 见 § 2，数据集 58/58 = 100% |
 | L1 | MCP 多轮序列评测 | EXECUTED（PASS） | 见 § 3，Sequence 6/6 = 100% |
 | L2 | Agent 工具行为评测 | TOOLING READY | `scripts/check_agent_trace.py` 已就绪，需真实轨迹落盘后评分 |
-| L3 | CodeBuddy 端到端（无 MCP vs 有 MCP） | EXECUTED（manual, 1 run/task） | [`codebuddy-20260921-155307/comparison.md`](codebuddy-20260921-155307/comparison.md) |
+| L3 | CodeBuddy 端到端（无 MCP vs 有 MCP） | EXECUTED（manual, 1 run/task；当前门禁离线重评） | [`reevaluation-codebuddy-20261206.json`](reevaluation-codebuddy-20261206.json) · [历史原报告](codebuddy-20260921-155307/comparison.md) |
 | L4 | MCP 稳定性评测 | EXECUTED（PASS） | 见 § 4，240 次调用 100% |
 
 ### 关键语义说明（本次工程改造后）

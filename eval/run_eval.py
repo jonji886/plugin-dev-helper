@@ -23,6 +23,7 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 
 from vector_store import VectorStore
 from agent import AgentRunner
+from eval.datasets import load_evaluation_dataset
 from eval.scoring import score_answer
 
 # ========== 评测配置 ==========
@@ -36,17 +37,8 @@ REQUIRED_CITATION_VALIDITY = 0.90
 
 
 def load_test_data() -> list[dict]:
-    """加载基础测试集和人工确认后的回归案例。"""
-    with open(TEST_DATA_PATH, encoding="utf-8") as f:
-        cases = json.load(f)
-
-    if REGRESSION_DATA_PATH.exists():
-        with open(REGRESSION_DATA_PATH, encoding="utf-8") as f:
-            regression_cases = json.load(f)
-        if not isinstance(regression_cases, list):
-            raise ValueError(f"{REGRESSION_DATA_PATH} 必须是 JSON 数组")
-        cases.extend(regression_cases)
-    return cases
+    """加载标准集和已人工确认、字段规范化的回归案例。"""
+    return load_evaluation_dataset(TEST_DATA_PATH, REGRESSION_DATA_PATH)
 
 
 def evaluate_retrieval(vs: VectorStore, test_data: list[dict]) -> dict:

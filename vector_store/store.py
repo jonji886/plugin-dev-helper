@@ -13,9 +13,7 @@ from time import perf_counter
 from pathlib import Path
 from typing import Optional
 
-# 强制使用本地缓存的 HuggingFace 模型，避免网络超时
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+# Hugging Face online/offline behavior is controlled by environment configuration.
 
 import chromadb
 from chromadb.config import Settings

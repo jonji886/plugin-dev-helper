@@ -275,7 +275,7 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **任务**：以当前 `benchmark/tasks.json` 为准（当前 10 个），**不硬编码**。
 - **重复（runs）**：支持 `--runs N`。每次 run 使用**独立 workspace**（`workspaces/<mode>/<task>-r<k>`），
   从同一 fixture **干净复制**，不复用上次被修改的 workspace。正式建议 10 tasks × 3 runs × 2 conditions。
-- **最近公开结果**：`benchmark/results/codebuddy-20260921-155307/`（**1 run/task**，样本量小，不声称统计稳定）。
+- **最近真实 Agent run**：`benchmark/results/codebuddy-20260921-155307/`（**1 run/task**，原始结果保留为历史数据）。当前判分器对已保存 artifacts 的离线重评见 `benchmark/results/reevaluation-codebuddy-20261206.json`；没有重跑 Agent。
 - **结果目录**：`benchmark/results/codebuddy-<timestamp>/`；旧结果保留为 Historical Run，不覆盖、不篡改。
 
 ## 12.2 隔离（Isolation）
@@ -290,7 +290,7 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 
 ## 12.3 指标语义
 
-- **Final Success**：最终验收通过（Validator + acceptance）。
+- **Final Success**：最终验收通过（ProjectValidator + task acceptance）；任务声明 typecheck/build 时必须通过真实 TypeScript typecheck 与 emit build。未执行状态不计作成功。
 - **First Pass Success**：首次候选实现**未经修复**即通过验收。
   **当前 CodeBuddy 轨迹无法可靠区分「首次候选实现」与「后续自修复」→ 标记 `UNAVAILABLE`**，
   不把 Final Success 当作 First Pass，不伪造成功率。数据模型：`first_pass ∈ {true,false,null}`，
@@ -300,15 +300,15 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **聚合**：多次 run 报 `overall / per-task / run_count`（如 `T07: Baseline 1/3, MCP 3/3`），
   样本量小时不做过度统计包装。
 
-结果（1 run/task）：
+当前门禁离线重评（来源为历史 1 run/task artifacts；不是新 Agent run）：
 
 | Metric | Baseline | MCP | Delta |
 |---|---:|---:|---:|
-| Task Success Rate | 0.6 | 1.0 | +0.4 |
+| Task Success Rate | 0.40 (4/10) | 1.00 (10/10) | +0.60 |
 | API Correctness | 0.7 | 1.0 | +0.3 |
 | Hallucination Rate | 0.3 | 0.0 | -0.3 |
 | Constraint Violation Rate | 0.1 | 0.0 | -0.1 |
-| Abstention Correct Rate | 0.5 | 1.0 | +0.5 |
+| Abstention Correct Rate | 0.0 | 1.0 | +1.0 |
 | First Pass Success Rate | UNAVAILABLE | UNAVAILABLE | — |
 | Latency / Token | UNAVAILABLE | UNAVAILABLE | — |
 
@@ -331,7 +331,7 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - `request_logs`：`request_id`、session、query、intent、rewritten_query、retrieved/citation 计数、
   `retrieval_ms/llm_ms/total_ms`、status、provider/model/model_role/route_reason、
   `input/output/total_tokens`、`estimated_cost`、prompt_name/version。
-- `feedback`、`badcases`（负反馈 → 人工 Review → Promote 到 `eval/regression_cases.json`）。
+- `feedback`、`badcases`（负反馈 → 人工 Review/补标准答案与正确来源 → Promote 到 `eval/regression_cases.json`）。
 - `mcp_tool_logs`（MCP 调用）；`mcp_metrics()` 给出每工具 total/success/failed/avg/p50/p95/p99。
 - **Langfuse 可选**（`app/observability.py`，`LANGFUSE_ENABLED` 控制，缺 SDK 时 Noop，不进关键路径）。
 - 不写入 API Key / 完整系统 Prompt；答案调试输出会截断。
@@ -343,6 +343,7 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 | Citation 由系统索引校验，不由 LLM 生成 | Implemented |
 | 无证据时拒答；MCP 未命中返回 `not_found` 而不编造 | Implemented |
 | MCP DNS rebinding 防护（默认仅放行 localhost Host 头） | Implemented |
+| Agent artifact 写入限制在 task workspace，拒绝绝对路径、父目录跳转和符号链接越界 | Implemented |
 | MCP 默认放开跨域（`*`），需显式收紧 `MCP_ALLOWED_ORIGINS` | **Known Gap / 需配置** |
 | 不记录代码、Token、凭据到 MCP telemetry | Implemented |
 | CORS / OPTIONS 预检静态不可判定，标记需宿主验证 | Implemented（标记）+ Known Gap（不自动判定） |
@@ -362,12 +363,12 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
   不可重试错误立即失败、Repairable 走 Repair 而非 Retry、Retry Trace 顺序正确。
 - **Build Gate Tests**：build 成功 / 失败 / 超时 / 跳过（SKIPPED ≠ PASS）/「静态通过 + Build 失败 → 最终失败」。
 - **Benchmark Harness Tests**：`--runs N`、独立 workspace、隔离校验、First Pass = UNAVAILABLE、
-  相对路径、metadata 时间戳、required/optional/acceptable/forbidden 工具语义、多次 run 聚合。
+  真实 TypeScript typecheck/build、comment-stripped acceptance、T09 trace refusal evidence、NOT_RUN 排除与 required/optional/acceptable/forbidden 工具语义。
 - **Benchmark harness**：`reference` 自检通过；`codebuddy-manual` 支持 prepare/import；
   `codebuddy-cli` 无法采集时显式 NOT_RUN。
 - **MCP deterministic gate**：`run_mcp_eval.py` + `run_mcp_sequences.py` + `check_mcp_stability.py` GATE PASS。
-- **CodeBuddy 实验**：已完成一轮真实实验（runs=1），结果文件可复现；First Pass 标记 UNAVAILABLE。
-- **CI**：GitHub Actions 执行 `pytest tests/ -q`（含 Runtime Retry / Build Gate / Benchmark 单元测试），不依赖真实 CodeBuddy。
+- **CodeBuddy 实验**：真实实验为 1 run/task；当前 evaluator 对已保存 artifacts 的离线重评单独归档，未重新运行 Agent；First Pass 标记 UNAVAILABLE。
+- **CI**：GitHub Actions 用 `uv sync --locked --extra dev` 安装 Python 锁定依赖，并执行 pytest、MCP gates、前端 lint/build；不依赖真实 CodeBuddy。
 - **Documentation consistency**：本 SPEC 与 README 中的技术名词均可在代码中找到依据；
   README 的测试命令与 CI 一致。
 - **测试全绿**：`pytest tests/ -q`。
@@ -379,11 +380,11 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **First Pass Success 因 CodeBuddy 轨迹无法区分首次候选实现与自修复，标记 `UNAVAILABLE`**，不估算、不伪造。
 - CodeBuddy 的 token / cost / latency 无法程序化获取 → `UNAVAILABLE`（不估算、不伪造）。
 - baseline 是否真正禁用全局 MCP 取决于 CodeBuddy 配置合并行为；仅能做工作区级 `verify_isolation`，无法保证全局配置合并。
-- `TaskRuntime` 的 Build Gate 仅当配置 `build_cmd` 时才真正构建；当前公开 Benchmark 未配置项目级 build 命令，走 acceptance 字符串断言。
+- `TaskRuntime` 的 Build Gate 仍要求配置 `build_cmd`；Coding Agent Benchmark 的任务级 typecheck/build 则已实际执行 TypeScript 检查和 emit。Fixtures 仍不等价于真实宿主运行环境。
 - Runtime Retry 仅覆盖 Agent / Provider 调用与 MCP 瞬时调用，未扩展为分布式任务重试。
 - ADR-003 提到「连续两轮 Issue 无变化即止损」，代码中未显式实现该判定。
 - 检索词法侧为自研关键字打分，非 BM25；`graph_builder/` 为空占位。
-- acceptance 基于字符串断言，注释中出现被禁符号也会导致 `not_contains` 失败（已在本轮 T07 中观察到）。
+- Acceptance 仍使用部分字符串断言；扫描会去掉 JS/TS 注释，但子串匹配不能覆盖全部运行时语义（例如消息通道的实际行为）。
 - Chat Golden Dataset 为 24 条，足以回归但不代表完整分布。
 - MCP 默认放开跨域；无多租户鉴权与内容安全过滤。
 
@@ -394,6 +395,6 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - Coding Agent Benchmark 自动化：补齐 CodeBuddy headless / transcript 采集（当前为 manual/import）。
 - 扩大 Benchmark 任务集与重复次数（当前协议已支持 `--runs N`，可用真实 Agent 跑满 3 runs），建立统计置信区间。
 - Repair Loop 接入真实 LLM 驱动（当前默认确定性），并实现 ADR-003 的「无变化即止损」。
-- 为公开 Benchmark 配置项目级 `build_cmd` 并启用 Build Gate（当前走 acceptance 字符串断言）。
+- 补充真实酷家乐宿主环境验收与更高信号的行为测试；本地 TypeScript 编译门禁不替代宿主运行验证。
 - MCP 鉴权与内容安全过滤；`graph_builder/` 归位或删除空目录。
 - 依赖图的检索侧更深度利用（当前用于 graph expansion）。

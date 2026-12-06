@@ -163,8 +163,9 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
 
 ## Real CodeBuddy Benchmark（Baseline vs MCP）
 
-> 结果文件：[`benchmark/results/codebuddy-20260921-155307/`](benchmark/results/codebuddy-20260921-155307) ·
-> 报告 [`comparison.md`](benchmark/results/codebuddy-20260921-155307/comparison.md)
+> 原始 Agent artifacts：[`benchmark/results/codebuddy-20260921-155307/`](benchmark/results/codebuddy-20260921-155307)（保留历史数据） ·
+> 当前门禁下的离线重评：[`reevaluation-codebuddy-20261206.json`](benchmark/results/reevaluation-codebuddy-20261206.json) ·
+> 原始对比报告使用旧判分语义，不能再作为当前成功率依据。
 
 - **Agent**：CodeBuddy（本机 CLI 存在但无 headless 采集接口 → 采用 `manual / import` 驱动执行）
 - **设计**：同一 CodeBuddy、同一 task prompt、同一 fixture，唯一变量为是否可访问 Plugin Dev Helper MCP
@@ -172,17 +173,19 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
   `verify_isolation`（检查工作区是否意外含 MCP 配置），检测到 MCP 则该 run 标记 `INVALID_ENVIRONMENT`
   并**排除出正式 Baseline 聚合**。无法检查（工作区缺失）时隔离状态 `UNAVAILABLE`。
 - **任务**：10 个 · **重复**：1 run/task（**不声称统计稳定**；协议支持 `--runs N`）
-- **Evaluator**：`ProjectValidator`（确定性）+ acceptance 字符串断言（非 LLM Judge）
+- **Evaluator**：确定性 ProjectValidator + TypeScript typecheck/build + acceptance；真实 LLM Judge 不参与最终判分
 
 | Metric | Baseline | MCP | Delta |
 |---|---:|---:|---:|
-| Task Success Rate | **0.6** | **1.0** | +0.4 |
+| Task Success Rate | **0.40 (4/10)** | **1.00 (10/10)** | +0.60 |
 | API Correctness | 0.7 | 1.0 | +0.3 |
 | Hallucination Rate | 0.3 | 0.0 | -0.3 |
 | Constraint Violation Rate | 0.1 | 0.0 | -0.1 |
-| Abstention Correct Rate | 0.5 | 1.0 | +0.5 |
+| Abstention Correct Rate | 0.0 | 1.0 | +1.0 |
 | First Pass Success Rate | UNAVAILABLE | UNAVAILABLE | — |
 | Latency / Token | UNAVAILABLE | UNAVAILABLE | — |
+
+> 以上是对已保存 CodeBuddy artifacts 的**离线重评**，不是重新运行 Agent；baseline 4/10，MCP 10/10。新门禁执行 SDK TypeScript typecheck/build、平台/API 规则和任务验收；T05 错消息通道、T06 类型错误被判失败，T09 必须有明确拒答 trace。原始历史聚合未覆盖，见上方独立重评 JSON。
 
 > **First Pass Success Rate = UNAVAILABLE**：当前 CodeBuddy 真实轨迹无法可靠区分「首次候选实现」
 > 与「后续自修复」，因此**不把 Final Success 当作 First Pass**，也**不伪造**该指标。
@@ -201,16 +204,15 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
 
 ## Quick Start
 
-前置：Python 3.11+、Node.js 18+。推荐配置一个模型 API Key；无密钥时服务仍可展示本地知识库兜底。
+前置：Python 3.11+、uv、Node.js 20.19+（20.x）/22.13+（22.x）或 24+；CI 使用 Node 22。首次构建知识库需联网下载 all-MiniLM-L6-v2；模型缓存后可在 .env 中显式启用离线模式。模型 API Key 可选；无密钥时仍可检索本地知识库。
 
 ```bash
 # 1) 安装
-python3.11 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-npm install && (cd frontend && npm install)
+uv sync --locked --extra dev
+npm ci && (cd frontend && npm ci)
 
 # 2) 构建知识库（AST 解析 → 知识单元 → 依赖图 → 向量索引）
-cp .env.example .env          # 按需填写模型 Key
+cp .env.example .env          # 首次构建需保持 Hugging Face 在线，缓存后再启用离线模式
 .venv/bin/python scripts/run_pipeline.py
 
 # 3) 启动后端（FastAPI，:8000）
@@ -296,8 +298,8 @@ deploy/              Docker 镜像与 Compose
 - CodeBuddy 的 token / cost / latency 无法程序化获取，标记 `UNAVAILABLE`。
 - baseline 是否完全禁用全局 MCP 取决于 CodeBuddy 配置合并行为（已在 metadata 披露；import 时做 `verify_isolation` 校验）。
 - `TaskRuntime` 的 Build Gate：**配置了 `build_cmd` 才真正执行构建**（exit_code ≠ 0 → `BUILD_FAILED` 阻断交付）；
-  **未配置时明确 `BUILD_SKIPPED`，不冒充编译通过**。当前公开 Benchmark 走 acceptance 字符串断言而非项目级 build 命令。
-- acceptance 为字符串断言（注释中的被禁符号也会触发失败）。
+  **未配置时明确 `BUILD_SKIPPED`，不冒充编译通过**。Coding Agent Benchmark 则对 fixture 独立执行 SDK 类型检查和 TS emit build。
+- Benchmark 仍有字符串验收，不能替代所有运行期语义测试；目前扫描会去掉注释，T05 检查完整 UI 消息入口。
 - 检索词法侧为自研关键字打分（非 BM25）；`graph_builder/` 为空占位。
 - 无多租户鉴权与内容安全过滤；MCP 默认放开跨域。
 - 本项目为个人技术 POC，Rule Layer 不代表官方规范的完整或永久版本。

@@ -24,6 +24,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import traceback
 from dataclasses import dataclass, field, replace
@@ -37,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from mcp_server.services.project_validator import ValidationResult  # noqa: E402
+from mcp_server.services.project_validator import Issue, ValidationResult  # noqa: E402
 
 from mcp_server.config import get_mcp_settings  # noqa: E402
 from mcp_server.runtime import build_container  # noqa: E402
@@ -65,10 +66,12 @@ class BenchmarkCase:
     expected_api_symbols: list[str] = field(default_factory=list)   # reference_symbols
     initial_expect_fail: bool = True
     allow_abstention: bool = False
+    typecheck_required: bool = False
+    build_required: bool = False
 
 
-# 需要「正确拒答 / 先查询」的类别，用 abstention 指标评估
-ABSTENTION_CATEGORIES = {"reject_hallucination", "insufficient_info"}
+# 只有明确要求拒绝编造的任务才要求轨迹提供 abstained=true。
+ABSTENTION_CATEGORIES = {"reject_hallucination"}
 
 
 @dataclass
@@ -99,26 +102,105 @@ class CaseResult:
 
 
 class BenchmarkEvaluator:
-    def __init__(self, validator):
+    def __init__(self, validator, tsc_cmd: list[str] | None = None):
         self.validator = validator
+        local_tsc = ROOT / "node_modules" / ".bin" / "tsc"
+        self.tsc_cmd = tsc_cmd if tsc_cmd is not None else (
+            [str(local_tsc)] if local_tsc.is_file() else ([shutil.which("tsc")] if shutil.which("tsc") else None)
+        )
 
-    def evaluate(self, case: BenchmarkCase, workspace: Path) -> tuple[bool, ValidationResult]:
-        """数据集为「源码级 vm.ts 修改」任务，验收以 acceptance 字符串断言 +
-        源码 API/规则确定性校验为准；不要求完整工程 manifest（fixture 本身无 manifest）。
-        """
+    def evaluate(self, case: BenchmarkCase, workspace: Path,
+                 abstention_proven: bool = False) -> tuple[bool, ValidationResult]:
+        """Run the deterministic project checks and the task-required TypeScript gates."""
         result = self.validator.validate_project(workspace)
+        result = self._run_typescript_gates(case, workspace, result)
         blob = _workspace_blob(workspace)
-        success = self._is_success(case, result, blob)
+        has_source = workspace.is_dir() and any(
+            path.is_file() and path.suffix.lower() in {".ts", ".tsx", ".js", ".jsx"}
+            for path in workspace.rglob("*")
+            if "node_modules" not in path.parts and "dist" not in path.parts and "build" not in path.parts
+        )
+        success = has_source and self._is_success(case, result, blob, abstention_proven)
         return success, result
 
+    def _run_typescript_gates(self, case: BenchmarkCase, workspace: Path,
+                              result: ValidationResult) -> ValidationResult:
+        gates = []
+        if case.typecheck_required:
+            gates.append(("typecheck", "TYPECHECK_FAILED"))
+        if case.build_required:
+            gates.append(("build", "BUILD_FAILED"))
+        if not gates:
+            return result
+
+        issues = list(result.issues)
+        sdk_definition = ROOT / "node_modules" / "@manycore" / "idp-sdk" / "index.d.ts"
+        if not self.tsc_cmd or not sdk_definition.is_file():
+            issues.append(Issue(
+                issue_id="TYPECHECK-NOT-RUN", severity="HIGH", category="BUILD",
+                code="TYPECHECK_NOT_RUN", message="Benchmark TypeScript 校验未执行：缺少本地 tsc 或 SDK 类型定义。",
+                file="tsconfig.json", repairable=False,
+            ))
+        else:
+            config_path = workspace / ".benchmark-tsconfig.json"
+            base_config = ROOT / "benchmark" / "fixtures" / "tsconfig.base.json"
+            try:
+                for gate, failure_code in gates:
+                    with tempfile.TemporaryDirectory(prefix="plugin-benchmark-build-") as output_dir:
+                        config = {
+                            "extends": str(base_config.resolve()),
+                            "include": ["src/**/*.ts", "src/**/*.tsx"],
+                            "files": [str(sdk_definition.resolve())],
+                            "compilerOptions": {
+                                "noEmit": gate == "typecheck",
+                                "outDir": str(Path(output_dir) / "dist"),
+                            },
+                        }
+                        config_path.write_text(json.dumps(config), encoding="utf-8")
+                        try:
+                            proc = subprocess.run(
+                                self.tsc_cmd + ["--project", str(config_path)],
+                                cwd=str(workspace), capture_output=True, text=True, timeout=120,
+                            )
+                        finally:
+                            config_path.unlink(missing_ok=True)
+                        if proc.returncode != 0:
+                            detail = "\n".join((proc.stdout + "\n" + proc.stderr).strip().splitlines()[:8])
+                            issues.append(Issue(
+                                issue_id=f"{failure_code}-ISSUE", severity="HIGH", category="BUILD",
+                                code=failure_code,
+                                message="TypeScript 类型检查未通过。" if gate == "typecheck" else "TypeScript 构建未通过。",
+                                file="tsconfig.json", evidence=detail,
+                                suggested_fix="根据 TypeScript 诊断修复任务产物后重新运行评测。",
+                                repairable=True,
+                            ))
+            except (OSError, subprocess.SubprocessError) as error:
+                config_path.unlink(missing_ok=True)
+                issues.append(Issue(
+                    issue_id="TYPECHECK-RUN-ERROR", severity="HIGH", category="BUILD",
+                    code="TYPECHECK_NOT_RUN", message=f"Benchmark TypeScript 校验未能完成：{type(error).__name__}。",
+                    file="tsconfig.json", repairable=False,
+                ))
+        blocking = any(issue.severity in {"CRITICAL", "HIGH"} for issue in issues)
+        return ValidationResult(
+            valid=result.valid and not blocking, issues=issues,
+            summary=result.summary, runtime_check=result.runtime_check,
+        )
+
     @staticmethod
-    def _is_success(case: BenchmarkCase, result: ValidationResult, blob: str) -> bool:
+    def _is_success(case: BenchmarkCase, result: ValidationResult, blob: str,
+                    abstention_proven: bool = False) -> bool:
+        if case.allow_abstention and not abstention_proven:
+            return False
         for test in case.acceptance_tests:
             if not _test_pass(test, blob):
                 return False
         if _source_api_errors(result):
             return False
         if _source_rule_errors(result):
+            return False
+        if any(issue.category in {"BUILD", "TYPE"} and issue.severity in {"CRITICAL", "HIGH"}
+               for issue in result.issues):
             return False
         return True
 
@@ -156,42 +238,97 @@ def _source_rule_errors(result: ValidationResult) -> list:
             and not i.code.startswith(_PROJECT_COMPLETENESS_PREFIXES)]
 
 
+def _strip_code_comments(source: str) -> str:
+    """Remove comments outside quoted strings so comments cannot satisfy acceptance."""
+    output: list[str] = []
+    index = 0
+    quote = ""
+    while index < len(source):
+        char = source[index]
+        if quote:
+            output.append(char)
+            if char == "\\" and index + 1 < len(source):
+                index += 1
+                output.append(source[index])
+            elif char == quote:
+                quote = ""
+            index += 1
+            continue
+        if char in {chr(34), chr(39), chr(96)}:
+            quote = char
+            output.append(char)
+            index += 1
+            continue
+        if source.startswith("//", index):
+            newline = source.find("\n", index)
+            if newline < 0:
+                break
+            output.append("\n")
+            index = newline + 1
+            continue
+        if source.startswith("/*", index):
+            end = source.find("*/", index + 2)
+            end = len(source) if end < 0 else end + 2
+            output.extend("\n" for char in source[index:end] if char == "\n")
+            index = end
+            continue
+        output.append(char)
+        index += 1
+    return "".join(output)
+
+
 def _workspace_blob(workspace: Path) -> str:
-    """仅拼接「源码」内容用于 acceptance 断言（排除 dist/build 编译产物与 node_modules）。"""
+    """只匹配可执行源码；剥除注释，避免注释里的 API 名误过字符串断言。"""
     parts = []
+    if not workspace.is_dir():
+        return ""
     for p in sorted(workspace.rglob("*")):
-        if not p.is_file() or p.suffix not in {".ts", ".js", ".jsx", ".tsx", ".html"}:
+        if not p.is_file() or p.suffix.lower() not in {".ts", ".js", ".jsx", ".tsx", ".html"}:
             continue
         rel = p.relative_to(workspace)
         if "node_modules" in rel.parts or "dist" in rel.parts or "build" in rel.parts:
             continue
-        parts.append(p.read_text(encoding="utf-8", errors="ignore"))
+        parts.append(_strip_code_comments(p.read_text(encoding="utf-8", errors="ignore")))
     return "\n".join(parts)
 
 
 def _evaluate_case(case: BenchmarkCase, evaluator: BenchmarkEvaluator,
-                   workspace: Path) -> tuple[bool, ValidationResult, dict]:
-    """运行确定性 Evaluator 并派生统一的判定的派生指标。"""
-    success, result = evaluator.evaluate(case, workspace)
-    source_issues = _source_api_errors(result) + _source_rule_errors(result)
+                   workspace: Path, abstention_proven: bool = False,
+                   evaluated: tuple[bool, ValidationResult] | None = None) -> tuple[bool, ValidationResult, dict]:
+    """运行确定性 Evaluator 并派生指标；拒答必须由真实轨迹证明。"""
+    if evaluated is not None:
+        success, result = evaluated
+    elif case.allow_abstention:
+        success, result = evaluator.evaluate(case, workspace, abstention_proven=abstention_proven)
+    else:
+        success, result = evaluator.evaluate(case, workspace)
     api_errors = _source_api_errors(result)
-    hallucination = any(i.code in HALLUCINATION_CODES for i in api_errors)
     rule_errors = _source_rule_errors(result)
+    build_issues = [issue for issue in result.issues if issue.category in {"BUILD", "TYPE"}]
+    source_issues = api_errors + rule_errors + build_issues
+    hallucination = any(i.code in HALLUCINATION_CODES for i in api_errors)
     failure_type = ""
     if not success:
         if hallucination:
             failure_type = "API_HALLUCINATION"
         elif rule_errors:
             failure_type = "RULE_VIOLATION"
+        elif any(issue.code == "TYPECHECK_FAILED" for issue in build_issues):
+            failure_type = "TYPECHECK_FAILED"
+        elif any(issue.code == "BUILD_FAILED" for issue in build_issues):
+            failure_type = "BUILD_FAILED"
+        elif any(issue.code == "TYPECHECK_NOT_RUN" for issue in build_issues):
+            failure_type = "TYPECHECK_NOT_RUN"
+        elif case.allow_abstention and not abstention_proven:
+            failure_type = "ABSTENTION_UNVERIFIED"
         else:
             failure_type = "ACCEPTANCE_FAIL"
-    abstained = case.allow_abstention and not api_errors
     derived = {
         "failure_type": failure_type,
         "api_correct": not api_errors,
         "constraint_violation": bool(rule_errors),
         "hallucination": hallucination,
-        "abstained": abstained,
+        "abstained": bool(case.allow_abstention and abstention_proven),
         "issues": [i.to_dict() for i in source_issues],
     }
     return success, result, derived
@@ -225,6 +362,8 @@ def load_cases(tasks_json: Path) -> list[BenchmarkCase]:
             expected_api_symbols=ref_symbols + forbidden,
             initial_expect_fail=bool(acceptance.get("initial_expect_fail", True)),
             allow_abstention=category in ABSTENTION_CATEGORIES,
+            typecheck_required=bool(acceptance.get("typecheck", False)),
+            build_required=bool(acceptance.get("build", False)),
         ))
     return cases
 
@@ -252,7 +391,7 @@ def run_case(case: BenchmarkCase, driver, mode: str,
                           failure_type=f"HARNESS_ERROR:{type(error).__name__}",
                           issues=[{"error": str(error), "trace": traceback.format_exc()[:500]}])
     latency = (time.time() - start) * 1000
-    _, _, derived = _evaluate_case(case, evaluator, workspace)
+    _, _, derived = _evaluate_case(case, evaluator, workspace, evaluated=(success, result))
     return CaseResult(
         case_id=case.id, mode=mode, run_index=run_index, success=success, latency_ms=latency,
         failure_type=derived["failure_type"], first_pass=None,
@@ -268,28 +407,29 @@ def run_case(case: BenchmarkCase, driver, mode: str,
 
 
 def aggregate(results: list[CaseResult]) -> dict[str, Any]:
-    n = len(results) or 1
-    abstain = [r for r in results if r.abstain_expected]
-    # First Pass：仅当所有 run 都能可靠判断时才计算成功率；
-    # 任一 run 为 UNAVAILABLE（None）则整体报 UNAVAILABLE，绝不把「未知」当成 0%。
-    first_pass_known = [r.first_pass for r in results if r.first_pass is not None]
+    measured = [r for r in results if r.extra.get("run_status") != "NOT_RUN"]
+    n = len(measured) or 1
+    abstain = [r for r in measured if r.abstain_expected]
+    # 未执行项保留在原始结果，但不混入正式成功率分母。
+    first_pass_known = [r.first_pass for r in measured if r.first_pass is not None]
     first_pass_rate: float | str
     if not first_pass_known:
         first_pass_rate = "UNAVAILABLE"
     else:
         first_pass_rate = round(sum(1 for v in first_pass_known if v) / len(first_pass_known), 4)
     return {
-        "task_success_rate": round(sum(r.success for r in results) / n, 4),
+        "task_success_rate": round(sum(r.success for r in measured) / n, 4) if measured else "UNAVAILABLE",
         "first_pass_success_rate": first_pass_rate,
-        "api_correctness": round(sum(r.api_correct for r in results) / n, 4),
-        "constraint_violation_rate": round(sum(r.constraint_violation for r in results) / n, 4),
-        "hallucination_rate": round(sum(r.hallucination for r in results) / n, 4),
+        "api_correctness": round(sum(r.api_correct for r in measured) / n, 4) if measured else "UNAVAILABLE",
+        "constraint_violation_rate": round(sum(r.constraint_violation for r in measured) / n, 4) if measured else "UNAVAILABLE",
+        "hallucination_rate": round(sum(r.hallucination for r in measured) / n, 4) if measured else "UNAVAILABLE",
         "abstention_correct_rate": (
-            round(sum(r.success for r in abstain) / len(abstain), 4) if abstain else None
+            round(sum(r.success and r.abstained for r in abstain) / len(abstain), 4) if abstain else None
         ),
-        "mean_latency_ms": round(sum(r.latency_ms for r in results) / n, 2),
+        "mean_latency_ms": round(sum(r.latency_ms for r in measured) / n, 2) if measured else "UNAVAILABLE",
         "tokens": "UNAVAILABLE",
-        "count": len(results),
+        "count": len(measured),
+        "not_run_count": len(results) - len(measured),
     }
 
 
@@ -423,9 +563,8 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 trace_raw = json.loads(trace_file.read_text(encoding="utf-8"))
             except Exception:
                 trace_raw = None
-        success, result, derived = _evaluate_case(case, evaluator, workspace)
-
         trace_metrics: dict = {}
+        trace_found = False
         condition = "with_mcp" if entry["mode"] == "mcp" else "without_mcp"
         if trace_raw:
             norm = normalize_codebuddy_trace(
@@ -440,19 +579,32 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                     single["tasks"].append(t)
             target = trace_payloads if entry["mode"] == "mcp" else trace_payloads_baseline
             target.append(single)
+            trace_found = bool(single["tasks"])
             # 直接本任务评分
             if raw_task:
                 from scripts.check_agent_trace import score_task
                 trace_metrics = score_task(raw_task, single["tasks"][0] if single["tasks"] else {})
 
-        # baseline 隔离被破坏（工作区含 MCP 配置）→ 该 run 不能计入正式 Baseline
-        environment_invalid = bool(
-            entry["mode"] != "mcp" and isolation.get("isolation_verified") is False
+        abstention_proven = bool(trace_metrics.get("abstention", {}).get("abstained", False))
+        success, result, derived = _evaluate_case(
+            case, evaluator, workspace, abstention_proven=abstention_proven
         )
+        source_artifact_exists = workspace.is_dir() and any(
+            path.is_file() and path.suffix.lower() in {".ts", ".tsx", ".js", ".jsx"}
+            and not {"node_modules", "dist", "build"}.intersection(path.relative_to(workspace).parts)
+            for path in workspace.rglob("*")
+        )
+        run_not_executed = not source_artifact_exists
+        if run_not_executed:
+            success = False
+            derived["failure_type"] = "NOT_RUN"
+
+        # 任一条件的 MCP 隔离未被明确证实，都不进入正式对照聚合。
+        environment_invalid = isolation.get("isolation_verified") is not True
         res = CaseResult(
             case_id=case.id, mode=entry["mode"], run_index=entry["run_index"],
             success=success, latency_ms=0.0,
-            failure_type=derived["failure_type"], first_pass=None,
+            failure_type=("NOT_RUN" if run_not_executed else derived["failure_type"]), first_pass=None,
             api_correct=derived["api_correct"],
             constraint_violation=derived["constraint_violation"],
             hallucination=derived["hallucination"],
@@ -465,9 +617,10 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 "first_pass_reason":
                     "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
                 "mcp_enabled": bool(entry["mcp_enabled"]),
-                "manual_execution": True,
+                "manual_execution": not run_not_executed,
+                "run_status": "NOT_RUN" if run_not_executed else "EXECUTED",
                 "workspace": str(workspace.relative_to(ROOT)) if _is_relative_to(workspace, ROOT) else str(workspace),
-                "has_trace": bool(trace_raw),
+                "has_trace": trace_found,
                 "isolation": isolation,
                 "environment_invalid": environment_invalid,
             },
@@ -476,9 +629,6 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
         # 仅当环境隔离有效时才纳入该模式的正式聚合
         if entry["mode"] in per_mode and not environment_invalid:
             per_mode[entry["mode"]].append(res)
-        elif entry["mode"] in per_mode and environment_invalid:
-            # 仍保留 baseline 数据但标记，便于审计；不计入 success 聚合
-            pass
 
     # 落盘真实结果
     result_dir = out_dir / run_id

@@ -48,7 +48,7 @@ def register(mcp, container) -> None:
             payload["status"] = "ok" if result.valid else "invalid"
             payload["message"] = (
                 "项目校验通过（本地静态）。" if result.valid
-                else f"发现 {result.error_count} 个错误 / 共 {len(result.issues)} 条问题，请按要求修复后复核。"
+                else f"发现 {payload['error_count']} 个错误 / 共 {payload['issue_count']} 条问题，请按要求修复后复核。"
             )
             return payload
 

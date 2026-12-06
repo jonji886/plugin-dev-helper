@@ -124,7 +124,7 @@ class ProjectValidator:
     # ----------------------------- 主入口 -----------------------------
 
     def validate_project(self, project_dir: str | Path) -> ValidationResult:
-        root = Path(project_dir)
+        root = Path(project_dir).resolve()
         issues: list[Issue] = []
 
         # 1) 结构校验
@@ -135,7 +135,7 @@ class ProjectValidator:
         # 3) 平台规则校验（确定性检测）
         issues.extend(self._rule_check(root, manifest))
         # 4) API 用法校验（复用 UsageValidator，覆盖全部 .ts/.js）
-        issues.extend(self._api_check(root))
+        issues.extend(self._api_check(root, manifest))
         # 5) 静态 / 构建校验（环境允许时）
         issues.extend(self._build_check(root))
 
@@ -311,18 +311,52 @@ class ProjectValidator:
 
     # ----------------------------- 3) 平台规则 -----------------------------
 
-    def _rule_check(self, root: Path, manifest: dict | None) -> list[Issue]:
-        issues: list[Issue] = []
-        # 收集代码文件文本与路径
-        code_files: list[tuple[Path, str]] = []
+    def _code_paths(self, root: Path, manifest: dict | None) -> list[Path]:
+        """Return project source plus manifest entrypoints, including built entry files.
+
+        Generated build/dist trees stay excluded to avoid scanning bundled dependencies;
+        the files the host actually loads are always included.
+        """
+        root = root.resolve()
+        entry_files: set[Path] = set()
+        for field_name in ("frame", "main"):
+            reference = (manifest or {}).get(field_name)
+            if not isinstance(reference, str) or not reference.strip():
+                continue
+            target = (root / reference).resolve()
+            try:
+                relative = target.relative_to(root)
+            except ValueError:
+                continue
+            if "node_modules" in relative.parts or not target.is_file():
+                continue
+            entry_files.add(target)
+
+        paths: set[Path] = set()
         for pattern in ("*.js", "*.ts", "*.jsx", "*.tsx", "*.html"):
             for path in root.rglob(pattern):
-                if "node_modules" in path.parts or "dist" in path.parts or "build" in path.parts:
-                    continue
+                resolved = path.resolve()
                 try:
-                    code_files.append((path, path.read_text(encoding="utf-8", errors="ignore")))
-                except OSError:
+                    relative = resolved.relative_to(root)
+                except ValueError:
                     continue
+                if "node_modules" in relative.parts:
+                    continue
+                if ("dist" in relative.parts or "build" in relative.parts) and resolved not in entry_files:
+                    continue
+                if resolved.is_file():
+                    paths.add(resolved)
+        return sorted(paths)
+
+    def _rule_check(self, root: Path, manifest: dict | None) -> list[Issue]:
+        issues: list[Issue] = []
+        # 收集项目源码和 manifest 实际加载的入口；其余 build/dist 产物仍排除。
+        code_files: list[tuple[Path, str]] = []
+        for path in self._code_paths(root, manifest):
+            try:
+                code_files.append((path, path.read_text(encoding="utf-8", errors="ignore")))
+            except OSError:
+                continue
 
         for rule in self.rules.rules():
             detection = rule.detection or {}
@@ -455,32 +489,31 @@ class ProjectValidator:
 
     # ----------------------------- 4) API 用法 -----------------------------
 
-    def _api_check(self, root: Path) -> list[Issue]:
+    def _api_check(self, root: Path, manifest: dict | None) -> list[Issue]:
         issues: list[Issue] = []
-        for pattern in ("*.js", "*.ts", "*.jsx", "*.tsx"):
-            for path in root.rglob(pattern):
-                if "node_modules" in path.parts or "dist" in path.parts or "build" in path.parts:
-                    continue
-                try:
-                    code = path.read_text(encoding="utf-8")
-                except OSError:
-                    continue
-                result = self._usage_validator.validate(code, sdk_version=self.sdk_version)
-                rel = str(path.relative_to(root))
-                for raw in result.get("issues", []):
-                    issues.append(Issue(
-                        issue_id=f"API-{raw.get('type', 'unknown').upper()}",
-                        severity=self._norm_severity(raw.get("severity", "error")),
-                        category="API",
-                        code=self._api_code(raw.get("type", "unknown_api")),
-                        message=raw.get("message", ""),
-                        file=rel,
-                        line=raw.get("line", 0),
-                        evidence="symbol=" + str(raw.get("symbol", "")),
-                        suggested_fix="; ".join(raw.get("suggestions", []) or []),
-                        repairable=raw.get("severity", "error") != "error"
-                        or raw.get("type") in {"unknown_api", "unknown_parameter"},
-                    ))
+        for path in self._code_paths(root, manifest):
+            if path.suffix.lower() not in {".js", ".ts", ".jsx", ".tsx"}:
+                continue
+            try:
+                code = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            result = self._usage_validator.validate(code, sdk_version=self.sdk_version)
+            rel = str(path.relative_to(root))
+            for raw in result.get("issues", []):
+                issues.append(Issue(
+                    issue_id=f"API-{raw.get('type', 'unknown').upper()}",
+                    severity=self._norm_severity(raw.get("severity", "error")),
+                    category="API",
+                    code=self._api_code(raw.get("type", "unknown_api")),
+                    message=raw.get("message", ""),
+                    file=rel,
+                    line=raw.get("line", 0),
+                    evidence="symbol=" + str(raw.get("symbol", "")),
+                    suggested_fix="; ".join(raw.get("suggestions", []) or []),
+                    repairable=raw.get("severity", "error") != "error"
+                    or raw.get("type") in {"unknown_api", "unknown_parameter"},
+                ))
         return issues
 
     @staticmethod

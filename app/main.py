@@ -134,6 +134,15 @@ class FeedbackRequest(BaseModel):
 
 class BadcaseStatusRequest(BaseModel):
     status: Literal["NEW", "REVIEWED", "PROMOTED", "IGNORED"]
+    expected_answer: str = Field(default="", max_length=4000)
+    reference_docs: list[str] = Field(default_factory=list, max_length=20)
+    expected_keywords: list[str] = Field(default_factory=list, max_length=50)
+
+
+class BadcasePromotionRequest(BaseModel):
+    expected_answer: str = Field(min_length=1, max_length=4000)
+    reference_docs: list[str] = Field(min_length=1, max_length=20)
+    expected_keywords: list[str] = Field(default_factory=list, max_length=50)
 
 
 # ========== API 路由 ==========
@@ -332,9 +341,13 @@ async def badcases(limit: int = Query(default=100, ge=1, le=1000)):
 
 
 @app.post("/api/badcases/{badcase_id}/promote")
-async def promote_badcase(badcase_id: int):
-    """把人工确认的 badcase 追加到回归评测集。"""
-    case = metrics_store.promote_badcase(badcase_id)
+async def promote_badcase(badcase_id: int, request: BadcasePromotionRequest):
+    """将人工标注过的 Badcase 加入回归集；不接受自动生成的伪 gold。"""
+    if not request.expected_answer.strip() or not any(item.strip() for item in request.reference_docs):
+        raise HTTPException(status_code=422, detail="晋升前必须填写人工确认的标准答案和正确来源")
+    case = metrics_store.promote_badcase(
+        badcase_id, request.expected_answer, request.reference_docs, request.expected_keywords
+    )
     if not case:
         raise HTTPException(status_code=404, detail="未找到 badcase")
     return {"status": "PROMOTED", "case": case}
@@ -343,7 +356,11 @@ async def promote_badcase(badcase_id: int):
 @app.patch("/api/badcases/{badcase_id}")
 async def update_badcase_status(badcase_id: int, request: BadcaseStatusRequest):
     if request.status == "PROMOTED":
-        case = metrics_store.promote_badcase(badcase_id)
+        if not request.expected_answer.strip() or not any(item.strip() for item in request.reference_docs):
+            raise HTTPException(status_code=422, detail="晋升前必须填写人工确认的标准答案和正确来源")
+        case = metrics_store.promote_badcase(
+            badcase_id, request.expected_answer, request.reference_docs, request.expected_keywords
+        )
         if not case:
             raise HTTPException(status_code=404, detail="未找到 badcase")
         return {"status": "PROMOTED", "case": case}

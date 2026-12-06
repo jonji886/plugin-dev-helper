@@ -180,6 +180,7 @@ class AgentState(TypedDict):
     output_tokens: int
     total_tokens: int
     estimated_cost: float
+    error_type: str
 
 
 class RoutedLLM:
@@ -415,6 +416,7 @@ class Retriever:
         # 判断是否为总览型问题，若是则对 overview 文档加权
         boost_overview = is_overview_query(query)
 
+        error_type = ""
         try:
             results = self.vs.search_hybrid(
                 query,
@@ -425,8 +427,12 @@ class Retriever:
             print(f"[retrieve] Search failed: {e}")
             print(traceback.format_exc())
             results = []
+            error_type = f"RETRIEVAL_{type(e).__name__}"
 
-        return {"retrieved_docs": results, "retrieval_ms": (perf_counter() - start) * 1000}
+        result = {"retrieved_docs": results, "retrieval_ms": (perf_counter() - start) * 1000}
+        if error_type:
+            result["error_type"] = error_type
+        return result
 
 
 class GraphExpander:
@@ -570,6 +576,7 @@ class AnswerGenerator:
                 **self._usage(),
             }
 
+        error_type = ""
         try:
             prompt = f"""请基于以下知识库内容回答问题。
 
@@ -606,10 +613,11 @@ class AnswerGenerator:
         except Exception as e:
             print(f"[answer] LLM call failed: {e}")
             print(traceback.format_exc())
+            error_type = type(e).__name__
             answer = f"抱歉，回答生成失败，请稍后重试。以下是我在知识库中找到的相关信息：\n\n{context_text[:2000]}"
 
         return {"answer": answer, "llm_ms": (perf_counter() - start) * 1000,
-                **self._usage()}
+                "error_type": error_type, **self._usage()}
 
     def _usage(self) -> dict:
         stats = getattr(self.llm, "stats", {}) if self.llm else {}
@@ -1008,6 +1016,7 @@ class AgentRunner:
                 "retrieved_docs": [],
                 "expanded_context": "",
                 "answer": "",
+                "error_type": "",
                 "citations": [],
                 "retrieval_ms": 0.0,
                 "llm_ms": 0.0,

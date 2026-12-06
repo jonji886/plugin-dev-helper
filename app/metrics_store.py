@@ -266,15 +266,25 @@ class MetricsStore:
                 LEFT JOIN feedback f ON f.request_id=r.request_id ORDER BY b.created_at DESC LIMIT ?""", (limit,)).fetchall()
         return [dict(row) for row in rows]
 
-    def promote_badcase(self, badcase_id: int) -> dict | None:
+    def promote_badcase(self, badcase_id: int, expected_answer: str,
+                        reference_docs: list[str], expected_keywords: list[str] | None = None) -> dict | None:
+        answer = expected_answer.strip()
+        sources = list(dict.fromkeys(str(item).strip() for item in reference_docs if str(item).strip()))
+        keywords = list(dict.fromkeys(str(item).strip() for item in (expected_keywords or []) if str(item).strip()))
+        if not answer or not sources:
+            raise ValueError("晋升回归集必须提供人工确认的标准答案和至少一个正确来源")
         with self._connect() as connection:
-            row = connection.execute("""SELECT b.*, r.query, r.retrieved_documents_json, r.request_id, f.reason
+            row = connection.execute("""SELECT b.*, r.query, r.request_id, f.reason
                 FROM badcases b JOIN request_logs r ON r.request_id=b.request_id LEFT JOIN feedback f ON f.request_id=r.request_id
                 WHERE b.id=?""", (badcase_id,)).fetchone()
             if not row: return None
-            case = {"id": f"feedback_{row['request_id']}", "question": row["query"], "expected_keywords": [],
-                    "expected_sources": json.loads(row["retrieved_documents_json"] or "[]"), "expected_answer": "",
-                    "source": "user_feedback", "feedback_reason": row["reason"] or ""}
+            case = {
+                "id": f"feedback_{row['request_id']}", "question": row["query"],
+                "expected_answer": answer, "reference_docs": sources, "expected_sources": sources,
+                "source": "user_feedback", "feedback_reason": row["reason"] or "",
+            }
+            if keywords:
+                case["expected_keywords"] = keywords
             path = self.evaluation_dataset_path
             path.parent.mkdir(parents=True, exist_ok=True)
             try: dataset = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []

@@ -103,6 +103,31 @@ def test_hallucinated_api_detected(validator, tmp_path):
     assert "IDP.Miniapp.exit" in api_issue.suggested_fix
 
 
+def test_manifest_build_entry_is_scanned_for_api_and_vm_rules(validator, tmp_path):
+    root = tmp_path / "built-entry"
+    _write_plugin(root, {
+        "manifest.json": json.dumps({
+            "name": "demo-plugin", "version": "1.0.0",
+            "frame": "frame.html", "main": "build/vm.js",
+        }),
+        "package.json": json.dumps({"name": "demo", "scripts": {"start": "node server.js"}}),
+        "frame.html": "<html></html>",
+        "build/vm.js": (
+            "var IDP = require('@manycore/idp-sdk');\n"
+            "IDP.Miniapp.exitMiniapp();\n"
+            "document.getElementById('btn');\n"
+        ),
+        "build/vendor.js": "document.getElementById('ignored-vendor');",
+    })
+    result = validator.validate_project(root)
+    issues = [issue for issue in result.issues if issue.file == "build/vm.js"]
+    codes = {issue.code for issue in issues}
+    assert "API_UNKNOWN_API" in codes
+    assert "KJL-VM-001" in codes
+    # Generated dependencies remain excluded; only the manifest entry is scanned.
+    assert not any(issue.file == "build/vendor.js" for issue in result.issues)
+
+
 def test_structure_manifest_error(validator, tmp_path):
     root = tmp_path / "struct"
     _write_plugin(root, STRUCTURE_FILES)

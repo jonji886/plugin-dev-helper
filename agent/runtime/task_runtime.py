@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import subprocess
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Callable, Protocol
 from uuid import uuid4
 
@@ -449,12 +449,36 @@ class TaskRuntime:
         )
 
     def _write_files(self, workspace: str, files: dict[str, str]) -> None:
-        root = Path(workspace)
+        root = Path(workspace).resolve()
         root.mkdir(parents=True, exist_ok=True)
+        validated: list[tuple[Path, str]] = []
         for rel, content in files.items():
-            target = root / rel
+            if not isinstance(rel, str) or not rel.strip():
+                raise ValueError("Agent artifact paths must be non-empty relative paths")
+            relative = Path(rel)
+            windows_relative = PureWindowsPath(rel)
+            if (relative.is_absolute() or windows_relative.is_absolute() or windows_relative.drive
+                    or ".." in relative.parts or ".." in windows_relative.parts):
+                raise ValueError("Agent artifact path escapes the task workspace")
+            target = (root / relative).resolve()
+            try:
+                target.relative_to(root)
+            except ValueError as error:
+                raise ValueError("Agent artifact path escapes the task workspace") from error
+            if target == root:
+                raise ValueError("Agent artifact path must target a file inside the task workspace")
+            validated.append((target, content))
+
+        # Validate the entire batch before writing any file, so a rejected path
+        # cannot leave a partially applied artifact behind.
+        for target, content in validated:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content, encoding="utf-8")
+            resolved = target.resolve()
+            try:
+                resolved.relative_to(root)
+            except ValueError as error:
+                raise ValueError("Agent artifact path escapes the task workspace") from error
+            resolved.write_text(content, encoding="utf-8")
 
     def _save_artifact(self, task: Task, version: str, parent: str, generated: dict) -> str:
         self.repository.save_artifact_version(

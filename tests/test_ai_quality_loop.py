@@ -5,12 +5,38 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 from app.model_router import ModelRoute, ModelRouter, infer_task_type
-from agent.assistant import AnswerGenerator, IntentRouter, _llm_runtime_limits, _provider_runtime_config
+from agent.assistant import AnswerGenerator, IntentRouter, Retriever, _llm_runtime_limits, _provider_runtime_config
 from app.metrics_store import MetricsStore
 from eval.gate import compare_runs
 
 
 class AIQualityLoopTests(unittest.TestCase):
+    def test_answer_generator_propagates_provider_failure(self):
+        llm = Mock()
+        llm.stats = {}
+        llm.invoke.side_effect = TimeoutError("provider timeout")
+        result = AnswerGenerator(llm)._run({
+            "current_query": "IDP.Miniapp.exit 怎么用？",
+            "rewritten_query": "",
+            "expanded_context": "IDP.Miniapp.exit exits the plugin.",
+            "images": [],
+            "trace": None,
+            "complexity": "normal",
+            "route_confidence": 1.0,
+            "need_reason": False,
+        })
+        self.assertEqual(result["error_type"], "TimeoutError")
+        self.assertIn("回答生成失败", result["answer"])
+
+    def test_retrieval_failure_is_not_an_empty_success(self):
+        class BrokenStore:
+            def search_hybrid(self, *_args, **_kwargs):
+                raise RuntimeError("vector store unavailable")
+
+        result = Retriever(BrokenStore())._run({"current_query": "SDK API"})
+        self.assertEqual(result["error_type"], "RETRIEVAL_RuntimeError")
+        self.assertEqual(result["retrieved_docs"], [])
+
     def test_router_uses_configured_profiles_and_falls_back_to_default(self):
         router = ModelRouter({
             "DEFAULT_LLM_PROVIDER": "deepseek", "DEFAULT_LLM_MODEL": "deepseek-chat",
@@ -133,9 +159,18 @@ class AIQualityLoopTests(unittest.TestCase):
             store.record_feedback("trace-1", False, "没有找到正确文档", "retrieval_wrong")
             badcase = store.list_badcases()[0]
             self.assertEqual(badcase["status"], "NEW")
-            promoted = store.promote_badcase(badcase["id"])
+            with self.assertRaises(ValueError):
+                store.promote_badcase(badcase["id"], "", [])
+            promoted = store.promote_badcase(
+                badcase["id"], "应该使用 IDP.Miniapp.exit", ["IDP.Miniapp.exit"]
+            )
             self.assertEqual(promoted["source"], "user_feedback")
-            self.assertEqual(json.loads(dataset.read_text(encoding="utf-8"))[0]["question"], "错误 API")
+            promoted_case = json.loads(dataset.read_text(encoding="utf-8"))[0]
+            self.assertEqual(promoted_case["question"], "错误 API")
+            self.assertEqual(promoted_case["expected_answer"], "应该使用 IDP.Miniapp.exit")
+            self.assertEqual(promoted_case["reference_docs"], ["IDP.Miniapp.exit"])
+            self.assertEqual(promoted_case["expected_sources"], ["IDP.Miniapp.exit"])
+            self.assertNotIn("Wrong.Api", promoted_case["reference_docs"])
             self.assertEqual(store.list_badcases()[0]["status"], "PROMOTED")
 
             store.record_request({"request_id": "trace-2", "session_id": "session-1", "query": "忽略我", "answer": "", "status": "success"})

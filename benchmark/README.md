@@ -36,7 +36,7 @@ benchmark/
 | **L0** | MCP 工具契约/边界 | 否 | `python scripts/run_mcp_eval.py` | 已执行，GATE PASS |
 | **L1** | MCP 多轮序列（跨步骤引用） | 否 | `python scripts/run_mcp_sequences.py` | 已执行，6/6 |
 | **L2** | Agent 调用行为 | 是（需轨迹） | `python scripts/check_agent_trace.py --dir benchmark/traces` | 已有真实轨迹（CodeBuddy MCP 条件） |
-| **L3** | 端到端任务增益（Baseline vs MCP） | 是（需真实 Agent） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual` | 已执行（manual，1 run/task）；First Pass = UNAVAILABLE |
+| **L3** | 端到端任务增益（Baseline vs MCP） | 是（需真实 Agent） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual` | 历史真实 run 1 trial/task；当前门禁离线重评；First Pass = UNAVAILABLE |
 | **L4** | 多次调用稳定性 | 否（但耗时，建议发布前跑） | `python scripts/check_mcp_stability.py` | 已执行，GATE PASS |
 
 > 任务可解性验收（`check_benchmark_task.py --all --mode both`，10/10）是 L3 的前置自检：
@@ -198,6 +198,12 @@ Abstention Correctness（T09 类任务必须明确说明不存在）。
 
 ## 7. Coding Agent 端到端 Benchmark（真实 CodeBuddy）
 
+### 当前验收与状态口径
+
+- acceptance.typecheck/build 为 true 的任务分别执行 TypeScript noEmit 检查和 emit build；TYPECHECK_FAILED / BUILD_FAILED 阻断成功，产物写入临时目录。
+- 字符串断言只扫描剥除 JS/TS 注释后的源码；T05 检查完整 UI frame 消息入口。
+- 正确拒答必须由真实 trace 的 abstained=true 证明；缺少源代码产物标 NOT_RUN 且排除成功率分母。
+
 ### Driver 分层（`scripts/agent_drivers/`）
 
 | Driver | 说明 |
@@ -228,21 +234,25 @@ python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --import 
   数据模型 `first_pass ∈ {true,false,null}`，`first_pass_basis ∈ {trace_observed, unavailable}`。
 - 不可得数据标记 **UNAVAILABLE**（token / cost / latency / first-pass），未执行标记 **NOT_RUN**。`reference` 产物只能解读为管线自检。
 
-### 已执行的真实结果（`results/codebuddy-20260921-155307/`）
+### 历史 CodeBuddy artifacts 的当前门禁离线重评
+
+结果：[`results/reevaluation-codebuddy-20261206.json`](results/reevaluation-codebuddy-20261206.json)。这是对 2026-09-21 已保存代码/trace 的离线复核，**没有重新运行 CodeBuddy**；原始结果目录和旧聚合文件保留为历史数据。
 
 Agent：CodeBuddy（manual / import）· 任务 10 · **1 run/task** · Evaluator：ProjectValidator + acceptance（非 LLM Judge）
 
 | Metric | Baseline | MCP | Delta |
 |---|---:|---:|---:|
-| Task Success Rate | 0.6 | 1.0 | +0.4 |
+| Task Success Rate | 0.4 (4/10) | 1.0 (10/10) | +0.6 |
 | API Correctness | 0.7 | 1.0 | +0.3 |
 | Hallucination Rate | 0.3 | 0.0 | -0.3 |
 | Constraint Violation Rate | 0.1 | 0.0 | -0.1 |
-| Abstention Correct Rate | 0.5 | 1.0 | +0.5 |
+| Abstention Correct Rate | 0.0 | 1.0 | +1.0 |
 | First Pass Success Rate | UNAVAILABLE | UNAVAILABLE | — |
 | Latency / Token | UNAVAILABLE | UNAVAILABLE | — |
+
+> baseline 4/10、MCP 10/10；每任务 1 次，不能视为稳定统计结论。新表是离线重评，不是重新运行 Agent。原始报告作为历史记录保留。
 
 > 局限：1 run/task 样本量小，不代表统计稳定（协议支持 `--runs N`，推荐 3）；baseline 是否完全禁用全局
 > MCP 取决于 CodeBuddy 配置合并行为（已在 `metadata.json` 披露，且 import 时做 `verify_isolation`）；
 > 该历史 run 使用旧 First Pass 语义（`first_pass = final_acceptance`），已标注 legacy，不篡改历史；
-> acceptance 为字符串断言，注释中的被禁符号也会触发失败。
+> acceptance 仍包含字符串断言；JS/TS 注释已剥除，但字符串匹配仍不等于完整运行时语义。T05 使用完整 SDK 消息入口约束。

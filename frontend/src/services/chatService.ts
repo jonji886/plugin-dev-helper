@@ -75,10 +75,19 @@ export async function getBadcases(): Promise<Badcase[]> {
   return requestJson<Badcase[]>(`${API_BASE}/api/badcases`);
 }
 
-export async function updateBadcase(id: number, status: Badcase["status"]): Promise<void> {
+export async function updateBadcase(
+  id: number,
+  status: Badcase["status"],
+  annotation?: { expectedAnswer: string; referenceDocs: string[]; expectedKeywords?: string[] },
+): Promise<void> {
   await requestJson(`${API_BASE}/api/badcases/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({
+      status,
+      expected_answer: annotation?.expectedAnswer,
+      reference_docs: annotation?.referenceDocs,
+      expected_keywords: annotation?.expectedKeywords,
+    }),
   });
 }
