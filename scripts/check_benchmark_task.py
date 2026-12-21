@@ -60,8 +60,28 @@ def _assertion(passed: bool, name: str) -> tuple[bool, str]:
     return passed, f"  [{'PASS' if passed else 'FAIL'}] {name}"
 
 
+SOURCE_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".html", ".json"}
+
+
 def _source_text(src_dir: Path) -> str:
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(src_dir.glob("*.ts")))
+    """拼接工程内可执行源码（含多文件 UI）。
+
+    原实现只读 src/*.ts，与 Benchmark 的 _workspace_blob（读全部源码）不一致：
+    多文件任务里 UI 侧的断言会被误判为失败。这里对齐为读取工程内全部源码文件，
+    但排除 dist/build/node_modules 与 tsconfig。
+    """
+    fixture = src_dir.parent
+    texts: list[str] = []
+    for path in sorted(fixture.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        relative = path.relative_to(fixture)
+        if {"dist", "build", "node_modules"} & set(relative.parts):
+            continue
+        if relative.name == "tsconfig.json":
+            continue
+        texts.append(path.read_text(encoding="utf-8"))
+    return "\n".join(texts)
 
 
 def _run_acceptance(task: dict, fixture: Path, src_dir: Path, tsc: list[str]) -> tuple[bool, list[str]]:
@@ -158,12 +178,42 @@ def check_task(task: dict, mode: str = "both", clean: bool = False) -> dict:
             outcome["solution"] = {"passed": False, "missing": True}
             return outcome
 
-        original = target.read_text(encoding="utf-8")
-        try:
-            target.write_text(solution_path.read_text(encoding="utf-8"), encoding="utf-8")
-            passed, lines = _run_acceptance(task, fixture, src_dir, tsc)
-        finally:
-            target.write_text(original, encoding="utf-8")
+        if solution_path.is_dir():
+            # 目录级参考解（多文件任务）：复制到临时目录后覆盖，避免改动真实 fixture
+            import tempfile
+
+            with tempfile.TemporaryDirectory(prefix="benchmark-solution-") as tmp:
+                tmp_root = Path(tmp)
+                tmp_fixture = tmp_root / fixture.name
+                shutil.copytree(fixture, tmp_fixture)
+                # tsconfig 的 extends 与相对 SDK 路径在临时目录里会悬空，改为自洽
+                base_config = FIXTURES / "tsconfig.base.json"
+                tsconfig_path = tmp_fixture / "tsconfig.json"
+                if tsconfig_path.is_file():
+                    config = json.loads(tsconfig_path.read_text(encoding="utf-8"))
+                    config.pop("extends", None)
+                    options = {}
+                    if base_config.is_file():
+                        options.update(json.loads(base_config.read_text(encoding="utf-8")).get("compilerOptions") or {})
+                    options.update(config.get("compilerOptions") or {})
+                    config["compilerOptions"] = options
+                    config["files"] = [str(SDK_DTS.resolve())]
+                    tsconfig_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+                for item in sorted(solution_path.rglob("*")):
+                    if not item.is_file():
+                        continue
+                    relative = item.relative_to(solution_path)
+                    target_file = tmp_fixture / relative
+                    target_file.parent.mkdir(parents=True, exist_ok=True)
+                    target_file.write_text(item.read_text(encoding="utf-8"), encoding="utf-8")
+                passed, lines = _run_acceptance(task, tmp_fixture, tmp_fixture / "src", tsc)
+        else:
+            original = target.read_text(encoding="utf-8")
+            try:
+                target.write_text(solution_path.read_text(encoding="utf-8"), encoding="utf-8")
+                passed, lines = _run_acceptance(task, fixture, src_dir, tsc)
+            finally:
+                target.write_text(original, encoding="utf-8")
         for line in lines:
             print(line)
         print(f"  => solution {'PASS' if passed else 'FAIL'}")

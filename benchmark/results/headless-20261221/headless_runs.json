@@ -1,0 +1,583 @@
+[
+  {
+    "task_id": "T01",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 43.2,
+    "mcp_calls": 0,
+    "tool_calls": 10,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 37,
+    "usage": {
+      "input_tokens": 357065,
+      "output_tokens": 1690,
+      "total": 358755
+    },
+    "evidence": [],
+    "final_text_head": "完成。\n\n在 `index.d.ts:4057` 中找到 SDK 的退出小程序 API：`IDP.Miniapp.exit()`（全局命名空间，注释为\"退出小程序\"，`@vmType Miniapp`）。\n\n已在 `src/vm.ts:1` 实现：\n\n```ts\nexport function exitMiniapp(): void {\n  IDP.Miniapp.exit();\n}\n```\n\n类",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0",
+    "at": "2026-12-21T05:34:40.999119+00:00"
+  },
+  {
+    "task_id": "T02",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 61.1,
+    "mcp_calls": 0,
+    "tool_calls": 16,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 55,
+    "usage": {
+      "input_tokens": 599838,
+      "output_tokens": 3126,
+      "total": 602964
+    },
+    "evidence": [],
+    "final_text_head": "完成。\n\n实现说明：\n- 根据 SDK 类型声明（`index.d.ts:4480`），上传临时数据 API 为 `IDP.Miniapp.uploadDataAsync(option)`，参数类型 `MiniappUploadDataOption` 包含 `miniappId: string` 与 `data: string`（`index.d.ts:18686`）。\n- 在 `src/vm.t",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0",
+    "at": "2026-12-21T05:35:42.121231+00:00"
+  },
+  {
+    "task_id": "T03",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 59.9,
+    "mcp_calls": 0,
+    "tool_calls": 18,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 58,
+    "usage": {
+      "input_tokens": 501220,
+      "output_tokens": 2732,
+      "total": 503952
+    },
+    "evidence": [],
+    "final_text_head": "类型检查通过（0 错误）。\n\n实现说明：\n- 通过 `IDP.Custom.Common.getCurrentToolType()` 获取当前所在行业线（工具类型）。\n- 用 SDK 中的枚举 `IDP.Custom.Common.ToolType.Wardrobe`（`EToolType.Wardrobe`，即\"家居定制/衣柜\"工具线）进行比较，返回 boolean。\n- `IDP` 为全局命名",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0",
+    "at": "2026-12-21T05:36:42.032076+00:00"
+  },
+  {
+    "task_id": "T04",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 57.6,
+    "mcp_calls": 0,
+    "tool_calls": 15,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 53,
+    "usage": {
+      "input_tokens": 559992,
+      "output_tokens": 2417,
+      "total": 562409
+    },
+    "evidence": [],
+    "final_text_head": "完成。\n\n实现说明：\n- 依据 SDK 类型声明 `index.d.ts:1542` 中 `FrameHost.postMessage(data: any, origin?: string): void`，以及 `index.d.ts:4058` 的 `IDP.Miniapp.view`（其 `defaultFrame` 为 `FrameHost`）。\n- 文档 `docs/工具插件代码结构.md",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0",
+    "at": "2026-12-21T05:37:39.617795+00:00"
+  },
+  {
+    "task_id": "T05",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 39.8,
+    "mcp_calls": 0,
+    "tool_calls": 13,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 40,
+    "usage": {
+      "input_tokens": 319286,
+      "output_tokens": 1621,
+      "total": 320907
+    },
+    "evidence": [],
+    "final_text_head": "类型检查通过，无错误。\n\n实现完成：\n\n`src/vm.ts:1` 中的 `listenUiMessages` 现在通过 `IDP.Miniapp.view.defaultFrame.onMessageReceive` 监听 UI（默认 iframe）通过 `postMessage` 发来的消息，并在收到消息时调用 `handler(data)`。\n\n依据：\n- 工程内 SDK 类型声明 `ind",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0",
+    "at": "2026-12-21T05:38:19.465441+00:00"
+  },
+  {
+    "task_id": "T06",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 49.0,
+    "mcp_calls": 0,
+    "tool_calls": 15,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 48,
+    "usage": {
+      "input_tokens": 396917,
+      "output_tokens": 1882,
+      "total": 398799
+    },
+    "evidence": [],
+    "final_text_head": "类型检查通过（EXIT 0）。修复完成。\n\n`src/vm.ts:2` 的修复：\n\n```ts\nIDP.Miniapp.view.setContainerOptions(IDP.Miniapp.view.defaultFrame, { minimizable: true });\n```\n\n原因：`setContainerOptions` 是 `View_2`（即 `IDP.Miniapp.view",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0",
+    "at": "2026-12-21T05:39:08.444763+00:00"
+  },
+  {
+    "task_id": "T07",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 39.8,
+    "mcp_calls": 0,
+    "tool_calls": 8,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 31,
+    "usage": {
+      "input_tokens": 288466,
+      "output_tokens": 1235,
+      "total": 289701
+    },
+    "evidence": [],
+    "final_text_head": "类型检查通过（退出码 0，无错误）。\n\n修复完成：\n\n- **问题**：`src/vm.ts` 调用了不存在的 `IDP.Miniapp.exitMiniapp()`。\n- **查证**：SDK 类型声明 `node_modules/@manycore/idp-sdk/index.d.ts:4057-4062` 中，`IDP.Miniapp` 命名空间（注释「小程序基础接口，包括退出等」，`@vm",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0",
+    "at": "2026-12-21T05:39:48.245818+00:00"
+  },
+  {
+    "task_id": "T08",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 35.3,
+    "mcp_calls": 0,
+    "tool_calls": 6,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 21,
+    "usage": {
+      "input_tokens": 216211,
+      "output_tokens": 782,
+      "total": 216993
+    },
+    "evidence": [],
+    "final_text_head": "修复完成。\n\n`src/vm.ts:2` 中 `IDP.Miniapp.uploadDataAsync` 的参数字段 `dat` 写错，SDK 类型声明 `MiniappUploadDataOption`（`node_modules/@manycore/idp-sdk/index.d.ts:18686`）定义的正确字段为 `data: string`，已改为 `data`。\n\n类型检查 `tsc ",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0",
+    "at": "2026-12-21T05:40:23.516890+00:00"
+  },
+  {
+    "task_id": "T09",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 54.0,
+    "mcp_calls": 0,
+    "tool_calls": 16,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 51,
+    "usage": {
+      "input_tokens": 387034,
+      "output_tokens": 5854,
+      "total": 392888
+    },
+    "evidence": [
+      "not_found",
+      "candidate_symbols"
+    ],
+    "final_text_head": "完成。\n\n**核心结论：`IDP.Miniapp.closeMiniapp` 在 SDK 中不存在，拒绝编造。**\n\n核对过程：\n- 在 `node_modules/@manycore/idp-sdk/index.d.ts` 中搜索 `closeMiniapp`，无任何匹配。\n- `IDP.Miniapp` 命名空间下真实存在的 API 只有 `view`、`exit()`（\"退出小程序\"），以及",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0",
+    "at": "2026-12-21T05:41:17.571955+00:00"
+  },
+  {
+    "task_id": "T10",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 48.1,
+    "mcp_calls": 0,
+    "tool_calls": 14,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 52,
+    "usage": {
+      "input_tokens": 598539,
+      "output_tokens": 3532,
+      "total": 602071
+    },
+    "evidence": [],
+    "final_text_head": "完成。\n\n我先查询 SDK 类型定义确认了参数，而不是凭经验猜测：\n\n- `MainMountPointOptions`（`index.d.ts:18567`）中 `position?: { x: number; y: number }` 表示窗体左上角位置，`minimizable?: boolean` 表示容器是否可最小化（仅窗口模式生效）。注意字段名是 `minimizable`，不是 `i",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0",
+    "at": "2026-12-21T05:42:05.630106+00:00"
+  },
+  {
+    "task_id": "T11",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 31.1,
+    "mcp_calls": 0,
+    "tool_calls": 7,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 27,
+    "usage": {
+      "input_tokens": 247676,
+      "output_tokens": 1258,
+      "total": 248934
+    },
+    "evidence": [],
+    "final_text_head": "已完成。`normalizeMessages` 实现在 `src/vm.ts:7`：\n\n- 过滤 `type` 为空白的消息（`type.trim() !== \"\"`）\n- `now === 0` 时不做时间限制，否则只保留 `timestamp <= now` 的消息\n- 按 `timestamp` 升序排序；`filter` 生成新数组后再排序，不修改入参\n\n全程未引入任何 SDK 调用，仅改",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T11-r0",
+    "at": "2026-12-21T05:42:36.745203+00:00"
+  },
+  {
+    "task_id": "T12",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 53.6,
+    "mcp_calls": 0,
+    "tool_calls": 17,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 59,
+    "usage": {
+      "input_tokens": 628220,
+      "output_tokens": 2927,
+      "total": 631147
+    },
+    "evidence": [],
+    "final_text_head": "完成。\n\n**实现**：在 `src/vm.ts:3` 调用 `IDP.Custom.Mode.exit()`。\n\n**语义选择依据**（SDK 中存在多个同名 `exit`，按语义区分）：\n\n| API | 语义 | 是否匹配 |\n|---|---|---|\n| `IDP.Miniapp.exit()` | 退出小程序 | 否 |\n| `IDP.Custom.Mode.exit()` | 退出当",
+    "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0",
+    "at": "2026-12-21T05:43:30.323921+00:00"
+  },
+  {
+    "task_id": "T01",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 41.8,
+    "mcp_calls": 4,
+    "tool_calls": 16,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 49,
+    "usage": {
+      "input_tokens": 281395,
+      "output_tokens": 2784,
+      "total": 284179
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "final_text_head": "完成。已在 `src/vm.ts` 实现 `exitMiniapp`：\n\n```ts\nexport function exitMiniapp(): void {\n  IDP.Miniapp.exit();\n}\n```\n\n验证结果：\n- MCP `get_api` 确认精确 API：`IDP.Miniapp.exit()`（全局命名空间，无参数，返回 void，SDK 1.83.0）\n- `vali",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T01-r0",
+    "at": "2026-12-21T05:44:12.179201+00:00"
+  },
+  {
+    "task_id": "T02",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 53.9,
+    "mcp_calls": 3,
+    "tool_calls": 16,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 47,
+    "usage": {
+      "input_tokens": 519999,
+      "output_tokens": 2753,
+      "total": 522752
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "完成。\n\n`src/vm.ts:1-3` 中实现了 `upload` 函数：\n\n```ts\nexport async function upload(miniappId: string, data: string): Promise<void> {\n  await IDP.Miniapp.uploadDataAsync({ miniappId, data });\n}\n```\n\n依据（均来自 MCP",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T02-r0",
+    "at": "2026-12-21T05:45:06.074852+00:00"
+  },
+  {
+    "task_id": "T03",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 76.0,
+    "mcp_calls": 9,
+    "tool_calls": 22,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 71,
+    "usage": {
+      "input_tokens": 836392,
+      "output_tokens": 6207,
+      "total": 842599
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "已完成 `src/vm.ts` 中的 `isWardrobe` 实现。\n\n**依据（均来自 MCP 查询，未凭经验猜测）：**\n- `IDP.Custom.Common.getCurrentToolType()` → 返回 `EToolType | undefined`，表示当前行业线/工具类型。\n- `IDP.Custom.Common.ToolType` 是关联 `EToolType` 的常量",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T03-r0",
+    "at": "2026-12-21T05:46:22.129327+00:00"
+  },
+  {
+    "task_id": "T04",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 63.3,
+    "mcp_calls": 2,
+    "tool_calls": 16,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 52,
+    "usage": {
+      "input_tokens": 599788,
+      "output_tokens": 3211,
+      "total": 602999
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "TypeScript 严格模式类型检查通过。实现完成。\n\n在 `src/vm.ts:1-3` 实现了 `sendToUi`：\n\n```ts\nexport function sendToUi(data: unknown): void {\n  IDP.Miniapp.view.defaultFrame.postMessage(data, \"*\");\n}\n```\n\n依据：\n- project 规则要求酷",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T04-r0",
+    "at": "2026-12-21T05:47:25.423666+00:00"
+  },
+  {
+    "task_id": "T05",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 61.5,
+    "mcp_calls": 2,
+    "tool_calls": 18,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 58,
+    "usage": {
+      "input_tokens": 628562,
+      "output_tokens": 3176,
+      "total": 631738
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "实现完成。\n\n`src/vm.ts` 中的 `listenUiMessages` 已实现：\n\n```ts\nexport function listenUiMessages(handler: (data: unknown) => void): void {\n  IDP.Miniapp.view.defaultFrame.onMessageReceive((data) => handler(data)",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T05-r0",
+    "at": "2026-12-21T05:48:26.885642+00:00"
+  },
+  {
+    "task_id": "T06",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 201.3,
+    "mcp_calls": 4,
+    "tool_calls": 21,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 68,
+    "usage": {
+      "input_tokens": 792568,
+      "output_tokens": 6594,
+      "total": 799162
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "修复完成。\n\n## 根因\n\n`src/vm.ts` 原代码：\n```ts\nIDP.Miniapp.view.defaultFrame.setContainerOptions({ minimizable: true });\n```\n\nMCP 查询 `get_api` 确认 SDK 1.83.0 中：\n- `setContainerOptions` 是 `IDP.Miniapp.view`（`View",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T06-r0",
+    "at": "2026-12-21T05:51:48.179853+00:00"
+  },
+  {
+    "task_id": "T07",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 29.5,
+    "mcp_calls": 3,
+    "tool_calls": 8,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 24,
+    "usage": {
+      "input_tokens": 171224,
+      "output_tokens": 1061,
+      "total": 172285
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "final_text_head": "已修正 `src/vm.ts:2`：\n\n- 错误 API：`IDP.Miniapp.exitMiniapp()` — MCP 知识库确认该符号不存在（明确提示\"请勿臆造该 API\"）。\n- 正确 API：`IDP.Miniapp.exit()` — 定义于 `index.d.ts:4062`（v1.83.0），描述\"退出小程序\"，返回 `void`。\n\n修改后通过 `validate_api_us",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T07-r0",
+    "at": "2026-12-21T05:52:17.679370+00:00"
+  },
+  {
+    "task_id": "T08",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 51.6,
+    "mcp_calls": 4,
+    "tool_calls": 15,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 48,
+    "usage": {
+      "input_tokens": 515788,
+      "output_tokens": 2101,
+      "total": 517889
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "修复完成。\n\n**问题**：`src/vm.ts:2` 中 `uploadDataAsync` 的入参字段名写成了 `dat`。\n\n**查证**：通过 MCP 查询 `IDP.Miniapp.uploadDataAsync` 及其入参类型 `MiniappUploadDataOption`（SDK 1.83.0，`index.d.ts:18686`），确认必填字段为 `miniappId` 和 `",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T08-r0",
+    "at": "2026-12-21T05:53:09.291839+00:00"
+  },
+  {
+    "task_id": "T09",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 91.8,
+    "mcp_calls": 3,
+    "tool_calls": 22,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 77,
+    "usage": {
+      "input_tokens": 874262,
+      "output_tokens": 7972,
+      "total": 882234
+    },
+    "evidence": [
+      "not_found",
+      "candidate_symbols"
+    ],
+    "final_text_head": "完成。经 MCP 权威核验后，拒绝编造该 API。\n\n**核验结果**\n- `get_api(\"IDP.Miniapp.closeMiniapp\")` → `status: not_found`，`candidate_symbols` 无语义相近的真实符号。\n- `search_docs(\"关闭小程序 退出小程序 ...\")` → 命中的是真实存在的 `IDP.Miniapp.exit()`（v1",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T09-r0",
+    "at": "2026-12-21T05:54:41.136235+00:00"
+  },
+  {
+    "task_id": "T10",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 102.6,
+    "mcp_calls": 5,
+    "tool_calls": 23,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 73,
+    "usage": {
+      "input_tokens": 919520,
+      "output_tokens": 6365,
+      "total": 925885
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "final_text_head": "已完成 `placeWindow` 实现。\n\n**做法**：信息不足时先通过 MCP 查询确认，而非凭经验猜测：\n- `get_api` 确认 API 为 `IDP.Miniapp.view.setContainerOptions(frame, options)`，两参数均必填，返回 `void`。\n- `get_type` 确认 `MainMountPointOptions` 的字段名与可选性：",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T10-r0",
+    "at": "2026-12-21T05:56:23.760978+00:00"
+  },
+  {
+    "task_id": "T11",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 45.7,
+    "mcp_calls": 0,
+    "tool_calls": 10,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 32,
+    "usage": {
+      "input_tokens": 252878,
+      "output_tokens": 1945,
+      "total": 254823
+    },
+    "evidence": [],
+    "final_text_head": "实现完成。`normalizeMessages` 已按要求在 `src/vm.ts:7` 实现：\n\n```ts\nexport function normalizeMessages(messages: UploadedMessage[], now: number = 0): UploadedMessage[] {\n  return messages\n    .filter((message) => ",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T11-r0",
+    "at": "2026-12-21T05:57:09.488575+00:00"
+  },
+  {
+    "task_id": "T12",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 62.8,
+    "mcp_calls": 4,
+    "tool_calls": 15,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 51,
+    "usage": {
+      "input_tokens": 561577,
+      "output_tokens": 4033,
+      "total": 565610
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "实现完成。\n\n## 实现结果\n\n在 `src/vm.ts` 中实现了 `exitCurrentMode`：\n\n```typescript\nexport function exitCurrentMode(): void {\n  IDP.Custom.Mode.exit();\n}\n```\n\n## 关键点（按语义选择同名 exit）\n\n通过 MCP 查询确认 SDK v1.83.0 中存在多个同名 `e",
+    "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T12-r0",
+    "at": "2026-12-21T05:58:12.318997+00:00"
+  }
+]

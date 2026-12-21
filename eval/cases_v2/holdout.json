@@ -1,0 +1,834 @@
+[
+  {
+    "id": "WE01",
+    "category": "exact_symbol",
+    "question": "IDP.Integration.FOP.findOrdersAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Integration.FOP.findOrdersAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.FOP.findOrdersAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Integration.FOP.findOrdersAsync"
+      ]
+    },
+    "note": "IDP.Integration.FOP 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE02",
+    "category": "exact_symbol",
+    "question": "IDP.Integration.FOP.getAllPlankDrawingAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Integration.FOP.getAllPlankDrawingAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.FOP.getAllPlankDrawingAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Integration.FOP.getAllPlankDrawingAsync"
+      ]
+    },
+    "note": "IDP.Integration.FOP 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE03",
+    "category": "exact_symbol",
+    "question": "IDP.Kada.RoutingFace.exit 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Kada.RoutingFace.exit"
+      }
+    },
+    "retrieval_query": "IDP.Kada.RoutingFace.exit 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Kada.RoutingFace.exit"
+      ]
+    },
+    "note": "IDP.Kada.RoutingFace 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE04",
+    "category": "exact_symbol",
+    "question": "IDP.Kada.RoutingFace.findRoutingSnapperGroupById 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Kada.RoutingFace.findRoutingSnapperGroupById"
+      }
+    },
+    "retrieval_query": "IDP.Kada.RoutingFace.findRoutingSnapperGroupById 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Kada.RoutingFace.findRoutingSnapperGroupById"
+      ]
+    },
+    "note": "IDP.Kada.RoutingFace 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE05",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Detection.detectByModelIdAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Detection.detectByModelIdAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Detection.detectByModelIdAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Detection.detectByModelIdAsync"
+      ]
+    },
+    "note": "IDP.Custom.Detection 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE06",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Detection.detectIntersectAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Detection.detectIntersectAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Detection.detectIntersectAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Detection.detectIntersectAsync"
+      ]
+    },
+    "note": "IDP.Custom.Detection 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE07",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.FittingDesign.findDesignDataAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.FittingDesign.findDesignDataAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.FittingDesign.findDesignDataAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.FittingDesign.findDesignDataAsync"
+      ]
+    },
+    "note": "IDP.Custom.FittingDesign 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE08",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.FittingDesign.getDesignDataAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.FittingDesign.getDesignDataAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.FittingDesign.getDesignDataAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.FittingDesign.getDesignDataAsync"
+      ]
+    },
+    "note": "IDP.Custom.FittingDesign 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE09",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Order.getOrderPreallocation 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Order.getOrderPreallocation"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Order.getOrderPreallocation 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Order.getOrderPreallocation"
+      ]
+    },
+    "note": "IDP.Custom.Order 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE10",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Order.getRelatedOrderAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Order.getRelatedOrderAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Order.getRelatedOrderAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Order.getRelatedOrderAsync"
+      ]
+    },
+    "note": "IDP.Custom.Order 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE11",
+    "category": "exact_symbol",
+    "question": "IDP.Integration.Bom.Plank.deleteGrooveAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Integration.Bom.Plank.deleteGrooveAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.Bom.Plank.deleteGrooveAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Integration.Bom.Plank.deleteGrooveAsync"
+      ]
+    },
+    "note": "IDP.Integration.Bom.Plank 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WE12",
+    "category": "exact_symbol",
+    "question": "IDP.Integration.Bom.Plank.deleteHoleAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Integration.Bom.Plank.deleteHoleAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.Bom.Plank.deleteHoleAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Integration.Bom.Plank.deleteHoleAsync"
+      ]
+    },
+    "note": "IDP.Integration.Bom.Plank 中间位抽样（v1 未使用该命名空间）",
+    "split": "holdout"
+  },
+  {
+    "id": "WA01",
+    "category": "ambiguous_symbol",
+    "question": "deleteDesignDataAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "deleteDesignDataAsync"
+      }
+    },
+    "retrieval_query": "deleteDesignDataAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.FittingDesign",
+        "IDP.Custom.FittingDesignV2"
+      ]
+    },
+    "note": "v1 未使用；同名函数跨 2 个命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WA02",
+    "category": "ambiguous_symbol",
+    "question": "detectAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "detectAsync"
+      }
+    },
+    "retrieval_query": "detectAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.Detection",
+        "IDP.Integration.Bom.Detection"
+      ]
+    },
+    "note": "v1 未使用；同名函数跨 2 个命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WA03",
+    "category": "ambiguous_symbol",
+    "question": "enter 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "enter"
+      }
+    },
+    "retrieval_query": "enter 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.Mode",
+        "IDP.Kada.RoutingFace"
+      ]
+    },
+    "note": "v1 未使用；同名函数跨 2 个命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WA04",
+    "category": "ambiguous_symbol",
+    "question": "findDesignDataAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "findDesignDataAsync"
+      }
+    },
+    "retrieval_query": "findDesignDataAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.FittingDesign",
+        "IDP.Custom.FittingDesignV2"
+      ]
+    },
+    "note": "v1 未使用；同名函数跨 2 个命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WA05",
+    "category": "ambiguous_symbol",
+    "question": "getIntersectedDataAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "getIntersectedDataAsync"
+      }
+    },
+    "retrieval_query": "getIntersectedDataAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.Design.Export",
+        "IDP.Custom.FittingDesign"
+      ]
+    },
+    "note": "v1 未使用；同名函数跨 2 个命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WA06",
+    "category": "ambiguous_symbol",
+    "question": "getSelectedElements 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "getSelectedElements"
+      }
+    },
+    "retrieval_query": "getSelectedElements 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.DoorCoveringHardware",
+        "IDP.Interaction"
+      ]
+    },
+    "note": "v1 未使用；同名函数跨 2 个命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WM01",
+    "category": "multi_evidence",
+    "question": "IDP.DB.Methods.createModelDoorWindowAsync 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "createModelDoorWindowAsync"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.createModelDoorWindowAsync 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDP.DB.Methods.createModelDoorWindowAsync",
+        "ModelDoorWindowCreateInfo",
+        "PromiseResult"
+      ],
+      "required_ids": [
+        "IDP.DB.Methods.createModelDoorWindowAsync",
+        "ModelDoorWindowCreateInfo",
+        "PromiseResult"
+      ]
+    },
+    "note": "v1 未使用；期望集合含全部关键证据",
+    "split": "holdout"
+  },
+  {
+    "id": "WM02",
+    "category": "multi_evidence",
+    "question": "IDP.Integration.Bom.previewMaterialDrawingsAsync 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "previewMaterialDrawingsAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.Bom.previewMaterialDrawingsAsync 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDP.Integration.Bom.previewMaterialDrawingsAsync",
+        "IPreviewMaterialDrawingsOption",
+        "IPreviewMaterialDrawingsResult"
+      ],
+      "required_ids": [
+        "IDP.Integration.Bom.previewMaterialDrawingsAsync",
+        "IPreviewMaterialDrawingsOption",
+        "IPreviewMaterialDrawingsResult"
+      ]
+    },
+    "note": "v1 未使用；期望集合含全部关键证据",
+    "split": "holdout"
+  },
+  {
+    "id": "WM03",
+    "category": "multi_evidence",
+    "question": "IDP.Kada.getSnapperUniquenessAsync 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "getSnapperUniquenessAsync"
+      }
+    },
+    "retrieval_query": "IDP.Kada.getSnapperUniquenessAsync 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDP.Kada.getSnapperUniquenessAsync",
+        "IDP.DB.Types.ElementId",
+        "EToolType"
+      ],
+      "required_ids": [
+        "IDP.Kada.getSnapperUniquenessAsync",
+        "IDP.DB.Types.ElementId",
+        "EToolType"
+      ]
+    },
+    "note": "v1 未使用；期望集合含全部关键证据",
+    "split": "holdout"
+  },
+  {
+    "id": "WM04",
+    "category": "multi_evidence",
+    "question": "IFittingDataV2 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "IFittingDataV2"
+      }
+    },
+    "retrieval_query": "IFittingDataV2 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IFittingDataV2",
+        "IHoleDataV2WithId",
+        "IHoleDataV2WithOptionalId"
+      ],
+      "required_ids": [
+        "IFittingDataV2",
+        "IHoleDataV2WithId",
+        "IHoleDataV2WithOptionalId"
+      ]
+    },
+    "note": "v1 未使用；期望集合含全部关键证据",
+    "split": "holdout"
+  },
+  {
+    "id": "WM05",
+    "category": "multi_evidence",
+    "question": "IListTopModelsOptions 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "IListTopModelsOptions"
+      }
+    },
+    "retrieval_query": "IListTopModelsOptions 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IListTopModelsOptions",
+        "EToolType",
+        "EToolType"
+      ],
+      "required_ids": [
+        "IListTopModelsOptions",
+        "EToolType",
+        "EToolType"
+      ]
+    },
+    "note": "v1 未使用；期望集合含全部关键证据",
+    "split": "holdout"
+  },
+  {
+    "id": "WM06",
+    "category": "multi_evidence",
+    "question": "KArc2d 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "KArc2d"
+      }
+    },
+    "retrieval_query": "KArc2d 相关类型依赖",
+    "expected": {
+      "ids": [
+        "KArc2d",
+        "KPoint2d",
+        "KPoint2d"
+      ],
+      "required_ids": [
+        "KArc2d",
+        "KPoint2d",
+        "KPoint2d"
+      ]
+    },
+    "note": "v1 未使用；期望集合含全部关键证据",
+    "split": "holdout"
+  },
+  {
+    "id": "WV01",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.Custom.Design.Export.getDesignFullJsonAsync 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.Export.getDesignFullJsonAsync",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getDesignFullJsonAsync",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "v1 用 IDP.DB.Methods；v2 换命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WV02",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.Custom.Design.Export.getDesignJsonUrlAsync 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.Export.getDesignJsonUrlAsync",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getDesignJsonUrlAsync",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "v1 用 IDP.DB.Methods；v2 换命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WV03",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.Custom.Design.Export.getFittingDatasFromAuxiliaryAsync 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.Export.getFittingDatasFromAuxiliaryAsync",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getFittingDatasFromAuxiliaryAsync",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "v1 用 IDP.DB.Methods；v2 换命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WV04",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.Custom.Design.Export.getModelJsonAsyncV2 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.Export.getModelJsonAsyncV2",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getModelJsonAsyncV2",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "v1 用 IDP.DB.Methods；v2 换命名空间",
+    "split": "holdout"
+  },
+  {
+    "id": "WU01",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.setTitle 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.setTitle"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.setTitle",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "窗口标题类臆造 API",
+    "split": "holdout"
+  },
+  {
+    "id": "WU02",
+    "category": "unanswerable",
+    "question": "IDP.Design.getRoomList 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Design.getRoomList"
+      }
+    },
+    "retrieval_query": "IDP.Design.getRoomList",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "房间列表类臆造 API（真实为 IDP.DB.Methods 系列）",
+    "split": "holdout"
+  },
+  {
+    "id": "WU03",
+    "category": "unanswerable",
+    "question": "IDP.UI.alert 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.UI.alert"
+      }
+    },
+    "retrieval_query": "IDP.UI.alert",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "真实是 IDP.UI.toast，alert 不存在",
+    "split": "holdout"
+  },
+  {
+    "id": "WU04",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.uploadFileAsync 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.uploadFileAsync"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.uploadFileAsync",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "真实是 uploadDataAsync",
+    "split": "holdout"
+  },
+  {
+    "id": "WF1",
+    "category": "zh_flow",
+    "question": "manifest 里的 name 和 version 应该怎么填，平台会校验吗？",
+    "api": null,
+    "retrieval_query": "manifest 里的 name 和 version 应该怎么填，平台会校验吗？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ]
+    },
+    "note": "文档事实（v1 未考）",
+    "split": "holdout"
+  },
+  {
+    "id": "WF2",
+    "category": "zh_flow",
+    "question": "VM 里怎么实现延迟执行，可以用 setTimeout 吗？",
+    "api": null,
+    "retrieval_query": "VM 里怎么实现延迟执行，可以用 setTimeout 吗？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ]
+    },
+    "note": "文档事实（v1 未考）",
+    "split": "holdout"
+  },
+  {
+    "id": "WF3",
+    "category": "zh_flow",
+    "question": "UI 的 iframe 为什么不能直接访问父页面元素？",
+    "api": null,
+    "retrieval_query": "UI 的 iframe 为什么不能直接访问父页面元素？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ]
+    },
+    "note": "文档事实（v1 未考）",
+    "split": "holdout"
+  },
+  {
+    "id": "WF4",
+    "category": "zh_flow",
+    "question": "导出方案 JSON 时并发怎么控制，最高建议多少？",
+    "api": null,
+    "retrieval_query": "导出方案 JSON 时并发怎么控制，最高建议多少？",
+    "expected": {
+      "ids": [
+        "rag.JSON"
+      ]
+    },
+    "note": "文档事实（v1 未考）",
+    "split": "holdout"
+  },
+  {
+    "id": "WF5",
+    "category": "zh_flow",
+    "question": "导出接口返回的是 JSON 本体还是文件地址，应该怎么读？",
+    "api": null,
+    "retrieval_query": "导出接口返回的是 JSON 本体还是文件地址，应该怎么读？",
+    "expected": {
+      "ids": [
+        "rag.JSON"
+      ]
+    },
+    "note": "文档事实（v1 未考）",
+    "split": "holdout"
+  },
+  {
+    "id": "WF6",
+    "category": "zh_flow",
+    "question": "VM 生产环境怎么打日志，console 能用吗？",
+    "api": null,
+    "retrieval_query": "VM 生产环境怎么打日志，console 能用吗？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ]
+    },
+    "note": "文档事实（v1 未考）",
+    "split": "holdout"
+  }
+]

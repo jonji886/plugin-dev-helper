@@ -1,0 +1,30 @@
+[
+  {
+    "hypothesis": "gain",
+    "label": "预期有增益（依赖 SDK 知识）",
+    "task_ids": [
+      "T13",
+      "T14",
+      "T16"
+    ],
+    "mcp": {
+      "success": 2,
+      "n": 3,
+      "mean_mcp_calls": 37.0,
+      "mean_extra_files": 2.33
+    }
+  },
+  {
+    "hypothesis": "risk",
+    "label": "可能受损（存在易混淆的同名候选）",
+    "task_ids": [
+      "T15"
+    ],
+    "mcp": {
+      "success": 0,
+      "n": 1,
+      "mean_mcp_calls": 0.0,
+      "mean_extra_files": 2.0
+    }
+  }
+]

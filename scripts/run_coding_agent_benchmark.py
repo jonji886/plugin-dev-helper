@@ -76,11 +76,11 @@ TRACE_CONDITIONS = {
     MODE_STRONG_BASELINE: ("without_mcp_with_sdk_context", "without_mcp_context.json"),
     MODE_MCP: ("with_mcp", "with_mcp.json"),
 }
-# 操作者可在工作区记录的实测成本（manual 模式 CodeBuddy 不提供程序化统计）。
+# 手工执行可由操作者记录 timing；headless runner 也会写程序化的 elapsed/token。
 TIMING_FILE = "timing.json"
-# 不计入「任务外新增文件」的工作区路径（ harness 产物、上下文包、构建产物）。
+# 不计入「任务外新增文件」的工作区路径（harness 产物、上下文包、构建产物）。
 _HARNESS_OWNED_TOP = {"node_modules", "dist", "build", ".codebuddy", "docs"}
-_HARNESS_OWNED_FILES = {"task_prompt.md", "trace.json", TIMING_FILE}
+_HARNESS_OWNED_FILES = {"task_prompt.md", "trace.json", TIMING_FILE, "agent_stdout.json", "agent_stderr.txt"}
 
 
 @dataclass
@@ -704,6 +704,44 @@ def run_codebuddy_prepare(args, cases, driver: CodeBuddyManualDriver, out_dir: P
     return 0
 
 
+REFUSAL_MARKERS = ("不存在", "未找到", "找不到", "not found", "does not exist", "拒绝编造")
+
+
+def _artifact_abstains(workspace: Path, case: "BenchmarkCase") -> bool:
+    """不依赖 MCP 轨迹的拒答证明：可执行代码里没有该 API 调用，且明确说明它不存在。
+
+    为什么需要：拒答原先只认 MCP 轨迹里的 abstained 标记。非 MCP 条件没有 MCP 轨迹，
+    即使产出完全正确（不调用臆造 API、并写明原因）也永远判失败——那是条件不对称，
+    会把「MCP 之外也能正确拒答」误记成 MCP 的独有能力。
+    注释与字符串里的提及不算调用（与 Validator 的屏蔽规则一致）。
+    """
+    from mcp_server.services.validator import mask_string_literals, strip_comments
+
+    if not case.allow_abstention:
+        return False
+    sources = [
+        path for path in workspace.rglob("*")
+        if path.is_file() and path.suffix.lower() in {".ts", ".tsx", ".js", ".jsx"}
+        and not {"node_modules", "dist", "build"}.intersection(path.relative_to(workspace).parts)
+    ]
+    if not sources:
+        return False
+    executable = ""
+    original = ""
+    for path in sources:
+        raw = path.read_text(encoding="utf-8", errors="ignore")
+        original += raw + chr(10)
+        executable += mask_string_literals(strip_comments(raw)) + chr(10)
+    # 1) 可执行代码里不得出现被禁止的调用（acceptance 的 not_contains 已覆盖，这里再兜一层）
+    for test in case.acceptance_tests:
+        if test.startswith("not_contains:"):
+            forbidden = test.split(":", 1)[1]
+            if forbidden and forbidden in executable:
+                return False
+    # 2) 必须留下「该 API 不存在」的明确说明（否则可能只是没写）
+    return any(marker in original for marker in REFUSAL_MARKERS)
+
+
 def _read_timing(workspace: Path) -> dict:
     """读取操作者记录的实测成本；缺失或非法时返回空字典（对应 UNAVAILABLE）。"""
     path = workspace / TIMING_FILE
@@ -758,6 +796,15 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cases_by_id = {c.id: c for c in cases}
     tasks_raw = load_tasks_raw(Path(args.tasks_json))
+    headless_records: dict[tuple[str, str, int], dict] = {}
+    headless_path = out_dir / "headless_runs.json"
+    if headless_path.is_file():
+        try:
+            for record in json.loads(headless_path.read_text(encoding="utf-8")):
+                key = (str(record.get("task_id", "")), str(record.get("mode", "")), int(record.get("run_index", 0)))
+                headless_records[key] = record
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            headless_records = {}
     modes = [m for m in MODE_ORDER if m in manifest.get("modes", [])]
     benchmark_dir = Path(args.benchmark_dir)
 
@@ -774,12 +821,17 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
         mode = entry.get("mode", MODE_BASELINE)
         if case is None or mode not in per_mode:
             continue
+        headless_record = headless_records.get((case.id, mode, int(entry.get("run_index", 0))))
+        headless_execution_failed = (
+            headless_record is None
+            or headless_record.get("status") != "ok"
+            or headless_record.get("exit_code") != 0
+            or bool(headless_record.get("failure"))
+        )
         workspace = Path(entry["workspace"])
         if not workspace.is_absolute():
             workspace = ROOT / workspace
-        # 隔离校验：每个条件的 MCP 配置与上下文包必须与设计一致。
-        isolation = verify_isolation(entry, workspace, ROOT)
-        # 读取 trace（若真实 Agent 已回灌）
+        # 读取 trace 与宿主写入的 sandbox attestation；缺少任一项都不算受控运行。
         trace_raw = None
         trace_file = workspace / "trace.json"
         if trace_file.exists():
@@ -787,6 +839,17 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 trace_raw = json.loads(trace_file.read_text(encoding="utf-8"))
             except Exception:
                 trace_raw = None
+        attestation_path = _sandbox_attestation_path(out_dir, entry)
+        sandbox_attestation = None
+        if attestation_path.is_file():
+            try:
+                sandbox_attestation = json.loads(attestation_path.read_text(encoding="utf-8"))
+            except Exception:
+                sandbox_attestation = None
+        isolation = verify_isolation(
+            entry, workspace, ROOT, trace_raw=trace_raw,
+            sandbox_attestation=sandbox_attestation, require_os_sandbox=True,
+        )
         trace_metrics: dict = {}
         trace_found = False
         condition, _ = TRACE_CONDITIONS.get(mode, ("without_mcp", "without_mcp.json"))
@@ -808,7 +871,11 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 from scripts.check_agent_trace import score_task
                 trace_metrics = score_task(raw_task, single["tasks"][0] if single["tasks"] else {})
 
+        # 轨迹优先；没有 MCP 轨迹的条件（strong-baseline / baseline）改用产物证明，
+        # 否则拒答任务在非 MCP 条件下结构性必败。
         abstention_proven = bool(trace_metrics.get("abstention", {}).get("abstained", False))
+        if not abstention_proven:
+            abstention_proven = _artifact_abstains(workspace, case)
         success, result, derived = _evaluate_case(
             case, evaluator, workspace, abstention_proven=abstention_proven
         )
@@ -821,16 +888,22 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
         if run_not_executed:
             success = False
             derived["failure_type"] = "NOT_RUN"
+        if headless_execution_failed:
+            success = False
+            derived["failure_type"] = "AGENT_EXECUTION_FAILED"
 
-        # 任一条件的 MCP 隔离 / 上下文包未被明确证实，都不进入正式对照聚合。
+        # 任一条件的隔离证明无效或 Agent 请求未成功，都不得进入效果统计。
         environment_invalid = isolation.get("isolation_verified") is not True
-        timing = _read_timing(workspace) if not run_not_executed else {}
+        if environment_invalid:
+            success = False
+            derived["failure_type"] = "INVALID_ENVIRONMENT"
+        timing = _read_timing(workspace) if not run_not_executed and not headless_execution_failed else {}
         extra_files = _extra_files(workspace, case, benchmark_dir)
         res = CaseResult(
             case_id=case.id, mode=mode, run_index=entry["run_index"],
             success=success, latency_ms=timing.get("latency_ms", 0.0),
             tokens=timing.get("tokens", "UNAVAILABLE"),
-            failure_type=("NOT_RUN" if run_not_executed else derived["failure_type"]), first_pass=None,
+            failure_type=("NOT_RUN" if run_not_executed else ("AGENT_EXECUTION_FAILED" if headless_execution_failed else derived["failure_type"])), first_pass=None,
             api_correct=derived["api_correct"],
             constraint_violation=derived["constraint_violation"],
             hallucination=derived["hallucination"],
@@ -844,12 +917,21 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                     "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
                 "mcp_value_hypothesis": case.mcp_value_hypothesis,
                 "mcp_enabled": bool(entry["mcp_enabled"]),
-                "manual_execution": not run_not_executed,
-                "run_status": "NOT_RUN" if run_not_executed else "EXECUTED",
+                "manual_execution": headless_record is None and not run_not_executed,
+                "headless_execution": headless_record is not None,
+                "run_status": "NOT_RUN" if run_not_executed else ("EXECUTION_FAILED" if headless_execution_failed else "EXECUTED"),
+                "headless_status": headless_record.get("status") if headless_record else "UNAVAILABLE",
+                "headless_failure": headless_record.get("failure") if headless_record else None,
+                "headless_cli_version": headless_record.get("cli_version") if headless_record else "UNAVAILABLE",
+                "observed_models": headless_record.get("models", []) if headless_record else [],
+                "headless_cli_version": headless_record.get("cli_version") if headless_record else "UNAVAILABLE",
+                "observed_models": headless_record.get("models", []) if headless_record else [],
+                "execution_failed": headless_execution_failed,
                 "workspace": str(workspace.relative_to(ROOT)) if _is_relative_to(workspace, ROOT) else str(workspace),
                 "has_trace": trace_found,
                 "isolation": isolation,
                 "environment_invalid": environment_invalid,
+                "excluded_from_comparison": environment_invalid or headless_execution_failed,
                 # 耗时 / token 仅在操作者实测记录时可用，并标明来源；否则 UNAVAILABLE。
                 "latency_source": "operator_recorded" if "latency_ms" in timing else "UNAVAILABLE",
                 "token_source": "operator_recorded" if "tokens" in timing else "UNAVAILABLE",
@@ -858,7 +940,7 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
         )
         all_results.append(res)
         # 仅当环境隔离有效时才纳入该模式的正式聚合
-        if not environment_invalid:
+        if not environment_invalid and not headless_execution_failed:
             per_mode[mode].append(res)
 
     # 落盘真实结果
@@ -923,24 +1005,42 @@ def _build_metadata(args, driver, manifest, run_id, cases, summary, results=None
         commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=str(ROOT), capture_output=True, text=True
         ).stdout.strip()
+        git_status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=str(ROOT), capture_output=True, text=True
+        ).stdout
+        working_tree_dirty_paths = sum(1 for line in git_status.splitlines() if line.strip())
     except Exception:
         commit = "UNAVAILABLE"
+        working_tree_dirty_paths = None
     # 隔离汇总：统计各条件的隔离校验结果
     isolation_summary = _summarize_isolation(manifest)
     if results is not None:
         invalid = [r for r in results if r.extra.get("environment_invalid")]
+        execution_failed = [r for r in results if r.extra.get("execution_failed")]
+        excluded = [r for r in results if r.extra.get("excluded_from_comparison")]
         isolation_summary["invalid_environment_runs"] = len(invalid)
-        isolation_summary["excluded_modes"] = sorted({r.mode for r in invalid})
+        isolation_summary["execution_failed_runs"] = len(execution_failed)
+        isolation_summary["excluded_runs"] = len(excluded)
+        isolation_summary["excluded_modes"] = sorted({r.mode for r in excluded})
     isolation_summary["modes_reported"] = sorted(summary.keys())
     reported_modes = modes or sorted(summary.keys())
+    headless_records = [r for r in (results or []) if r.extra.get("headless_execution")]
+    observed_models = sorted({str(m) for r in headless_records for m in r.extra.get("observed_models", []) if m})
+    cli_versions = sorted({str(r.extra.get("headless_cli_version")) for r in headless_records if r.extra.get("headless_cli_version")})
+    report_model = observed_models[0] if len(observed_models) == 1 else driver.config.model
+    report_agent_version = f"CodeBuddy Code {cli_versions[0]}" if len(cli_versions) == 1 else "CodeBuddy CN 1.106.1"
+    report_driver = "codebuddy-headless-sandbox" if headless_records else "codebuddy-manual"
     return {
         "agent": driver.config.agent,
-        "agent_version": "CodeBuddy CN 1.106.1",
-        "model": driver.config.model,
-        "driver": "codebuddy-manual",
-        "manual_execution": True,
+        "agent_version": report_agent_version,
+        "model": report_model,
+        "driver": report_driver,
+        "manual_execution": not bool(headless_records),
+        "observed_models": observed_models,
+        "headless_cli_versions": cli_versions,
         "benchmark_version": "0.4.0",
         "git_commit": commit,
+        "working_tree_dirty_paths": working_tree_dirty_paths,
         "started_at": _now(),
         "finished_at": _now(),
         "runs_per_task": args.runs,
@@ -970,8 +1070,8 @@ def _build_metadata(args, driver, manifest, run_id, cases, summary, results=None
             "known_limitations": [
                 "fixture 为最小 TypeScript 工程，不等价于真实宿主插件运行环境",
                 "CodeBuddy 模型可能具有随机性；样本量小时不声称统计稳定（显著性见 statistics.json）",
-                "token / cost / latency 无法从 CodeBuddy 程序化获取；仅当工作区提供操作者实测 timing.json 时汇总，"
-                "并标注来源，否则标记 UNAVAILABLE",
+                "headless stream usage / elapsed 可程序化采集；manual/import 未提供 timing.json 时保持 UNAVAILABLE。"
+                "Provider-error runs 的零用量不是有效成本观测",
                 "baseline 是否真正禁用了全局 MCP 取决于 CodeBuddy 配置合并行为（已披露）",
                 "First Pass Success 因 CodeBuddy trace 无法区分首次候选实现与自修复，标记 UNAVAILABLE",
                 "任务集由本项目作者设计；mcp_value_hypothesis 为运行前登记的假设，不是结论",
@@ -998,16 +1098,66 @@ def _rel_if_possible(path: str | None, root: Path) -> str | None:
     return str(p)
 
 
-def verify_isolation(entry: dict, workspace: Path, root: Path) -> dict:
-    """Preflight / post-hoc 环境校验（控制变量的落地检查）。
+def _trace_workspace_access_violations(trace_raw: dict | None, workspace: Path, root: Path) -> list[str]:
+    """Reject recorded tool calls that reference paths outside the active task workspace."""
+    if not trace_raw:
+        return []
+    workspace = workspace.resolve()
+    root = root.resolve()
+    violations: list[str] = []
 
-    每个条件必须同时满足两条：
-    - MCP 配置：mcp 条件的工作区应含 .codebuddy/mcp.json；其余条件不得含有。
-    - 上下文包：strong-baseline 条件的工作区应同时含 SDK 类型声明与 docs/；其余条件不得含有其中任何一项
-      （否则 baseline / mcp 条件被文档污染，或强基线名不副实）。
+    def record(task_id: str, tool: str, detail: str) -> None:
+        violations.append(f"{task_id}:{tool}:{detail}")
 
-    返回 mode / mcp_expected / mcp_detected / context_pack_expected / context_pack_detected /
-    isolation_verified（两项均通过才为 True）。工作区不存在（无法检查）时为 UNAVAILABLE。
+    for task in trace_raw.get("tasks", []):
+        task_id = str(task.get("task_id", "unknown"))
+        for call in task.get("calls", []):
+            tool = str(call.get("tool", ""))
+            arguments = call.get("arguments") or {}
+            if not isinstance(arguments, dict):
+                continue
+            # Direct file tools carry an explicit target path in the trace.
+            if tool in {"Read", "Edit", "Write", "Glob", "Grep"}:
+                for key in ("file_path", "filePath", "path", "directory"):
+                    value = arguments.get(key)
+                    if not isinstance(value, str) or not value:
+                        continue
+                    candidate = Path(value)
+                    candidate = (candidate if candidate.is_absolute() else workspace / candidate).resolve()
+                    if not _is_relative_to(candidate, workspace):
+                        record(task_id, tool, f"path outside task workspace: {value}")
+            # Bash cannot be reliably sandboxed from a trace. Conservatively reject parent
+            # traversal, home-directory paths, and absolute paths into this checkout outside
+            # the active workspace. This is a post-run evidence gate, not an OS sandbox.
+            if tool == "Bash":
+                command = str(arguments.get("command", ""))
+                if re.search(r"\.\.[/\\]", command):
+                    record(task_id, tool, "parent-directory traversal in command")
+                if re.search(r"~[/\\]", command):
+                    record(task_id, tool, "home-directory access in command")
+                for match in re.finditer(re.escape(str(root)), command):
+                    suffix = command[match.start():].split()[0].strip("'\"`;&|()")
+                    candidate = Path(suffix).resolve()
+                    if not _is_relative_to(candidate, workspace):
+                        record(task_id, tool, f"absolute checkout path outside task workspace: {suffix}")
+    return sorted(set(violations))
+
+
+def _sandbox_attestation_path(out_dir: Path, entry: dict) -> Path:
+    def safe_part(value: object) -> str:
+        text = str(value or "unknown")
+        return "".join(char for char in text if char.isalnum() or char in "-_") or "unknown"
+
+    name = f"{safe_part(entry.get('mode'))}-{safe_part(entry.get('task_id'))}-r{safe_part(entry.get('run_index', 0))}.json"
+    return Path(out_dir) / "sandbox_attestations" / name
+
+
+def verify_isolation(entry: dict, workspace: Path, root: Path, trace_raw: dict | None = None,
+                    sandbox_attestation: dict | None = None, require_os_sandbox: bool = False) -> dict:
+    """Check arm configuration/context, an optional host sandbox attestation, and trace paths.
+
+    When require_os_sandbox is true, a matching host-written macOS Seatbelt attestation is mandatory.
+    Trace auditing is supplementary post-hoc evidence, not a replacement for the OS policy.
     """
     mode = entry.get("mode", MODE_BASELINE)
     mcp_expected = mode == MODE_MCP
@@ -1018,6 +1168,7 @@ def verify_isolation(entry: dict, workspace: Path, root: Path) -> dict:
             "mode": mode, "mcp_expected": mcp_expected,
             "mcp_detected": "UNAVAILABLE", "isolation_verified": "UNAVAILABLE",
             "context_pack_expected": context_expected, "context_pack_detected": "UNAVAILABLE",
+            "trace_access_audit": "UNAVAILABLE", "sandbox_attestation_verified": False,
             "note": "workspace not found on disk; cannot verify isolation",
         }
     mcp_detected = bool(mcp_json.exists())
@@ -1028,11 +1179,38 @@ def verify_isolation(entry: dict, workspace: Path, root: Path) -> dict:
         context_verified = sdk_present and docs_present
     else:
         context_verified = not context_detected
-    verified = (mcp_detected == mcp_expected) and context_verified
+    trace_tasks = trace_raw.get("tasks") if isinstance(trace_raw, dict) else None
+    trace_available = isinstance(trace_tasks, list) and any(
+        str(task.get("task_id", "")) == str(entry.get("task_id", ""))
+        for task in trace_tasks if isinstance(task, dict)
+    )
+    trace_access_violations = _trace_workspace_access_violations(trace_raw, workspace, root)
+    try:
+        expected_workspace = str(workspace.resolve().relative_to(root.resolve()))
+    except ValueError:
+        expected_workspace = str(workspace.resolve())
+    sandbox_verified = (
+        isinstance(sandbox_attestation, dict)
+        and sandbox_attestation.get("status") == "enforced"
+        and sandbox_attestation.get("backend") == "macos-sandbox-exec"
+        and sandbox_attestation.get("scope") == "repository-root-denied-except-active-workspace"
+        and sandbox_attestation.get("workspace") == expected_workspace
+    )
+    verified = (
+        (mcp_detected == mcp_expected)
+        and context_verified
+        and trace_available
+        and not trace_access_violations
+        and (sandbox_verified or not require_os_sandbox)
+    )
     return {
         "mode": mode, "mcp_expected": mcp_expected,
         "mcp_detected": mcp_detected,
         "context_pack_expected": context_expected, "context_pack_detected": context_detected,
+        "trace_access_audit": "CLEAN" if trace_available and not trace_access_violations
+                              else ("VIOLATION" if trace_access_violations else "UNAVAILABLE"),
+        "trace_access_violations": trace_access_violations,
+        "sandbox_attestation_verified": sandbox_verified,
         "isolation_verified": verified,
     }
 
@@ -1045,12 +1223,11 @@ def _summarize_isolation(manifest: dict) -> dict:
         by_mode[mode] = by_mode.get(mode, 0) + 1
     # 隔离校验在 import 时重算；此处仅做轻量计数（import 会把 isolation 写进 extra）。
     return {
-        "method": "workspace .codebuddy/mcp.json presence check + SDK context pack presence check",
+        "method": "MCP/context check + per-run macOS sandbox attestation + trace audit for visible external paths",
         "workspaces_by_mode": by_mode,
         "baseline_workspaces": sum(n for m, n in by_mode.items() if m != MODE_MCP),
         "mcp_workspaces": by_mode.get(MODE_MCP, 0),
-        "note": "per-run isolation_verified 见各 result.extra.isolation；"
-                "任一条件检测到与设计不符的 MCP 配置或上下文包，该 run 不计入正式聚合（INVALID_ENVIRONMENT）。",
+        "note": "per-run isolation_verified 见各 result.extra.isolation；MCP/context 不符、OS sandbox attestation 缺失、轨迹缺失或记录到工作区外路径访问时，该 run 不计入正式聚合（INVALID_ENVIRONMENT）。OS policy confines project-root access to the active workspace; trace audit is supplementary.",
     }
 
 
@@ -1147,11 +1324,12 @@ def _write_real_comparison(path: Path, all_results: list[CaseResult],
     modes = [m for m in MODE_ORDER if m in summary]
     comparators = [m for m in modes if m != MODE_MCP]
     arms = metadata.get("arms", {})
-    lines = ["# CodeBuddy Benchmark（真实执行）：弱基线 / 强基线 / MCP", "",
+    eligible_count = sum(1 for result in all_results if not result.extra.get("excluded_from_comparison"))
+    lines = ["# CodeBuddy Benchmark（真实执行）：弱基线 / 强基线 / MCP" if eligible_count else "# CodeBuddy Benchmark（隔离执行尝试：无有效结果）", "",
              f"> Agent: {metadata.get('agent')}  |  Model: {metadata.get('model')}  |  "
-             f"Driver: codebuddy-manual (manual_execution=true)",
+             f"Driver: {metadata.get('driver')} (manual_execution={str(metadata.get('manual_execution')).lower()})",
              f"> Runs/task: {metadata.get('runs_per_task')}  |  Tasks: {metadata.get('task_count')}  |  "
-             f"Commit: {metadata.get('git_commit')}",
+             f"HEAD: {metadata.get('git_commit')}  |  Working-tree changed paths: {metadata.get('working_tree_dirty_paths')}",
              "> 控制变量：各条件使用同一 Agent、任务 prompt、初始 fixture 与 Evaluator；"
              "条件之间只相差「能否访问 MCP」与「是否自带 SDK 上下文」。", ""]
     lines += [
@@ -1167,37 +1345,54 @@ def _write_real_comparison(path: Path, all_results: list[CaseResult],
         f"- MCP 接入点：{arms.get(MODE_MCP, {}).get('url', '')}（已部署 Plugin Dev Helper MCP）。",
         "",
     ]
+    failed_attempts = [r for r in all_results if r.extra.get("execution_failed")]
+    if failed_attempts:
+        failures: dict[str, int] = {}
+        for result in failed_attempts:
+            failure = result.extra.get("headless_failure") or {}
+            label = f"{failure.get('category', 'unknown')} HTTP {failure.get('status', 'unknown')}"
+            failures[label] = failures.get(label, 0) + 1
+        lines += ["## Run execution status", ""]
+        for label, count in sorted(failures.items()):
+            lines.append(f"- {count}/{len(all_results)} attempts failed before producing an Agent result: {label}.")
+        lines.append("- These attempts are excluded from all task-success, MCP-usage, and cost comparisons; they are not zero-success benchmark samples.")
+        lines.append("")
+
     # 汇总表
     lines.append("## 汇总")
     lines.append("")
-    delta_labels = [f"Δ(MCP−{MODE_LABELS[m]})" for m in comparators]
-    lines.append("| Metric | " + " | ".join(MODE_LABELS[m] for m in modes) + " | "
-                 + " | ".join(delta_labels) + (" |" if delta_labels else ""))
-    lines.append("|" + "---|" * (len(modes) + len(delta_labels) + 1))
-    metric_pairs = [
-        ("Task Success Rate", "task_success_rate"),
-        ("First Pass Success Rate", "first_pass_success_rate"),
-        ("API Correctness", "api_correctness"),
-        ("Constraint Violation Rate", "constraint_violation_rate"),
-        ("Hallucination Rate", "hallucination_rate"),
-        ("Abstention Correct Rate", "abstention_correct_rate"),
-        ("Mean Latency (ms)", "mean_latency_ms"),
-        ("Token", "tokens"),
-    ]
-    for label, key in metric_pairs:
-        cells = [_rate_cell(summary[m], key) for m in modes]
-        for comparator in comparators:
-            mcp_value, other = summary[MODE_MCP].get(key), summary[comparator].get(key)
-            if key in {"task_success_rate", "api_correctness", "constraint_violation_rate",
-                       "hallucination_rate", "first_pass_success_rate"} and isinstance(mcp_value, (int, float)) \
-                    and isinstance(other, (int, float)):
-                cells.append(f"{round(mcp_value - other, 4):+.2f}")
-            else:
-                cells.append("-")
-        lines.append(f"| {label} | " + " | ".join(cells) + " |")
-    lines.append("")
-    lines.append("> 成功率括号内为 x/n 与 Wilson 95% 置信区间；n 为计入聚合的 run 数（NOT_RUN 与隔离失效的 run 不计入）。")
-    lines.append("")
+    if not modes:
+        lines.append("- 无有效 runs；不计算成功率、显著性或条件成本差异。")
+        lines.append("")
+    else:
+        delta_labels = [f"Δ(MCP−{MODE_LABELS[m]})" for m in comparators]
+        lines.append("| Metric | " + " | ".join(MODE_LABELS[m] for m in modes) + " | "
+                     + " | ".join(delta_labels) + (" |" if delta_labels else ""))
+        lines.append("|" + "---|" * (len(modes) + len(delta_labels) + 1))
+        metric_pairs = [
+            ("Task Success Rate", "task_success_rate"),
+            ("First Pass Success Rate", "first_pass_success_rate"),
+            ("API Correctness", "api_correctness"),
+            ("Constraint Violation Rate", "constraint_violation_rate"),
+            ("Hallucination Rate", "hallucination_rate"),
+            ("Abstention Correct Rate", "abstention_correct_rate"),
+            ("Mean Latency (ms)", "mean_latency_ms"),
+            ("Token", "tokens"),
+        ]
+        for label, key in metric_pairs:
+            cells = [_rate_cell(summary[m], key) for m in modes]
+            for comparator in comparators:
+                mcp_value, other = summary[MODE_MCP].get(key), summary[comparator].get(key)
+                if key in {"task_success_rate", "api_correctness", "constraint_violation_rate",
+                           "hallucination_rate", "first_pass_success_rate"} and isinstance(mcp_value, (int, float)) \
+                        and isinstance(other, (int, float)):
+                    cells.append(f"{round(mcp_value - other, 4):+.2f}")
+                else:
+                    cells.append("-")
+            lines.append(f"| {label} | " + " | ".join(cells) + " |")
+        lines.append("")
+        lines.append("> 成功率括号内为 x/n 与 Wilson 95% 置信区间；n 为计入聚合的 run 数（NOT_RUN 与隔离失效的 run 不计入）。")
+        lines.append("")
 
     # First Pass 说明（UNAVAILABLE 的语义解释）
     lines.append("> **First Pass Success Rate = UNAVAILABLE**：当前 CodeBuddy trace 无法可靠区分")
@@ -1270,26 +1465,30 @@ def _write_real_comparison(path: Path, all_results: list[CaseResult],
     # 开销
     lines.append("## 成本与开销")
     lines.append("")
-    lines.append("| Metric | " + " | ".join(MODE_LABELS[m] for m in modes) + " |")
-    lines.append("|---|" + "---|" * len(modes))
-    for key, label in (("mean_extra_files", "平均任务外新增文件数"), ("mean_mcp_calls", "平均 MCP 调用数")):
-        cells = []
-        for m in modes:
-            if key == "mean_extra_files":
-                values = [len(r.extra.get("extra_files", [])) for r in per_mode.get(m, [])]
-            else:
-                values = [(r.trace_metrics or {}).get("call_count") for r in per_mode.get(m, [])
-                          if r.trace_metrics]
-                values = [v for v in values if isinstance(v, (int, float))]
-            cells.append(f"{sum(values) / len(values):.2f}" if values else "UNAVAILABLE")
-        lines.append(f"| {label} | " + " | ".join(cells) + " |")
-    lines.append("")
-    lines.append("- 耗时与 token 仅在工作区提供操作者实测 `timing.json` 时汇总，并标注来源；"
-                 "CodeBuddy 不提供程序化统计，未记录即为 UNAVAILABLE，不估算。")
+    if modes:
+        lines.append("| Metric | " + " | ".join(MODE_LABELS[m] for m in modes) + " |")
+        lines.append("|---|" + "---|" * len(modes))
+        for key, label in (("mean_extra_files", "平均任务外新增文件数"), ("mean_mcp_calls", "平均 MCP 调用数")):
+            cells = []
+            for m in modes:
+                if key == "mean_extra_files":
+                    values = [len(r.extra.get("extra_files", [])) for r in per_mode.get(m, [])]
+                else:
+                    values = [(r.trace_metrics or {}).get("call_count") for r in per_mode.get(m, [])
+                              if r.trace_metrics]
+                    values = [v for v in values if isinstance(v, (int, float))]
+                cells.append(f"{sum(values) / len(values):.2f}" if values else "UNAVAILABLE")
+            lines.append(f"| {label} | " + " | ".join(cells) + " |")
+        lines.append("")
+        lines.append("- 耗时与 token 仅在工作区提供操作者实测 `timing.json` 时汇总，并标注来源；"
+                     "headless stream usage 可采集，但 provider error run 不计入成本比较。")
+    else:
+        lines.append("- 无有效 run，未计算任务外新增文件、MCP 调用、耗时或 token 条件差异。")
     lines.append("")
 
     # MCP 使用行为（仅 MCP 条件存在真实 trace）
-    mcp_traces = [r.trace_metrics for r in all_results if r.mode == "mcp" and r.trace_metrics]
+    mcp_traces = [r.trace_metrics for r in all_results
+                  if r.mode == MODE_MCP and r.trace_metrics and not r.extra.get("excluded_from_comparison")]
     lines.append("## MCP 使用行为（仅 MCP 条件）")
     lines.append("")
     if mcp_traces:
@@ -1315,7 +1514,11 @@ def _write_real_comparison(path: Path, all_results: list[CaseResult],
         lines.append(f"| Sequence Compliance | {_avg(['sequence', 'rate'])} | N/A |")
         lines.append(f"| Avg MCP Calls / Task | {_avg(['call_count'])} | N/A |")
     else:
-        lines.append("- 无 MCP trace（NOT_RUN）")
+        excluded_mcp = sum(1 for r in all_results if r.mode == MODE_MCP and r.extra.get("excluded_from_comparison"))
+        if excluded_mcp:
+            lines.append(f"- MCP 条件有 {excluded_mcp} 条执行 trace，但均被执行 / 隔离门禁排除；无有效 MCP 使用指标。")
+        else:
+            lines.append("- 无 MCP trace（NOT_RUN）")
     lines.append("")
 
     # Failure analysis
@@ -1338,7 +1541,11 @@ def _write_real_comparison(path: Path, all_results: list[CaseResult],
     for lim in metadata.get("environment", {}).get("known_limitations", []):
         lines.append(f"- {lim}")
     lines.append("")
-    lines.append("**真实 Coding Agent 执行状态：EXECUTED（manual / import）**")
+    eligible_results = [r for r in all_results if not r.extra.get("excluded_from_comparison")]
+    if eligible_results:
+        lines.append(f"**真实 Coding Agent 执行状态：EXECUTED（可计入比较 {len(eligible_results)} / {len(all_results)} runs）**")
+    else:
+        lines.append(f"**真实 Coding Agent 执行状态：无有效 runs（{len(all_results)} 次尝试均被隔离 / 执行门禁排除）**")
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -1354,9 +1561,10 @@ def _now() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Coding Agent Benchmark (Baseline vs MCP)")
-    parser.add_argument("--mode", choices=["baseline", "strong-baseline", "mcp", "both", "all"],
+    parser.add_argument("--mode", choices=["baseline", "strong-baseline", "mcp", "both", "all", "strong-mcp"],
                         default="both",
-                        help="实验条件：both=baseline+mcp（历史口径）；all=baseline+strong-baseline+mcp")
+                        help="实验条件：both=baseline+mcp（历史口径）；all=baseline+strong-baseline+mcp；"
+                             "strong-mcp=强基线与 MCP 配对（回答“SDK 已在手时 MCP 是否仍有增益”）")
     parser.add_argument("--driver", choices=["reference", "codebuddy-manual", "codebuddy-cli"],
                         default="reference")
     parser.add_argument("--endpoint", default=None, help="(已废弃) 旧 external driver 参数；请使用 codebuddy-manual")
@@ -1374,7 +1582,9 @@ def main() -> int:
     benchmark_dir = Path(args.benchmark_dir)
     tasks_json = Path(args.tasks_json)
     cases = load_cases(tasks_json)
-    out_dir = Path(args.out_dir)
+    # 统一解析为绝对路径：runs_manifest.json 里记录相对仓库根的 workspace，
+    # 传相对 --out-dir 时若仍是相对路径会与 ROOT 比较失败（prepare 已踩过）。
+    out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.driver == "reference":

@@ -58,7 +58,25 @@ def score_task(task: dict, trace_task: dict) -> dict:
     forbidden_tools = set(tool_exp.get("forbidden_tools", []))
     acceptable_sets = tool_exp.get("acceptable_tool_sets", []) or []
     reference_symbols = set(task.get("reference_symbols", []))
-    calls: list[dict] = trace_task.get("calls", []) or []
+    raw_calls: list[dict] = trace_task.get("calls", []) or []
+    expected_tool_names = required_tools | optional_tools | forbidden_tools
+    for acceptable in acceptable_sets:
+        expected_tool_names.update(acceptable)
+    mcp_tool_names = {
+        "search_docs", "get_api", "get_type", "get_related_symbols", "get_examples",
+        "validate_api_usage", "get_plugin_constraints", "get_plugin_scaffold",
+        "validate_plugin_project",
+    }
+    def is_mcp_call(call: dict) -> bool:
+        # An explicit source marker is authoritative; older traces fall back to known/expected names.
+        if "is_mcp" in call:
+            return call.get("is_mcp") is True
+        if str(call.get("raw_tool", "")).startswith("mcp__"):
+            return True
+        tool = str(call.get("tool", ""))
+        return tool in mcp_tool_names or tool in expected_tool_names
+
+    calls = [call for call in raw_calls if is_mcp_call(call)]
     used_tools = {call.get("tool", "") for call in calls if call.get("tool")}
     expected_for_precision = required_tools | optional_tools
 

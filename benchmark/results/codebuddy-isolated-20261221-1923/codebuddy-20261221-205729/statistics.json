@@ -1,0 +1,9 @@
+{
+  "method": "Fisher exact test (two-sided) on task success; Wilson 95% CI per arm",
+  "caveats": [
+    "检验把每个 run 视为独立样本；同一任务的多次 run 存在任务内相关，p 值偏乐观。",
+    "显著性只说明差异不像抽样波动，不说明差异来自 MCP 以外的原因是否已排除（见隔离校验与任务设计）。",
+    "任务集由本项目作者设计；结论仅适用于本任务集所覆盖的任务类型。"
+  ],
+  "comparisons": {}
+}

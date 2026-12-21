@@ -1,0 +1,2290 @@
+{
+  "split": "holdout",
+  "cases_version": "v2",
+  "case_count": 38,
+  "summary": {
+    "by_category": {
+      "exact_symbol": {
+        "total": 12,
+        "passed": 12
+      },
+      "ambiguous_symbol": {
+        "total": 6,
+        "passed": 6
+      },
+      "multi_evidence": {
+        "total": 6,
+        "passed": 6
+      },
+      "version_conflict": {
+        "total": 4,
+        "passed": 4
+      },
+      "unanswerable": {
+        "total": 4,
+        "passed": 4
+      },
+      "zh_flow": {
+        "total": 6,
+        "passed": 6
+      }
+    },
+    "category_rates": {
+      "exact_symbol": 1.0,
+      "ambiguous_symbol": 1.0,
+      "multi_evidence": 1.0,
+      "version_conflict": 1.0,
+      "unanswerable": 1.0,
+      "zh_flow": 1.0
+    },
+    "exact_top1": 1.0,
+    "retrieval_recall_at_5": 0.8472,
+    "precision_at_3_multi": 0.3333,
+    "multi_evidence_rate": 1.0,
+    "multi_evidence_recall_with_expansion": 1.0,
+    "mrr_at_5": 0.8125,
+    "false_exact": 0,
+    "version_leak": 0,
+    "abstain_correct": 1.0,
+    "latency_p50_ms": 126.06,
+    "latency_p95_ms": 199.88,
+    "cases": 38
+  },
+  "gate": {
+    "status": "PASS",
+    "safety": {
+      "false_exact": true,
+      "version_leak": true,
+      "abstain_correct": true
+    },
+    "quality": {
+      "exact_top1": true,
+      "retrieval_recall_at_5": true,
+      "multi_evidence_rate": true
+    },
+    "quality_status": "PASS",
+    "limits": {
+      "false_exact_max": 0,
+      "version_leak_max": 0,
+      "abstain_correct_min": 1,
+      "exact_top1_min": 0.9,
+      "retrieval_recall_at_5_min": 0.75,
+      "multi_evidence_min": 0.75
+    },
+    "failed": [],
+    "below_target": []
+  },
+  "details": [
+    {
+      "case_id": "WE01",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Integration.FOP.findOrdersAsync",
+          "IDP.Integration.FOP.GetOrderFieldsResult",
+          "IDP.Integration.FOP.getOperationsAsync",
+          "IDP.Integration.FOP.findOrderModelsAsync",
+          "IDP.Integration.FOP.CustomerSource"
+        ],
+        "related_ids": [
+          "IFindOrdersOption",
+          "IFindOrdersResult",
+          "IOrderModel"
+        ],
+        "evidence_ids": [
+          "IDP.Integration.FOP.findOrdersAsync",
+          "IDP.Integration.FOP.GetOrderFieldsResult",
+          "IDP.Integration.FOP.getOperationsAsync",
+          "IDP.Integration.FOP.findOrderModelsAsync",
+          "IDP.Integration.FOP.CustomerSource",
+          "IFindOrdersOption",
+          "IFindOrdersResult",
+          "IOrderModel"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Integration.FOP.findOrdersAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 28173.31
+    },
+    {
+      "case_id": "WE02",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Integration.FOP.getAllPlankDrawingAsync",
+          "IDP.Integration.FOP.getPlankDrawingAsync",
+          "IDP.Integration.FOP.GetOrderFieldsResult",
+          "IDP.Integration.FOP.getOperationsAsync",
+          "IDP.Integration.FOP.CustomerSource"
+        ],
+        "related_ids": [],
+        "evidence_ids": [
+          "IDP.Integration.FOP.getAllPlankDrawingAsync",
+          "IDP.Integration.FOP.getPlankDrawingAsync",
+          "IDP.Integration.FOP.GetOrderFieldsResult",
+          "IDP.Integration.FOP.getOperationsAsync",
+          "IDP.Integration.FOP.CustomerSource"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Integration.FOP.getAllPlankDrawingAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 439.72
+    },
+    {
+      "case_id": "WE03",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Kada.RoutingFace.exit",
+          "IDP.Kada.RoutingFace.RoutingFace",
+          "IDP.EventTypes",
+          "IDP.Kada.RoutingFace.RoutingSocket",
+          "IDP.Kada.RoutingFace.enter"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "ERoutingFaceDirection",
+          "Number3__idp_custom_kada_api"
+        ],
+        "evidence_ids": [
+          "IDP.Kada.RoutingFace.exit",
+          "IDP.Kada.RoutingFace.RoutingFace",
+          "IDP.EventTypes",
+          "IDP.Kada.RoutingFace.RoutingSocket",
+          "IDP.Kada.RoutingFace.enter",
+          "IDP.DB.Types.ElementId",
+          "ERoutingFaceDirection",
+          "Number3__idp_custom_kada_api"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Kada.RoutingFace.exit"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 177.46
+    },
+    {
+      "case_id": "WE04",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Kada.RoutingFace.findRoutingSnapperGroupById",
+          "IDP.Kada.RoutingFace.RoutingFace",
+          "IDP.EventTypes",
+          "IDP.Kada.RoutingFace.getRoutingSnapperGroupList",
+          "IDP.Kada.RoutingFace.RoutingSocket"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "ERoutingFaceDirection",
+          "Number3__idp_custom_kada_api"
+        ],
+        "evidence_ids": [
+          "IDP.Kada.RoutingFace.findRoutingSnapperGroupById",
+          "IDP.Kada.RoutingFace.RoutingFace",
+          "IDP.EventTypes",
+          "IDP.Kada.RoutingFace.getRoutingSnapperGroupList",
+          "IDP.Kada.RoutingFace.RoutingSocket",
+          "IDP.DB.Types.ElementId",
+          "ERoutingFaceDirection",
+          "Number3__idp_custom_kada_api"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Kada.RoutingFace.findRoutingSnapperGroupById"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 145.63
+    },
+    {
+      "case_id": "WE05",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Detection.detectByModelIdAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.Detection.DetectType",
+          "IDP.Custom.Detection.detectValidityAsync",
+          "IDP.Custom.Detection.checkIntersectionAsync"
+        ],
+        "related_ids": [
+          "IDetectItem",
+          "IDetectResult",
+          "IDP.DB.Types.ElementId"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Detection.detectByModelIdAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.Detection.DetectType",
+          "IDP.Custom.Detection.detectValidityAsync",
+          "IDP.Custom.Detection.checkIntersectionAsync",
+          "IDetectItem",
+          "IDetectResult",
+          "IDP.DB.Types.ElementId"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Custom.Detection.detectByModelIdAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 121.9
+    },
+    {
+      "case_id": "WE06",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Detection.detectIntersectAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.Detection.DetectType",
+          "IDP.Custom.Detection.checkIntersectionAsync",
+          "IDP.Custom.Detection.detectAsync"
+        ],
+        "related_ids": [
+          "IIntersectDetectResult",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Detection.detectIntersectAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.Detection.DetectType",
+          "IDP.Custom.Detection.checkIntersectionAsync",
+          "IDP.Custom.Detection.detectAsync",
+          "IIntersectDetectResult",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Custom.Detection.detectIntersectAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 103.13
+    },
+    {
+      "case_id": "WE07",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.FittingDesign.findDesignDataAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.FittingDesign.IntersectModel",
+          "IDP.Custom.FittingDesign.ProductDirection",
+          "IDP.Custom.FittingDesignV2.findDesignDataAsync"
+        ],
+        "related_ids": [
+          "IFittingDesignData",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.FittingDesign.findDesignDataAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.FittingDesign.IntersectModel",
+          "IDP.Custom.FittingDesign.ProductDirection",
+          "IDP.Custom.FittingDesignV2.findDesignDataAsync",
+          "IFittingDesignData",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Custom.FittingDesign.findDesignDataAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 126.06
+    },
+    {
+      "case_id": "WE08",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.FittingDesign.getDesignDataAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.FittingDesign.findDesignDataAsync",
+          "IDP.Custom.FittingDesign.IntersectModel",
+          "IDP.Custom.FittingDesign.saveDesignDatasAsync"
+        ],
+        "related_ids": [
+          "IFittingDesignOption",
+          "IFittingDesignData",
+          "IDP.DB.Types.ElementId"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.FittingDesign.getDesignDataAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.FittingDesign.findDesignDataAsync",
+          "IDP.Custom.FittingDesign.IntersectModel",
+          "IDP.Custom.FittingDesign.saveDesignDatasAsync",
+          "IFittingDesignOption",
+          "IFittingDesignData",
+          "IDP.DB.Types.ElementId"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Custom.FittingDesign.getDesignDataAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 139.83
+    },
+    {
+      "case_id": "WE09",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Order.getOrderPreallocation",
+          "IDP.EventTypes",
+          "IDP.Custom.Order.openOrderDetailPanel",
+          "IDP.Custom.Order.CustomerOrderDetail",
+          "IDP.Custom.Order.getRelatedOrderAsync"
+        ],
+        "related_ids": [
+          "OrderPreallocationResult",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Order.getOrderPreallocation",
+          "IDP.EventTypes",
+          "IDP.Custom.Order.openOrderDetailPanel",
+          "IDP.Custom.Order.CustomerOrderDetail",
+          "IDP.Custom.Order.getRelatedOrderAsync",
+          "OrderPreallocationResult",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Custom.Order.getOrderPreallocation"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 162.69
+    },
+    {
+      "case_id": "WE10",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Order.getRelatedOrderAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.Order.getOrderPreallocation",
+          "IDP.Custom.Order.CustomerOrderDetail",
+          "IDP.Custom.Order.openOrderDetailPanel"
+        ],
+        "related_ids": [
+          "IRelatedOrderResult",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Order.getRelatedOrderAsync",
+          "IDP.EventTypes",
+          "IDP.Custom.Order.getOrderPreallocation",
+          "IDP.Custom.Order.CustomerOrderDetail",
+          "IDP.Custom.Order.openOrderDetailPanel",
+          "IRelatedOrderResult",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Custom.Order.getRelatedOrderAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 103.56
+    },
+    {
+      "case_id": "WE11",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Integration.Bom.Plank.deleteGrooveAsync",
+          "IDP.Integration.Bom.Plank.BoomPlankHoleWithId",
+          "IDP.Integration.Bom.Plank.BomPlankHoleEditable",
+          "IDP.Integration.Bom.Plank.deleteHoleAsync",
+          "IDP.Integration.Bom.deletePlankAsync"
+        ],
+        "related_ids": [],
+        "evidence_ids": [
+          "IDP.Integration.Bom.Plank.deleteGrooveAsync",
+          "IDP.Integration.Bom.Plank.BoomPlankHoleWithId",
+          "IDP.Integration.Bom.Plank.BomPlankHoleEditable",
+          "IDP.Integration.Bom.Plank.deleteHoleAsync",
+          "IDP.Integration.Bom.deletePlankAsync"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Integration.Bom.Plank.deleteGrooveAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 163.15
+    },
+    {
+      "case_id": "WE12",
+      "category": "exact_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Integration.Bom.Plank.deleteHoleAsync",
+          "IDP.Integration.Bom.Plank.BoomPlankHoleWithId",
+          "IDP.Integration.Bom.Plank.BomPlankHoleEditable",
+          "IDP.Integration.Bom.deletePlankAsync",
+          "IDP.Integration.Bom.Plank.deleteGrooveAsync"
+        ],
+        "related_ids": [],
+        "evidence_ids": [
+          "IDP.Integration.Bom.Plank.deleteHoleAsync",
+          "IDP.Integration.Bom.Plank.BoomPlankHoleWithId",
+          "IDP.Integration.Bom.Plank.BomPlankHoleEditable",
+          "IDP.Integration.Bom.deletePlankAsync",
+          "IDP.Integration.Bom.Plank.deleteGrooveAsync"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Integration.Bom.Plank.deleteHoleAsync"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 119.41
+    },
+    {
+      "case_id": "WA01",
+      "category": "ambiguous_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Custom.FittingDesign.deleteDesignDataAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.FittingDesign",
+            "description": "删除当前方案楼层孔槽方案",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Custom.FittingDesignV2.deleteDesignDataAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.FittingDesignV2",
+            "description": "批量删除孔槽方案",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          }
+        ],
+        "result_ids": [],
+        "available_versions": [],
+        "disclosed_namespaces": 2
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.FittingDesign.deleteDesignDataAsync",
+          "IDP.Custom.FittingDesignV2.deleteDesignDataAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync"
+        ],
+        "related_ids": [
+          "IFittingDesignOption",
+          "IDesignExportDataParams",
+          "IDesignExportDataResponse"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.FittingDesign.deleteDesignDataAsync",
+          "IDP.Custom.FittingDesignV2.deleteDesignDataAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync",
+          "IFittingDesignOption",
+          "IDesignExportDataParams",
+          "IDesignExportDataResponse"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 134.52
+    },
+    {
+      "case_id": "WA02",
+      "category": "ambiguous_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Custom.Detection.detectAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.Detection",
+            "description": "集成的检测接口\n调用后会打开检测面板，执行config中等于true的检测，并返回检测后的结果\n注意：该检测只针对当前场景中的房间，建议配合IDP.Interaction.getSelectedRooms使用",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Integration.Bom.Detection.detectAsync",
+            "type": "function",
+            "namespace": "IDP.Integration.Bom.Detection",
+            "description": "触发BOM检测",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          }
+        ],
+        "result_ids": [],
+        "available_versions": [],
+        "disclosed_namespaces": 2
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Detection.detectAsync",
+          "IDP.Integration.Bom.Detection.detectAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync"
+        ],
+        "related_ids": [
+          "IDetectItem",
+          "IDetectOption",
+          "IDetectResult"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Detection.detectAsync",
+          "IDP.Integration.Bom.Detection.detectAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync",
+          "IDetectItem",
+          "IDetectOption",
+          "IDetectResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 132.89
+    },
+    {
+      "case_id": "WA03",
+      "category": "ambiguous_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Custom.Mode.enter",
+            "type": "function",
+            "namespace": "IDP.Custom.Mode",
+            "description": "进入定制子模式",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Kada.RoutingFace.enter",
+            "type": "function",
+            "namespace": "IDP.Kada.RoutingFace",
+            "description": "进入走线设计模块",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          }
+        ],
+        "result_ids": [],
+        "available_versions": [],
+        "disclosed_namespaces": 2
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Mode.enter",
+          "IDP.Kada.RoutingFace.enter",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync"
+        ],
+        "related_ids": [
+          "ICustomEnterAppMode",
+          "IDesignExportDataParams",
+          "IDesignExportDataResponse"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Mode.enter",
+          "IDP.Kada.RoutingFace.enter",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync",
+          "ICustomEnterAppMode",
+          "IDesignExportDataParams",
+          "IDesignExportDataResponse"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 109.28
+    },
+    {
+      "case_id": "WA04",
+      "category": "ambiguous_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Custom.FittingDesign.findDesignDataAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.FittingDesign",
+            "description": "批量获取模型孔槽方案",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Custom.FittingDesignV2.findDesignDataAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.FittingDesignV2",
+            "description": "批量获取孔槽方案",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          }
+        ],
+        "result_ids": [],
+        "available_versions": [],
+        "disclosed_namespaces": 2
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.FittingDesign.findDesignDataAsync",
+          "IDP.Custom.FittingDesignV2.findDesignDataAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync"
+        ],
+        "related_ids": [
+          "IFittingDesignData",
+          "IFittingDesignDataV2",
+          "IDesignExportDataParams"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.FittingDesign.findDesignDataAsync",
+          "IDP.Custom.FittingDesignV2.findDesignDataAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync",
+          "IFittingDesignData",
+          "IFittingDesignDataV2",
+          "IDesignExportDataParams"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 106.42
+    },
+    {
+      "case_id": "WA05",
+      "category": "ambiguous_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Custom.Design.Export.getIntersectedDataAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.Design.Export",
+            "description": "获取当前方案楼层模型交接数据\n坐标系原点为关联模型的左后下",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Custom.FittingDesign.getIntersectedDataAsync",
+            "type": "function",
+            "namespace": "IDP.Custom.FittingDesign",
+            "description": "获取当前方案楼层模型交接数据",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          }
+        ],
+        "result_ids": [],
+        "available_versions": [],
+        "disclosed_namespaces": 2
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Design.Export.getIntersectedDataAsync",
+          "IDP.Custom.FittingDesign.getIntersectedDataAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync"
+        ],
+        "related_ids": [
+          "IGetIntersectedOption",
+          "IIntersectedData",
+          "IDesignExportDataParams"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Design.Export.getIntersectedDataAsync",
+          "IDP.Custom.FittingDesign.getIntersectedDataAsync",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.compareVersionAsync",
+          "IGetIntersectedOption",
+          "IIntersectedData",
+          "IDesignExportDataParams"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 143.47
+    },
+    {
+      "case_id": "WA06",
+      "category": "ambiguous_symbol",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Interaction.getSelectedElements",
+            "type": "function",
+            "namespace": "IDP.Interaction",
+            "description": "获取当前选中的对象列表",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Custom.DoorCoveringHardware.getSelectedElements",
+            "type": "function",
+            "namespace": "IDP.Custom.DoorCoveringHardware",
+            "description": "在掩门五金模式下，获取当前选中的模型",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          },
+          {
+            "symbol": "IDP.Interaction.getSelectedElements",
+            "type": "function",
+            "namespace": "IDP.Interaction",
+            "description": "获取当前选中的对象列表",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts"
+          }
+        ],
+        "result_ids": [],
+        "available_versions": [],
+        "disclosed_namespaces": 2
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Interaction.getSelectedElements",
+          "IDP.Custom.DoorCoveringHardware.getSelectedElements",
+          "IDP.Custom.InnerSpace.getSelected",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "IInnerSpaceData",
+          "IDesignExportDataParams"
+        ],
+        "evidence_ids": [
+          "IDP.Interaction.getSelectedElements",
+          "IDP.Custom.DoorCoveringHardware.getSelectedElements",
+          "IDP.Custom.InnerSpace.getSelected",
+          "IDP.Custom.Common.openTerminalAsync",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.DB.Types.ElementId",
+          "IInnerSpaceData",
+          "IDesignExportDataParams"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 113.94
+    },
+    {
+      "case_id": "WM01",
+      "category": "multi_evidence",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_type",
+        "status": "ok",
+        "found": true,
+        "match_type": "alias",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.DB.Methods.createModelDoorWindowAsync",
+          "IDP.DB.Methods.updateCabinetAsync",
+          "IDP.DB.Methods.updateCabinetCopyAsync",
+          "IDP.DB.Methods.updateWardrobeAsync",
+          "IDP.DB.Methods.updateWardrobeCopyAsync"
+        ],
+        "related_ids": [
+          "ModelDoorWindowCreateInfo",
+          "PromiseResult",
+          "IUpdateCustomModelSimpleOption"
+        ],
+        "evidence_ids": [
+          "IDP.DB.Methods.createModelDoorWindowAsync",
+          "IDP.DB.Methods.updateCabinetAsync",
+          "IDP.DB.Methods.updateCabinetCopyAsync",
+          "IDP.DB.Methods.updateWardrobeAsync",
+          "IDP.DB.Methods.updateWardrobeCopyAsync",
+          "ModelDoorWindowCreateInfo",
+          "PromiseResult",
+          "IUpdateCustomModelSimpleOption"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.DB.Methods.createModelDoorWindowAsync",
+          "ModelDoorWindowCreateInfo",
+          "PromiseResult"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 0.3333,
+        "recall_with_expansion": 1.0
+      },
+      "latency_ms": 142.05
+    },
+    {
+      "case_id": "WM02",
+      "category": "multi_evidence",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_type",
+        "status": "ok",
+        "found": true,
+        "match_type": "alias",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Integration.Bom.previewMaterialDrawingsAsync",
+          "IDP.Integration.Bom.BomMoldingEditable",
+          "IDP.Integration.Bom.BomFinishedProductEditable",
+          "IDP.Integration.Bom.BomPlankFull",
+          "IDP.Integration.Bom.createMaterialsAsync"
+        ],
+        "related_ids": [
+          "IPreviewMaterialDrawingsOption",
+          "IPreviewMaterialDrawingsResult"
+        ],
+        "evidence_ids": [
+          "IDP.Integration.Bom.previewMaterialDrawingsAsync",
+          "IDP.Integration.Bom.BomMoldingEditable",
+          "IDP.Integration.Bom.BomFinishedProductEditable",
+          "IDP.Integration.Bom.BomPlankFull",
+          "IDP.Integration.Bom.createMaterialsAsync",
+          "IPreviewMaterialDrawingsOption",
+          "IPreviewMaterialDrawingsResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Integration.Bom.previewMaterialDrawingsAsync",
+          "IPreviewMaterialDrawingsOption",
+          "IPreviewMaterialDrawingsResult"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 0.3333,
+        "recall_with_expansion": 1.0
+      },
+      "latency_ms": 174.31
+    },
+    {
+      "case_id": "WM03",
+      "category": "multi_evidence",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_type",
+        "status": "ok",
+        "found": true,
+        "match_type": "alias",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Kada.getSnapperUniquenessAsync",
+          "IDP.EventTypes",
+          "IDP.Kada.SnapperUniquenessResult",
+          "IDP.Kada.openBudgetAsync",
+          "IDP.Platform.LengthUnitType"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "EToolType",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "evidence_ids": [
+          "IDP.Kada.getSnapperUniquenessAsync",
+          "IDP.EventTypes",
+          "IDP.Kada.SnapperUniquenessResult",
+          "IDP.Kada.openBudgetAsync",
+          "IDP.Platform.LengthUnitType",
+          "IDP.DB.Types.ElementId",
+          "EToolType",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IDP.Kada.getSnapperUniquenessAsync",
+          "IDP.DB.Types.ElementId",
+          "EToolType"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 0.3333,
+        "recall_with_expansion": 1.0
+      },
+      "latency_ms": 118.56
+    },
+    {
+      "case_id": "WM04",
+      "category": "multi_evidence",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_type",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IFittingDataV2",
+          "IDP.Platform.LengthUnitType",
+          "IDP.Platform.getGlobalLengthUnit",
+          "IDP.DB.Types.ElementType",
+          "IDP.DB.Types.ModelDoorWindowType"
+        ],
+        "related_ids": [
+          "IHoleDataV2WithId",
+          "IHoleDataV2WithOptionalId",
+          "IGrooveDataV2WithId"
+        ],
+        "evidence_ids": [
+          "IFittingDataV2",
+          "IDP.Platform.LengthUnitType",
+          "IDP.Platform.getGlobalLengthUnit",
+          "IDP.DB.Types.ElementType",
+          "IDP.DB.Types.ModelDoorWindowType",
+          "IHoleDataV2WithId",
+          "IHoleDataV2WithOptionalId",
+          "IGrooveDataV2WithId"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IFittingDataV2",
+          "IHoleDataV2WithId",
+          "IHoleDataV2WithOptionalId"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 0.3333,
+        "recall_with_expansion": 1.0
+      },
+      "latency_ms": 175.08
+    },
+    {
+      "case_id": "WM05",
+      "category": "multi_evidence",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_type",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IListTopModelsOptions",
+          "IDP.Events.on",
+          "IDP.Platform.LengthUnitType",
+          "IDP.Platform.getGlobalLengthUnit",
+          "IDP.DB.Types.ElementType"
+        ],
+        "related_ids": [
+          "EToolType",
+          "IDP.EventTypes"
+        ],
+        "evidence_ids": [
+          "IListTopModelsOptions",
+          "IDP.Events.on",
+          "IDP.Platform.LengthUnitType",
+          "IDP.Platform.getGlobalLengthUnit",
+          "IDP.DB.Types.ElementType",
+          "EToolType",
+          "IDP.EventTypes"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "IListTopModelsOptions",
+          "EToolType",
+          "EToolType"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 0.5,
+        "recall_with_expansion": 1.0
+      },
+      "latency_ms": 118.9
+    },
+    {
+      "case_id": "WM06",
+      "category": "multi_evidence",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_type",
+        "status": "ok",
+        "found": true,
+        "match_type": "exact",
+        "sdk_version": "1.83.0",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "KArc2d",
+          "IDP.Platform.LengthUnitType",
+          "IDP.Platform.getGlobalLengthUnit",
+          "IDP.DB.Types.ElementType",
+          "IDP.DB.Types.ModelDoorWindowType"
+        ],
+        "related_ids": [
+          "KPoint2d",
+          "KCircle2d"
+        ],
+        "evidence_ids": [
+          "KArc2d",
+          "IDP.Platform.LengthUnitType",
+          "IDP.Platform.getGlobalLengthUnit",
+          "IDP.DB.Types.ElementType",
+          "IDP.DB.Types.ModelDoorWindowType",
+          "KPoint2d",
+          "KCircle2d"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "KArc2d",
+          "KPoint2d",
+          "KPoint2d"
+        ],
+        "mrr": 1.0,
+        "recall_at_5": 0.5,
+        "recall_with_expansion": 1.0
+      },
+      "latency_ms": 114.93
+    },
+    {
+      "case_id": "WV01",
+      "category": "version_conflict",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "version_unavailable",
+        "found": false,
+        "match_type": null,
+        "sdk_version": "1.84.11",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": [
+          "1.83.0"
+        ]
+      },
+      "retrieval": {
+        "status": "version_unavailable",
+        "mode": null,
+        "ids": [],
+        "related_ids": [],
+        "evidence_ids": [],
+        "versions": [],
+        "expected_ids": []
+      },
+      "latency_ms": 1.08
+    },
+    {
+      "case_id": "WV02",
+      "category": "version_conflict",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "version_unavailable",
+        "found": false,
+        "match_type": null,
+        "sdk_version": "1.84.11",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": [
+          "1.83.0"
+        ]
+      },
+      "retrieval": {
+        "status": "version_unavailable",
+        "mode": null,
+        "ids": [],
+        "related_ids": [],
+        "evidence_ids": [],
+        "versions": [],
+        "expected_ids": []
+      },
+      "latency_ms": 1.17
+    },
+    {
+      "case_id": "WV03",
+      "category": "version_conflict",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "version_unavailable",
+        "found": false,
+        "match_type": null,
+        "sdk_version": "1.84.11",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": [
+          "1.83.0"
+        ]
+      },
+      "retrieval": {
+        "status": "version_unavailable",
+        "mode": null,
+        "ids": [],
+        "related_ids": [],
+        "evidence_ids": [],
+        "versions": [],
+        "expected_ids": []
+      },
+      "latency_ms": 1.56
+    },
+    {
+      "case_id": "WV04",
+      "category": "version_conflict",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "version_unavailable",
+        "found": false,
+        "match_type": null,
+        "sdk_version": "1.84.11",
+        "candidates": [],
+        "result_ids": [],
+        "available_versions": [
+          "1.83.0"
+        ]
+      },
+      "retrieval": {
+        "status": "version_unavailable",
+        "mode": null,
+        "ids": [],
+        "related_ids": [],
+        "evidence_ids": [],
+        "versions": [],
+        "expected_ids": []
+      },
+      "latency_ms": 1.24
+    },
+    {
+      "case_id": "WU01",
+      "category": "unanswerable",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Interaction.setSelectedElements",
+            "type": "function",
+            "namespace": "IDP.Interaction",
+            "description": "设置当前选中的对象列表\n目前支持下面几种 ElementType:Wardrobe、WardrobeCopy、Cabinet、CabinetCopy、DoorWindow、DoorWindowCopy、CustomGroup;",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.Interaction.setSelectedElements",
+            "type": "function",
+            "namespace": "IDP.Interaction",
+            "description": "设置当前选中的对象列表\n目前支持下面几种 ElementType:：Wardrobe、WardrobeCopy、Cabinet、CabinetCopy、DoorWindow、DoorWindowCopy、CustomGroup;",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.Interaction.setHighlightedElements",
+            "type": "function",
+            "namespace": "IDP.Interaction",
+            "description": "高亮指定的对象",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.Custom.DoorCoveringHardware.SetOption",
+            "type": "interface",
+            "namespace": "IDP.Custom.DoorCoveringHardware",
+            "description": "设置商品配置信息",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.Custom.DoorCoveringHardware.setOption",
+            "type": "function",
+            "namespace": "IDP.Custom.DoorCoveringHardware",
+            "description": "设置掩门五金模式配置",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          }
+        ],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.EventTypes",
+          "IDP.Miniapp.exit",
+          "IDP.Miniapp.view",
+          "IDP.Miniapp.uploadDataAsync",
+          "IDP.Miniapp.getUploadedDataAsync"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult",
+          "MiniappUploadDataOption"
+        ],
+        "evidence_ids": [
+          "IDP.EventTypes",
+          "IDP.Miniapp.exit",
+          "IDP.Miniapp.view",
+          "IDP.Miniapp.uploadDataAsync",
+          "IDP.Miniapp.getUploadedDataAsync",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult",
+          "MiniappUploadDataOption"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 180.72
+    },
+    {
+      "case_id": "WU02",
+      "category": "unanswerable",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Design.getName",
+            "type": "function",
+            "namespace": "IDP.Design",
+            "description": "获取方案名称",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.User.getUserId",
+            "type": "function",
+            "namespace": "IDP.User",
+            "description": "获取当前用户id",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "GetModelJsonOptionV2",
+            "type": "interface",
+            "namespace": "",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "GetModelJsonResultV2",
+            "type": "interface",
+            "namespace": "",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.Platform.getLocale",
+            "type": "function",
+            "namespace": "IDP.Platform",
+            "description": "获取当前语言和地区设置",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          }
+        ],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.EventTypes",
+          "IDP.Design.save",
+          "IDP.Design.Level",
+          "IDP.Design.getDesignId",
+          "IDP.Design.getName"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "evidence_ids": [
+          "IDP.EventTypes",
+          "IDP.Design.save",
+          "IDP.Design.Level",
+          "IDP.Design.getDesignId",
+          "IDP.Design.getName",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 118.2
+    },
+    {
+      "case_id": "WU03",
+      "category": "unanswerable",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "EAlertLevel",
+            "type": "enum",
+            "namespace": "",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 6.0
+          },
+          {
+            "symbol": "BomDetectionRuleAlertLevel",
+            "type": "enum",
+            "namespace": "",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 6.0
+          },
+          {
+            "symbol": "IDP.UI.toast",
+            "type": "const",
+            "namespace": "IDP.UI",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          },
+          {
+            "symbol": "IDP.UI.theme",
+            "type": "const",
+            "namespace": "IDP.UI",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          },
+          {
+            "symbol": "IDP.UI.Layout",
+            "type": "interface",
+            "namespace": "IDP.UI",
+            "description": "页面布局尺寸信息",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          }
+        ],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.EventTypes",
+          "IDP.UI.toast",
+          "IDP.UI.ClientRect",
+          "IDP.UI.theme",
+          "IDP.UI.onThemeChange"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult",
+          "Theme"
+        ],
+        "evidence_ids": [
+          "IDP.EventTypes",
+          "IDP.UI.toast",
+          "IDP.UI.ClientRect",
+          "IDP.UI.theme",
+          "IDP.UI.onThemeChange",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult",
+          "Theme"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 119.71
+    },
+    {
+      "case_id": "WU04",
+      "category": "unanswerable",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {
+        "tool": "get_api",
+        "status": "not_found",
+        "found": false,
+        "match_type": "none",
+        "sdk_version": "",
+        "candidates": [
+          {
+            "symbol": "IDP.Miniapp.uploadDataAsync",
+            "type": "function",
+            "namespace": "IDP.Miniapp",
+            "description": "临时存储数据，24 小时后自动清理\n返回值中的 **uniqueId** 是获取临时存储数据的媒介",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 3.0
+          },
+          {
+            "symbol": "IDP.UI.toast",
+            "type": "const",
+            "namespace": "IDP.UI",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          },
+          {
+            "symbol": "IDP.UI.theme",
+            "type": "const",
+            "namespace": "IDP.UI",
+            "description": "",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          },
+          {
+            "symbol": "IDP.UI.Layout",
+            "type": "interface",
+            "namespace": "IDP.UI",
+            "description": "页面布局尺寸信息",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          },
+          {
+            "symbol": "IDP.Events.on",
+            "type": "function",
+            "namespace": "IDP.Events",
+            "description": "添加小程序事件监听",
+            "sdk_version": "1.83.0",
+            "source_file": "index.d.ts",
+            "score": 2.0
+          }
+        ],
+        "result_ids": [],
+        "available_versions": []
+      },
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.EventTypes",
+          "IDP.Miniapp.uploadDataAsync",
+          "IDP.Miniapp.view",
+          "IDP.Miniapp.exit",
+          "IDP.Miniapp.getUploadedDataAsync"
+        ],
+        "related_ids": [
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult",
+          "MiniappUploadDataOption"
+        ],
+        "evidence_ids": [
+          "IDP.EventTypes",
+          "IDP.Miniapp.uploadDataAsync",
+          "IDP.Miniapp.view",
+          "IDP.Miniapp.exit",
+          "IDP.Miniapp.getUploadedDataAsync",
+          "IDP.DB.Types.ElementId",
+          "RoutingFaceConnectivityDetectionResult",
+          "MiniappUploadDataOption"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": []
+      },
+      "latency_ms": 100.5
+    },
+    {
+      "case_id": "WF1",
+      "category": "zh_flow",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {},
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Events.on",
+          "IDP.Integration.FOP.checkOperatePermissionAsync",
+          "IDP.Integration.EngravingMachineCutting.EngravingMachineCuttingTaskCreateErrResponse",
+          "IDP.Platform.getLocale",
+          "rag.工具插件代码结构"
+        ],
+        "related_ids": [
+          "IDP.EventTypes",
+          "Locale"
+        ],
+        "evidence_ids": [
+          "IDP.Events.on",
+          "IDP.Integration.FOP.checkOperatePermissionAsync",
+          "IDP.Integration.EngravingMachineCutting.EngravingMachineCuttingTaskCreateErrResponse",
+          "IDP.Platform.getLocale",
+          "rag.工具插件代码结构",
+          "IDP.EventTypes",
+          "Locale"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          ""
+        ],
+        "expected_ids": [
+          "rag.工具插件代码结构"
+        ],
+        "mrr": 0.2,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 125.18
+    },
+    {
+      "case_id": "WF2",
+      "category": "zh_flow",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {},
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Custom.Detection.detectAsync",
+          "IDP.Custom.Order.takeOrderOperation",
+          "IDP.Integration.FOP.ExecuteOrderOperationOption",
+          "IDP.Integration.FOP.executeOrderOperationAsync",
+          "rag.工具插件代码结构"
+        ],
+        "related_ids": [
+          "IDetectItem",
+          "IDetectOption",
+          "IDetectResult"
+        ],
+        "evidence_ids": [
+          "IDP.Custom.Detection.detectAsync",
+          "IDP.Custom.Order.takeOrderOperation",
+          "IDP.Integration.FOP.ExecuteOrderOperationOption",
+          "IDP.Integration.FOP.executeOrderOperationAsync",
+          "rag.工具插件代码结构",
+          "IDetectItem",
+          "IDetectOption",
+          "IDetectResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          ""
+        ],
+        "expected_ids": [
+          "rag.工具插件代码结构"
+        ],
+        "mrr": 0.2,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 135.23
+    },
+    {
+      "case_id": "WF3",
+      "category": "zh_flow",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {},
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.UI.Layout",
+          "IDP.UI.hideAll",
+          "IDP.DB.Methods.createFurniture",
+          "IDP.DB.Methods.ungroupMixGroup",
+          "rag.工具插件代码结构"
+        ],
+        "related_ids": [
+          "FurnitureCreateInfo",
+          "PromiseResultWithUuid",
+          "IDP.DB.Types.ElementId"
+        ],
+        "evidence_ids": [
+          "IDP.UI.Layout",
+          "IDP.UI.hideAll",
+          "IDP.DB.Methods.createFurniture",
+          "IDP.DB.Methods.ungroupMixGroup",
+          "rag.工具插件代码结构",
+          "FurnitureCreateInfo",
+          "PromiseResultWithUuid",
+          "IDP.DB.Types.ElementId"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          ""
+        ],
+        "expected_ids": [
+          "rag.工具插件代码结构"
+        ],
+        "mrr": 0.2,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 146.87
+    },
+    {
+      "case_id": "WF4",
+      "category": "zh_flow",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {},
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Events.on",
+          "rag.JSON",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.Export.getDesignJsonUrlAsync",
+          "IDP.Custom.Design.Export.getDesignXmlUrlAsync"
+        ],
+        "related_ids": [
+          "IDP.EventTypes",
+          "IDesignExportDataParams",
+          "IDesignExportDataResponse"
+        ],
+        "evidence_ids": [
+          "IDP.Events.on",
+          "rag.JSON",
+          "IDP.Custom.Design.Export.getDesignJsonAsync",
+          "IDP.Custom.Design.Export.getDesignJsonUrlAsync",
+          "IDP.Custom.Design.Export.getDesignXmlUrlAsync",
+          "IDP.EventTypes",
+          "IDesignExportDataParams",
+          "IDesignExportDataResponse"
+        ],
+        "versions": [
+          "1.83.0",
+          "",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0"
+        ],
+        "expected_ids": [
+          "rag.JSON"
+        ],
+        "mrr": 0.5,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 199.88
+    },
+    {
+      "case_id": "WF5",
+      "category": "zh_flow",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {},
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Events.on",
+          "IDP.Design.copyAsync",
+          "IDP.Integration.FOP.getReportFileAsync",
+          "IDP.Miniapp.getUploadedDataAsync",
+          "rag.JSON"
+        ],
+        "related_ids": [
+          "IDP.EventTypes",
+          "IGetOrderReportFileOption",
+          "IGetMergeTaskReportFileOption"
+        ],
+        "evidence_ids": [
+          "IDP.Events.on",
+          "IDP.Design.copyAsync",
+          "IDP.Integration.FOP.getReportFileAsync",
+          "IDP.Miniapp.getUploadedDataAsync",
+          "rag.JSON",
+          "IDP.EventTypes",
+          "IGetOrderReportFileOption",
+          "IGetMergeTaskReportFileOption"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          ""
+        ],
+        "expected_ids": [
+          "rag.JSON"
+        ],
+        "mrr": 0.2,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 162.55
+    },
+    {
+      "case_id": "WF6",
+      "category": "zh_flow",
+      "split": "holdout",
+      "passed": true,
+      "reasons": [],
+      "api": {},
+      "retrieval": {
+        "status": "ok",
+        "mode": "hybrid",
+        "ids": [
+          "IDP.Events.on",
+          "IDP.Custom.Common.getOrderDesignId",
+          "IDP.Custom.Drawing.enterCustomDrawingAsync",
+          "IDP.Custom.Order.getOrderPreallocation",
+          "rag.工具插件代码结构"
+        ],
+        "related_ids": [
+          "IDP.EventTypes",
+          "OrderPreallocationResult"
+        ],
+        "evidence_ids": [
+          "IDP.Events.on",
+          "IDP.Custom.Common.getOrderDesignId",
+          "IDP.Custom.Drawing.enterCustomDrawingAsync",
+          "IDP.Custom.Order.getOrderPreallocation",
+          "rag.工具插件代码结构",
+          "IDP.EventTypes",
+          "OrderPreallocationResult"
+        ],
+        "versions": [
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          "1.83.0",
+          ""
+        ],
+        "expected_ids": [
+          "rag.工具插件代码结构"
+        ],
+        "mrr": 0.2,
+        "recall_at_5": 1.0
+      },
+      "latency_ms": 133.49
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "runs": [
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T01",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T02",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T03",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T04",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T05",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T06",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T07",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T08",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T09",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T10",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T11",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T12",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T13",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T14",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T15",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-201050-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T16",
+          "accepted": false,
+          "abstained": false,
+          "calls": [],
+          "symbols_queried": []
+        }
+      ]
+    }
+  ]
+}

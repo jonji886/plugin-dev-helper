@@ -1,0 +1,40 @@
+{
+  "version": "v1",
+  "built_from": {
+    "knowledge_index": "data/knowledge/_index.json",
+    "knowledge_entries": 1035,
+    "supported_sdk_versions": [
+      "1.83.0"
+    ],
+    "docs": [
+      "rag.JSON",
+      "rag.工具插件代码结构",
+      "rag.工具插件说明"
+    ]
+  },
+  "total": 48,
+  "dev": 24,
+  "holdout": 24,
+  "by_category": {
+    "exact_symbol": 16,
+    "ambiguous_symbol": 6,
+    "multi_evidence": 8,
+    "version_conflict": 4,
+    "unanswerable": 6,
+    "zh_flow": 8
+  },
+  "selection_rules": [
+    "exact_symbol：8 个固定命名空间各取按 id 排序的首尾两个真实函数",
+    "ambiguous_symbol：同名函数按命名空间数降序取前 6 组",
+    "multi_evidence：索引 references 中 ≥2 条可信引用的条目等距抽样 8 条",
+    "version_conflict：IDP.Miniapp 真实函数等距取 4 条，请求未收录版本 1.84.11",
+    "unanswerable：6 个臆造符号，逐个校验既非真实 ID 也非真实 ID 子串",
+    "zh_flow：8 条中文流程题，期望来源与符号逐个校验存在于索引",
+    "split：按 sha256(case.id) 排序后对半切分，dev/holdout 各半"
+  ],
+  "sha256": {
+    "dev.json": "ca2d661c062dc2ad18ab96dbb6defacd4ab9f68fb2d43277cbec2ca5969b133e",
+    "holdout.json": "8843604d23aadf8b6e3dc9af90285cd9b30d2266901b43cfdb5d16439b81893c"
+  },
+  "frozen_at": "2026-12-21"
+}

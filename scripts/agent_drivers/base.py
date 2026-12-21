@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -94,11 +95,17 @@ CONTEXT_PACK_SENTINEL = CONTEXT_SDK_DIR / "index.d.ts"
 
 
 def resolve_modes(mode_arg: str) -> list[str]:
-    """把 --mode 参数解析为条件列表；顺序固定，报告列顺序随之稳定。"""
+    """把 --mode 参数解析为条件列表；顺序固定，报告列顺序随之稳定。
+
+    strong-mcp：只跑「强基线 vs MCP」的配对对照，用于回答真正要回答的问题——
+    在 Agent 已经拿到同一版本 SDK 类型声明与文档时，MCP 是否仍然改善交付。
+    """
     if mode_arg == "both":
         return [MODE_BASELINE, MODE_MCP]
     if mode_arg == "all":
         return list(MODE_ORDER)
+    if mode_arg == "strong-mcp":
+        return [MODE_STRONG_BASELINE, MODE_MCP]
     return [mode_arg]
 
 
@@ -156,12 +163,19 @@ def strong_baseline_note(tsc_cmd: str | None) -> str:
 
 
 def copy_tree(src: Path, dst: Path) -> None:
-    """复制目录树，排除 node_modules / dist / build 等编译产物。"""
+    """复制任务源码，排除 SDK 安装目录和已有编译产物，避免参考输出泄漏给 Agent。"""
     dst.mkdir(parents=True, exist_ok=True)
+    for current, dirs, _ in os.walk(dst):
+        dirs[:] = [name for name in dirs if name != "node_modules"]
+        stale = [name for name in dirs if name in {"dist", "build"}]
+        if stale:
+            paths = [str((Path(current) / name).relative_to(dst)) for name in stale]
+            raise ValueError("refusing to reuse workspace with pre-existing build outputs: " + ", ".join(paths))
+    excluded_parts = {"node_modules", "dist", "build"}
     for item in src.rglob("*"):
-        if "node_modules" in item.parts:
-            continue
         relative = item.relative_to(src)
+        if excluded_parts.intersection(relative.parts):
+            continue
         target = dst / relative
         if item.is_dir():
             target.mkdir(parents=True, exist_ok=True)
@@ -178,7 +192,7 @@ def normalize_codebuddy_trace(
     canonical schema（benchmark/traces/README.md）：
       {run_id, agent, condition, tasks:[
         {task_id, accepted, abstained,
-         calls:[{seq, tool, arguments, status}], symbols_queried}]}
+         calls:[{seq, tool, arguments, status, is_mcp?}], symbols_queried}]}
 
     评分器 `scripts/check_agent_trace.py` 只依赖 canonical schema，不直接耦合
     CodeBuddy 私有格式。适配器在这里完成字段映射。
@@ -190,12 +204,16 @@ def normalize_codebuddy_trace(
         calls_raw = t.get("calls", []) or []
         calls = []
         for i, c in enumerate(calls_raw, start=1):
-            calls.append({
+            raw_tool = c.get("raw_tool") or c.get("tool") or c.get("name") or c.get("tool_name") or ""
+            call = {
                 "seq": c.get("seq", i),
                 "tool": c.get("tool") or c.get("name") or c.get("tool_name") or "",
                 "arguments": c.get("arguments") or c.get("input") or c.get("params") or {},
                 "status": c.get("status") or c.get("result") or c.get("outcome") or "",
-            })
+            }
+            if "is_mcp" in c or str(raw_tool).startswith("mcp__"):
+                call["is_mcp"] = bool(c.get("is_mcp", True))
+            calls.append(call)
         symbols = t.get("symbols_queried") or t.get("symbols") or []
         tasks_out.append({
             "task_id": t.get("task_id") or t.get("id") or "",

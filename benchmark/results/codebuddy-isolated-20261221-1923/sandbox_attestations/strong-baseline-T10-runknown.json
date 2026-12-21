@@ -1,0 +1,24 @@
+{
+  "status": "enforced",
+  "backend": "macos-sandbox-exec",
+  "scope": "repository-root-denied-except-active-workspace",
+  "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T10-r0",
+  "network_access": "allowed-for-model-and-mcp",
+  "readonly_compiler_exceptions": [
+    "node_modules/typescript",
+    "node_modules/.bin/tsc"
+  ],
+  "session_persistence": "disabled",
+  "execution_status": "provider_error",
+  "exit_code": 0,
+  "execution_failure": {
+    "status": 429,
+    "code": 6004,
+    "category": "quota"
+  },
+  "provider_failure": {
+    "status": 429,
+    "code": 6004,
+    "category": "quota"
+  }
+}

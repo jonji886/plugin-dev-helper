@@ -1,0 +1,545 @@
+[
+  {
+    "id": "M03",
+    "category": "multi_evidence",
+    "question": "IDP.Custom.Design.Export.getIntersectedDataAsync 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "getIntersectedDataAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getIntersectedDataAsync 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDP.Custom.Design.Export.getIntersectedDataAsync",
+        "IGetIntersectedOption",
+        "IIntersectedData"
+      ],
+      "required_ids": [
+        "IDP.Custom.Design.Export.getIntersectedDataAsync",
+        "IGetIntersectedOption",
+        "IIntersectedData"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "holdout"
+  },
+  {
+    "id": "A02",
+    "category": "ambiguous_symbol",
+    "question": "getItemAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "getItemAsync"
+      }
+    },
+    "retrieval_query": "getItemAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Storage.Common",
+        "IDP.Storage.Design",
+        "IDP.Storage.DesignV2",
+        "IDP.Storage.Enterprise",
+        "IDP.Storage.Enterprise.CrossApp"
+      ]
+    },
+    "note": "同名函数分布在 5 个命名空间：不得静默返回单一 namespace 冒充精确结果",
+    "split": "holdout"
+  },
+  {
+    "id": "E14",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Common.openTerminalAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Common.openTerminalAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Common.openTerminalAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Common.openTerminalAsync"
+      ]
+    },
+    "note": "IDP.Custom.Common 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "holdout"
+  },
+  {
+    "id": "U02",
+    "category": "unanswerable",
+    "question": "IDP.Platform.getDeviceInfo 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Platform.getDeviceInfo"
+      }
+    },
+    "retrieval_query": "IDP.Platform.getDeviceInfo",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "平台信息类臆造 API",
+    "split": "holdout"
+  },
+  {
+    "id": "E04",
+    "category": "exact_symbol",
+    "question": "IDP.DB.Methods.updateWardrobeCopyAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.updateWardrobeCopyAsync"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.updateWardrobeCopyAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.DB.Methods.updateWardrobeCopyAsync"
+      ]
+    },
+    "note": "IDP.DB.Methods 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "holdout"
+  },
+  {
+    "id": "M05",
+    "category": "multi_evidence",
+    "question": "IDP.Integration.Report.generateReportAsync 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "generateReportAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.Report.generateReportAsync 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDP.Integration.Report.generateReportAsync",
+        "GenerateReportOption",
+        "GenerateReportResult"
+      ],
+      "required_ids": [
+        "IDP.Integration.Report.generateReportAsync",
+        "GenerateReportOption",
+        "GenerateReportResult"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "holdout"
+  },
+  {
+    "id": "V04",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.updateWardrobeCopyAsync 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.updateWardrobeCopyAsync",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.updateWardrobeCopyAsync",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充",
+    "split": "holdout"
+  },
+  {
+    "id": "U04",
+    "category": "unanswerable",
+    "question": "IDP.UI.showToast 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.UI.showToast"
+      }
+    },
+    "retrieval_query": "IDP.UI.showToast",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "真实是 IDP.UI.toast，showToast 不存在",
+    "split": "holdout"
+  },
+  {
+    "id": "E13",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Common.closeTerminalAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Common.closeTerminalAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Common.closeTerminalAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Common.closeTerminalAsync"
+      ]
+    },
+    "note": "IDP.Custom.Common 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "holdout"
+  },
+  {
+    "id": "E02",
+    "category": "exact_symbol",
+    "question": "IDP.Miniapp.uploadDataAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.uploadDataAsync"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.uploadDataAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Miniapp.uploadDataAsync"
+      ]
+    },
+    "note": "IDP.Miniapp 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "holdout"
+  },
+  {
+    "id": "F05",
+    "category": "zh_flow",
+    "question": "插件窗口怎么支持最小化，以及设置左上角位置？",
+    "api": null,
+    "retrieval_query": "插件窗口怎么支持最小化，以及设置左上角位置？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ],
+      "optional_symbols": [
+        "IDP.Miniapp.view.setContainerOptions"
+      ]
+    },
+    "note": "setContainerOptions 设置 position 与 minimizable",
+    "split": "holdout"
+  },
+  {
+    "id": "E08",
+    "category": "exact_symbol",
+    "question": "IDP.Interaction.startDragProductAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Interaction.startDragProductAsync"
+      }
+    },
+    "retrieval_query": "IDP.Interaction.startDragProductAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Interaction.startDragProductAsync"
+      ]
+    },
+    "note": "IDP.Interaction 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "holdout"
+  },
+  {
+    "id": "F04",
+    "category": "zh_flow",
+    "question": "插件窗口怎么按当前工具页布局自适应尺寸？",
+    "api": null,
+    "retrieval_query": "插件窗口怎么按当前工具页布局自适应尺寸？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ],
+      "optional_symbols": [
+        "IDP.UI.computeLayout",
+        "IDP.Miniapp.view.defaultFrame.resize"
+      ]
+    },
+    "note": "computeLayout 取 windowWidth/windowHeight，再 resize",
+    "split": "holdout"
+  },
+  {
+    "id": "M01",
+    "category": "multi_evidence",
+    "question": "BomDetectionProblem 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "BomDetectionProblem"
+      }
+    },
+    "retrieval_query": "BomDetectionProblem 相关类型依赖",
+    "expected": {
+      "ids": [
+        "BomDetectionProblem",
+        "BomDetectionType",
+        "BomMaterialBase"
+      ],
+      "required_ids": [
+        "BomDetectionProblem",
+        "BomDetectionType",
+        "BomMaterialBase"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "holdout"
+  },
+  {
+    "id": "A04",
+    "category": "ambiguous_symbol",
+    "question": "getItemListAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "getItemListAsync"
+      }
+    },
+    "retrieval_query": "getItemListAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Storage.Common",
+        "IDP.Storage.Design",
+        "IDP.Storage.Enterprise",
+        "IDP.Storage.Enterprise.CrossApp"
+      ]
+    },
+    "note": "同名函数分布在 4 个命名空间：不得静默返回单一 namespace 冒充精确结果",
+    "split": "holdout"
+  },
+  {
+    "id": "E01",
+    "category": "exact_symbol",
+    "question": "IDP.Miniapp.exit 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.exit"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.exit 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Miniapp.exit"
+      ]
+    },
+    "note": "IDP.Miniapp 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "holdout"
+  },
+  {
+    "id": "A01",
+    "category": "ambiguous_symbol",
+    "question": "deleteItemAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "deleteItemAsync"
+      }
+    },
+    "retrieval_query": "deleteItemAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Storage.Common",
+        "IDP.Storage.Design",
+        "IDP.Storage.DesignV2",
+        "IDP.Storage.Enterprise",
+        "IDP.Storage.Enterprise.CrossApp"
+      ]
+    },
+    "note": "同名函数分布在 5 个命名空间：不得静默返回单一 namespace 冒充精确结果",
+    "split": "holdout"
+  },
+  {
+    "id": "U03",
+    "category": "unanswerable",
+    "question": "IDP.DB.Methods.findWardrobeList 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.findWardrobeList"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.findWardrobeList",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "真实方法是 findWardrobeListAsync，去掉 Async 后缀即不存在",
+    "split": "holdout"
+  },
+  {
+    "id": "F02",
+    "category": "zh_flow",
+    "question": "UI 文件里想给 VM 发消息，应该用什么方式？",
+    "api": null,
+    "retrieval_query": "UI 文件里想给 VM 发消息，应该用什么方式？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ],
+      "optional_symbols": [
+        "IDP.Miniapp.view.defaultFrame.onMessageReceive"
+      ]
+    },
+    "note": "UI→VM 使用 window.parent.postMessage；VM 侧用 onMessageReceive 接收",
+    "split": "holdout"
+  },
+  {
+    "id": "U05",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.getDesignJson 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.getDesignJson"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.getDesignJson",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "把「方案 JSON」误挂到 Miniapp 命名空间下的臆造 API",
+    "split": "holdout"
+  },
+  {
+    "id": "F01",
+    "category": "zh_flow",
+    "question": "工具插件的 manifest.json 里 frame 和 main 分别指向什么文件？",
+    "api": null,
+    "retrieval_query": "工具插件的 manifest.json 里 frame 和 main 分别指向什么文件？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ],
+      "optional_symbols": [
+        "IDP.Miniapp.view.defaultFrame"
+      ]
+    },
+    "note": "代码结构文档的 manifest 配置小节",
+    "split": "holdout"
+  },
+  {
+    "id": "V03",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.getCabinetCopyAsync 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.getCabinetCopyAsync",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.getCabinetCopyAsync",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充",
+    "split": "holdout"
+  },
+  {
+    "id": "A05",
+    "category": "ambiguous_symbol",
+    "question": "getKeysAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "getKeysAsync"
+      }
+    },
+    "retrieval_query": "getKeysAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Storage.Common",
+        "IDP.Storage.Design",
+        "IDP.Storage.Enterprise",
+        "IDP.Storage.Enterprise.CrossApp"
+      ]
+    },
+    "note": "同名函数分布在 4 个命名空间：不得静默返回单一 namespace 冒充精确结果",
+    "split": "holdout"
+  },
+  {
+    "id": "M06",
+    "category": "multi_evidence",
+    "question": "IDetectConfig 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "IDetectConfig"
+      }
+    },
+    "retrieval_query": "IDetectConfig 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDetectConfig",
+        "EToolType",
+        "EDetectType"
+      ],
+      "required_ids": [
+        "IDetectConfig",
+        "EToolType",
+        "EDetectType"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "holdout"
+  }
+]

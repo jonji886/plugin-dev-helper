@@ -1,0 +1,35 @@
+{
+  "version": "v2",
+  "purpose": "独立留出集，只用于评估，不参与调参与阈值设定",
+  "built_from": {
+    "knowledge_index": "data/knowledge/_index.json",
+    "knowledge_entries": 1035
+  },
+  "total": 38,
+  "holdout": 38,
+  "by_category": {
+    "exact_symbol": 12,
+    "ambiguous_symbol": 6,
+    "multi_evidence": 6,
+    "version_conflict": 4,
+    "unanswerable": 4,
+    "zh_flow": 6
+  },
+  "disjoint_from": {
+    "v1_expected_ids_overlap": 0,
+    "v1_ambiguous_names_overlap": 0,
+    "v1_multi_primary_overlap": 0
+  },
+  "selection_rules": [
+    "精确符号：只用 v1 未使用的命名空间，每个取按 id 排序的中间位",
+    "同名歧义：取 v1 之后的下一组 6 个",
+    "多证据：候选池错开步长，主条目不与 v1 重复",
+    "版本冲突：换成 IDP.Custom.Design.Export",
+    "不可回答：4 个新臆造符号，逐个校验不存在",
+    "中文流程：6 条文档事实问题（v1 未考）"
+  ],
+  "sha256": {
+    "holdout.json": "ccc89719bebff5190a829ef03fab9782f5219f2646da4d2052f491dd12516c15"
+  },
+  "frozen_at": "2026-12-21"
+}

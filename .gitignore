@@ -46,3 +46,5 @@ benchmark/results/runs_manifest.json
 .vscode/
 *.swp
 *.swo
+# 归档批次内的隔离工作区（可重跑复现；报告/trace/manifest 仍提交）
+benchmark/results/**/workspaces/

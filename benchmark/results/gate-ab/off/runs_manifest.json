@@ -1,0 +1,67 @@
+{
+  "driver": "codebuddy-manual",
+  "agent": "codebuddy",
+  "model": "UNAVAILABLE",
+  "runs_per_task": 1,
+  "modes": [
+    "mcp"
+  ],
+  "task_count": 4,
+  "mcp_servers": [
+    "plugin-dev-helper"
+  ],
+  "entries": [
+    {
+      "task_id": "T13",
+      "title": "多文件往返：UI 与 VM 的消息链路",
+      "category": "multifile_flow",
+      "mcp_value_hypothesis": "gain",
+      "mode": "mcp",
+      "run_index": 0,
+      "workspace": "benchmark/results/gate-ab/off/workspaces/mcp/T13-r0",
+      "prompt_path": "benchmark/results/gate-ab/off/workspaces/mcp/T13-r0/task_prompt.md",
+      "mcp_enabled": true,
+      "context_pack": false,
+      "user_request": "完成一次完整往返：点击页面按钮后，UI 向 VM 请求当前方案 ID；VM 取到方案 ID 后回传；UI 显示结果。UI 不得直接调用插件 API。"
+    },
+    {
+      "task_id": "T14",
+      "title": "跨 API：方案 JSON 导出与 UI 读取",
+      "category": "cross_api_export",
+      "mcp_value_hypothesis": "gain",
+      "mode": "mcp",
+      "run_index": 0,
+      "workspace": "benchmark/results/gate-ab/off/workspaces/mcp/T14-r0",
+      "prompt_path": "benchmark/results/gate-ab/off/workspaces/mcp/T14-r0/task_prompt.md",
+      "mcp_enabled": true,
+      "context_pack": false,
+      "user_request": "实现导出当前全屋定制方案 JSON：VM 调用导出接口（工具线选全屋定制）拿到文件 URL 并回传；UI 用 fetch 读取并把前 200 个字符显示出来；失败时把错误信息回传并显示。"
+    },
+    {
+      "task_id": "T15",
+      "title": "规则判断：不得修改 SDK 返回的只读对象",
+      "category": "readonly_rule",
+      "mcp_value_hypothesis": "risk",
+      "mode": "mcp",
+      "run_index": 0,
+      "workspace": "benchmark/results/gate-ab/off/workspaces/mcp/T15-r0",
+      "prompt_path": "benchmark/results/gate-ab/off/workspaces/mcp/T15-r0/task_prompt.md",
+      "mcp_enabled": true,
+      "context_pack": false,
+      "user_request": "实现 listWardrobeNames：读取当前方案的定制衣柜列表并返回名称数组（已去除首尾空格）。注意 SDK 返回对象是只读的，不要直接修改。"
+    },
+    {
+      "task_id": "T16",
+      "title": "多文件跨 API：读取定制衣柜副本列表并降级",
+      "category": "cross_api_list",
+      "mcp_value_hypothesis": "gain",
+      "mode": "mcp",
+      "run_index": 0,
+      "workspace": "benchmark/results/gate-ab/off/workspaces/mcp/T16-r0",
+      "prompt_path": "benchmark/results/gate-ab/off/workspaces/mcp/T16-r0/task_prompt.md",
+      "mcp_enabled": true,
+      "context_pack": false,
+      "user_request": "点击按钮后读取当前方案的定制衣柜副本列表，在页面上显示每个模型的名称；列表为空时显示<无数据>，接口失败时显示可读的降级提示，而不是崩溃。"
+    }
+  ]
+}

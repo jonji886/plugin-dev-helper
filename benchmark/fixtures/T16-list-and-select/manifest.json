@@ -1,0 +1,6 @@
+{
+  "name": "T16-list-and-select",
+  "version": "0.1.0",
+  "frame": "page.html",
+  "main": "dist/vm.js"
+}

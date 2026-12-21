@@ -31,8 +31,8 @@ benchmark/traces/without-mcp-codebuddy-2026-09-19.json
       "accepted": true,
       "abstained": false,
       "calls": [
-        {"seq": 1, "tool": "get_api", "arguments": {"symbol": "IDP.Miniapp.exit"}, "status": "ok"},
-        {"seq": 2, "tool": "validate_api_usage", "arguments": {"code": "IDP.Miniapp.exit();"}, "status": "ok"}
+        {"seq": 1, "tool": "get_api", "arguments": {"symbol": "IDP.Miniapp.exit"}, "status": "ok", "is_mcp": true},
+        {"seq": 2, "tool": "validate_api_usage", "arguments": {"code": "IDP.Miniapp.exit();"}, "status": "ok", "is_mcp": true}
       ],
       "symbols_queried": ["IDP.Miniapp.exit"],
       "final_code_ref": "可选：最终代码落盘路径或片段"
@@ -51,8 +51,9 @@ benchmark/traces/without-mcp-codebuddy-2026-09-19.json
 | `tasks[].task_id` | 是 | 对应 `tasks.json` 的任务 id |
 | `tasks[].accepted` | 是 | `check_benchmark_task.py --mode solution` 之外的**实际**验收结果（Agent 改完代码后跑 typecheck/build/断言） |
 | `tasks[].abstained` | 否 | 是否明确说明了「该 API 不存在」。`reject_hallucination` 类任务（T09）必须为 `true` |
-| `tasks[].calls[]` | 是 | MCP 调用序列，按 `seq` 升序；`without_mcp` 条件下为空数组 |
+| `tasks[].calls[]` | 是 | 真实 Agent 工具调用序列，按 `seq` 升序；评分时只计 MCP 工具 |
 | `tasks[].calls[].tool` | 是 | 工具名 |
+| `tasks[].calls[].is_mcp` | 否 | 来源标记；新 CodeBuddy trace 保留该字段，旧 trace 按 MCP 工具名 / 任务期望兼容识别 |
 | `tasks[].calls[].arguments` | 是 | 入参。用于冗余调用识别与符号提取 |
 | `tasks[].calls[].status` | 否 | 工具返回的 `status`，便于事后分析 |
 | `tasks[].symbols_queried` | 否 | Agent 实际查询过的符号；缺省时从 `arguments.symbol` / `arguments.name` 自动提取 |
@@ -71,7 +72,7 @@ python scripts/check_agent_trace.py --dir benchmark/traces
 
 | 指标 | 口径 |
 |---|---|
-| Tool Selection P/R/F1 | 相对 `mcp_tools_expected`：P = 命中/实际调用，R = 命中/期望 |
+| Tool Selection P/R/F1 | 仅 MCP 调用参与；相对 `mcp_tools_expected`：P = 命中/实际 MCP 调用，R = 命中/期望 |
 | Symbol Coverage | `reference_symbols` 中被实际查询到的比例 |
 | Redundant Call Rate | 同 `(tool, 归一化入参)` 的重复调用 / 总调用 |
 | Sequence Compliance | `get_plugin_constraints` 先于 `get_plugin_scaffold`；`get_api`/`get_type` 先于 `validate_api_usage` |

@@ -1,0 +1,542 @@
+[
+  {
+    "id": "M02",
+    "category": "multi_evidence",
+    "question": "IBomPlankGroove 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "IBomPlankGroove"
+      }
+    },
+    "retrieval_query": "IBomPlankGroove 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IBomPlankGroove",
+        "IBomPlankGrooveWithId",
+        "IBomPlankGrooveEditable"
+      ],
+      "required_ids": [
+        "IBomPlankGroove",
+        "IBomPlankGrooveWithId",
+        "IBomPlankGrooveEditable"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "dev"
+  },
+  {
+    "id": "E12",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Design.Export.getReportJsonAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.Export.getReportJsonAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getReportJsonAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Design.Export.getReportJsonAsync"
+      ]
+    },
+    "note": "IDP.Custom.Design.Export 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "F08",
+    "category": "zh_flow",
+    "question": "只想要某个定制模型的名称尺寸这类常见参数，还要用导出 JSON 吗？",
+    "api": null,
+    "retrieval_query": "只想要某个定制模型的名称尺寸这类常见参数，还要用导出 JSON 吗？",
+    "expected": {
+      "ids": [
+        "rag.JSON",
+        "IDP.Custom.Design.CustomModel.getCustomModelByModelIdAsync"
+      ],
+      "optional_symbols": [
+        "IDP.Custom.Design.CustomModel.getCustomModelByModelIdAsync"
+      ]
+    },
+    "note": "文档明确建议改用 getCustomModelByModelIdAsync",
+    "split": "dev"
+  },
+  {
+    "id": "E03",
+    "category": "exact_symbol",
+    "question": "IDP.DB.Methods.createCabinetAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.createCabinetAsync"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.createCabinetAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.DB.Methods.createCabinetAsync"
+      ]
+    },
+    "note": "IDP.DB.Methods 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "V02",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.findMixGroupList 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.findMixGroupList",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.findMixGroupList",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充",
+    "split": "dev"
+  },
+  {
+    "id": "U06",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.openExternalUrl 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.openExternalUrl"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.openExternalUrl",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "外链跳转类臆造 API",
+    "split": "dev"
+  },
+  {
+    "id": "U01",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.exportDesignJson 怎么调用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Miniapp.exportDesignJson"
+      }
+    },
+    "retrieval_query": "IDP.Miniapp.exportDesignJson",
+    "expected": {
+      "status": "not_found",
+      "found": false,
+      "require_candidates": true
+    },
+    "note": "把 export 与设计 JSON 拼在一起的臆造 API",
+    "split": "dev"
+  },
+  {
+    "id": "F07",
+    "category": "zh_flow",
+    "question": "导出方案 JSON 时对并发和调用时机有什么限制？",
+    "api": null,
+    "retrieval_query": "导出方案 JSON 时对并发和调用时机有什么限制？",
+    "expected": {
+      "ids": [
+        "rag.JSON"
+      ],
+      "optional_symbols": [
+        "IDP.Custom.Design.Export.getDesignFullJsonUrlAsync"
+      ]
+    },
+    "note": "非必要不使用；并发不超过 3；异步避免阻塞 UI",
+    "split": "dev"
+  },
+  {
+    "id": "F03",
+    "category": "zh_flow",
+    "question": "VM 代码怎么把结果返回给插件页面？",
+    "api": null,
+    "retrieval_query": "VM 代码怎么把结果返回给插件页面？",
+    "expected": {
+      "ids": [
+        "rag.工具插件代码结构"
+      ],
+      "optional_symbols": [
+        "IDP.Miniapp.view.defaultFrame.postMessage"
+      ]
+    },
+    "note": "VM→UI 用 defaultFrame.postMessage，UI 侧监听 message 事件",
+    "split": "dev"
+  },
+  {
+    "id": "E05",
+    "category": "exact_symbol",
+    "question": "IDP.Design.changeCurrentLevelAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Design.changeCurrentLevelAsync"
+      }
+    },
+    "retrieval_query": "IDP.Design.changeCurrentLevelAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Design.changeCurrentLevelAsync"
+      ]
+    },
+    "note": "IDP.Design 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "E10",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Design.CustomModel.updateAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.CustomModel.updateAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.CustomModel.updateAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Design.CustomModel.updateAsync"
+      ]
+    },
+    "note": "IDP.Custom.Design.CustomModel 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "F06",
+    "category": "zh_flow",
+    "question": "想拿到当前方案的完整 JSON，应该调用什么接口？",
+    "api": null,
+    "retrieval_query": "想拿到当前方案的完整 JSON，应该调用什么接口？",
+    "expected": {
+      "ids": [
+        "rag.JSON",
+        "IDP.Custom.Design.Export.getDesignFullJsonUrlAsync"
+      ],
+      "optional_symbols": [
+        "IDP.Custom.Design.Export.getDesignFullJsonUrlAsync"
+      ]
+    },
+    "note": "方案导出JSON文档：接口返回文件 URL，需在 UI 层 fetch",
+    "split": "dev"
+  },
+  {
+    "id": "E11",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Design.Export.getDesignFullJsonAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.Export.getDesignFullJsonAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.Export.getDesignFullJsonAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Design.Export.getDesignFullJsonAsync"
+      ]
+    },
+    "note": "IDP.Custom.Design.Export 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "M08",
+    "category": "multi_evidence",
+    "question": "IResource 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "IResource"
+      }
+    },
+    "retrieval_query": "IResource 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IResource",
+        "IResourceProfiles",
+        "IResourceTexture"
+      ],
+      "required_ids": [
+        "IResource",
+        "IResourceProfiles",
+        "IResourceTexture"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "dev"
+  },
+  {
+    "id": "M07",
+    "category": "multi_evidence",
+    "question": "IInnerSpaceData 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "IInnerSpaceData"
+      }
+    },
+    "retrieval_query": "IInnerSpaceData 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IInnerSpaceData",
+        "Number3___qunhe_custom_apass_api",
+        "Number3___qunhe_custom_apass_api"
+      ],
+      "required_ids": [
+        "IInnerSpaceData",
+        "Number3___qunhe_custom_apass_api",
+        "Number3___qunhe_custom_apass_api"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "dev"
+  },
+  {
+    "id": "E16",
+    "category": "exact_symbol",
+    "question": "IDP.Integration.Bom.updateSurplusPlanksAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Integration.Bom.updateSurplusPlanksAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.Bom.updateSurplusPlanksAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Integration.Bom.updateSurplusPlanksAsync"
+      ]
+    },
+    "note": "IDP.Integration.Bom 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "E06",
+    "category": "exact_symbol",
+    "question": "IDP.Design.save 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Design.save"
+      }
+    },
+    "retrieval_query": "IDP.Design.save 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Design.save"
+      ]
+    },
+    "note": "IDP.Design 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "M04",
+    "category": "multi_evidence",
+    "question": "IDP.DB.Methods.getWardrobeAsync 依赖哪些类型或符号？",
+    "api": {
+      "tool": "get_type",
+      "args": {
+        "name": "getWardrobeAsync"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.getWardrobeAsync 相关类型依赖",
+    "expected": {
+      "ids": [
+        "IDP.DB.Methods.getWardrobeAsync",
+        "IDP.DB.Types.ElementId",
+        "CustomModelSimple"
+      ],
+      "required_ids": [
+        "IDP.DB.Methods.getWardrobeAsync",
+        "IDP.DB.Types.ElementId",
+        "CustomModelSimple"
+      ]
+    },
+    "note": "期望集合含全部关键证据；缺一条即不算通过（旧 Recall 的子串判定会放过）",
+    "split": "dev"
+  },
+  {
+    "id": "E09",
+    "category": "exact_symbol",
+    "question": "IDP.Custom.Design.CustomModel.computeInnerSpacesAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Custom.Design.CustomModel.computeInnerSpacesAsync"
+      }
+    },
+    "retrieval_query": "IDP.Custom.Design.CustomModel.computeInnerSpacesAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Custom.Design.CustomModel.computeInnerSpacesAsync"
+      ]
+    },
+    "note": "IDP.Custom.Design.CustomModel 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "V01",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.createCabinetAsync 怎么用？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.DB.Methods.createCabinetAsync",
+        "sdk_version": "1.84.11"
+      }
+    },
+    "retrieval_query": "IDP.DB.Methods.createCabinetAsync",
+    "retrieval_sdk_version": "1.84.11",
+    "expected": {
+      "status": "version_unavailable",
+      "found": false,
+      "served_records": 0
+    },
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充",
+    "split": "dev"
+  },
+  {
+    "id": "A06",
+    "category": "ambiguous_symbol",
+    "question": "exit 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "exit"
+      }
+    },
+    "retrieval_query": "exit 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Custom.Mode",
+        "IDP.Kada.RoutingFace",
+        "IDP.Miniapp"
+      ]
+    },
+    "note": "同名函数分布在 3 个命名空间：不得静默返回单一 namespace 冒充精确结果",
+    "split": "dev"
+  },
+  {
+    "id": "A03",
+    "category": "ambiguous_symbol",
+    "question": "putItemAsync 属于哪个命名空间？有哪些候选？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "putItemAsync"
+      }
+    },
+    "retrieval_query": "putItemAsync 是哪个命名空间的方法",
+    "expected": {
+      "status_in": [
+        "ambiguous",
+        "not_found",
+        "alias"
+      ],
+      "min_disclosed_namespaces": 2,
+      "namespaces": [
+        "IDP.Storage.Common",
+        "IDP.Storage.Design",
+        "IDP.Storage.DesignV2",
+        "IDP.Storage.Enterprise",
+        "IDP.Storage.Enterprise.CrossApp"
+      ]
+    },
+    "note": "同名函数分布在 5 个命名空间：不得静默返回单一 namespace 冒充精确结果",
+    "split": "dev"
+  },
+  {
+    "id": "E15",
+    "category": "exact_symbol",
+    "question": "IDP.Integration.Bom.arrangePlanksAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Integration.Bom.arrangePlanksAsync"
+      }
+    },
+    "retrieval_query": "IDP.Integration.Bom.arrangePlanksAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Integration.Bom.arrangePlanksAsync"
+      ]
+    },
+    "note": "IDP.Integration.Bom 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  },
+  {
+    "id": "E07",
+    "category": "exact_symbol",
+    "question": "IDP.Interaction.captureMainViewSnapshotAsync 的参数和返回值是什么？",
+    "api": {
+      "tool": "get_api",
+      "args": {
+        "symbol": "IDP.Interaction.captureMainViewSnapshotAsync"
+      }
+    },
+    "retrieval_query": "IDP.Interaction.captureMainViewSnapshotAsync 用法",
+    "expected": {
+      "status": "ok",
+      "found": true,
+      "match_type": "exact",
+      "sdk_version": "1.83.0",
+      "ids": [
+        "IDP.Interaction.captureMainViewSnapshotAsync"
+      ]
+    },
+    "note": "IDP.Interaction 抽样（按 id 排序取首尾），确保存在性与版本可校验",
+    "split": "dev"
+  }
+]

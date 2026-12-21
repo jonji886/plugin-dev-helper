@@ -1,0 +1,42 @@
+[
+  {
+    "task_id": "T13",
+    "gate": false,
+    "runs": 1,
+    "elapsed": 186.5,
+    "gate_record": {
+      "gate_enabled": false
+    },
+    "mcp_calls": 13
+  },
+  {
+    "task_id": "T14",
+    "gate": false,
+    "runs": 1,
+    "elapsed": 217.2,
+    "gate_record": {
+      "gate_enabled": false
+    },
+    "mcp_calls": 13
+  },
+  {
+    "task_id": "T15",
+    "gate": false,
+    "runs": 1,
+    "elapsed": 75.4,
+    "gate_record": {
+      "gate_enabled": false
+    },
+    "mcp_calls": 0
+  },
+  {
+    "task_id": "T16",
+    "gate": false,
+    "runs": 1,
+    "elapsed": 148.2,
+    "gate_record": {
+      "gate_enabled": false
+    },
+    "mcp_calls": 16
+  }
+]

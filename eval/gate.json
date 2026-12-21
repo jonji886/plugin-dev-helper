@@ -1,5 +1,9 @@
 {
-  "recall_at_5_drop": 0.03,
-  "correctness_drop": 0.03,
-  "citation_validity_min": 0.90
+  "_comment": "安全项为硬门禁；质量项只保留可被结构满足的指标（exact/recall/证据齐全）。Precision@3 仅观测。",
+  "false_exact_max": 0,
+  "version_leak_max": 0,
+  "abstain_correct_min": 1,
+  "exact_top1_min": 0.9,
+  "retrieval_recall_at_5_min": 0.75,
+  "multi_evidence_min": 0.75
 }

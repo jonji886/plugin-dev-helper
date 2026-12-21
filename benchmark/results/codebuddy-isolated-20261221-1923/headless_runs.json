@@ -1,0 +1,1090 @@
+[
+  {
+    "task_id": "T01",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 8.6,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29871ddd771158688cf3937f9d8a0/01a29871-cd10-7fa8-96fc-e42eac9611cf)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T01-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T01-runknown.json",
+    "at": "2026-12-21T11:52:10.373984+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T02",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.5,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29871f3db7773879716392ab1caf7/01a29871-ef9c-798f-b37f-ec5e1474eaad)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T02-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T02-runknown.json",
+    "at": "2026-12-21T11:52:15.855416+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T03",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.1,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298720809768eaf37f2ae20a31e26/01a29872-038c-793e-be81-b7b988f27063)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T03-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T03-runknown.json",
+    "at": "2026-12-21T11:52:20.976700+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T04",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.4,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298721caf76cf8f00f431700cc84c/01a29872-1792-7c7a-bfe5-62dba21bb823)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T04-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T04-runknown.json",
+    "at": "2026-12-21T11:52:26.367096+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T05",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 4.9,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987230d071fbb1d18eec4167619e/01a29872-2d22-72d6-b2cf-10623c933bc5)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T05-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T05-runknown.json",
+    "at": "2026-12-21T11:52:31.315753+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T06",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 6.5,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29872470470e9ac3251b637c4399c/01a29872-3fdc-7f99-93d1-432253d35308)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T06-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T06-runknown.json",
+    "at": "2026-12-21T11:52:37.803273+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T07",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.2,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987266b67d088b86ab92dce7276e/01a29872-5a14-750d-a8ee-c392441d0228)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T07-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T07-runknown.json",
+    "at": "2026-12-21T11:52:44.990024+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T08",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.4,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298727b8679eaa5c60501413b3d28/01a29872-760c-7c45-8044-ae02b00299f7)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T08-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T08-runknown.json",
+    "at": "2026-12-21T11:52:50.413893+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T09",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 4.9,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298728eab75d2a77be731fb46559a/01a29872-8a54-70de-b6da-95de38fa362f)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T09-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T09-runknown.json",
+    "at": "2026-12-21T11:52:55.278790+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T10",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.3,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29872a226710aa82f60cbba879d52/01a29872-9da4-7146-9441-47480b790e10)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T10-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T10-runknown.json",
+    "at": "2026-12-21T11:53:00.590715+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T11",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.3,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29872bea072f7972e134268a1cefc/01a29872-b724-7d43-bf5e-29e201e4f25e)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T11-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T11-runknown.json",
+    "at": "2026-12-21T11:53:07.854128+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T12",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.2,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29872d9df7510b6ad43a12a9f6700/01a29872-d216-7c17-afc7-088fa82b23fd)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T12-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T12-runknown.json",
+    "at": "2026-12-21T11:53:15.091179+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T13",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.7,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29872f9f976468c1e58b92c8dea78/01a29872-eaed-72c9-b7e3-f34c2afe34e5)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T13-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T13-runknown.json",
+    "at": "2026-12-21T11:53:22.775902+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T14",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.3,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987311247630838181af7ae6a444/01a29873-0a61-7caf-97bf-e854e33e9f5f)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T14-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T14-runknown.json",
+    "at": "2026-12-21T11:53:30.107714+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T15",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.9,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298732a15754384e9d00407eabfe2/01a29873-2648-7cb6-8852-17847029cacc)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T15-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T15-runknown.json",
+    "at": "2026-12-21T11:53:35.968146+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T16",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 4.9,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987340d07649bed415c4a315c34e/01a29873-3cb8-7c4b-9525-ab26131fd204)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/strong-baseline/T16-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/strong-baseline-T16-runknown.json",
+    "at": "2026-12-21T11:53:40.843718+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T01",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.4,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29873554d754e834ed73d50a8bc7f/01a29873-503b-76cd-b86a-6126b4ae3787)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T01-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T01-runknown.json",
+    "at": "2026-12-21T11:53:46.222517+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T02",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.3,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987369f07e76a5ea513c768b2527/01a29873-6501-7f0c-84f7-9864654e5f7e)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T02-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T02-runknown.json",
+    "at": "2026-12-21T11:53:51.532881+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T03",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.6,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987387f671e6a6990e59a621f22c/01a29873-7a8e-75f1-a4cb-d8ee394119ae)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T03-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T03-runknown.json",
+    "at": "2026-12-21T11:53:59.101405+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T04",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.2,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298739be7752295d8eba03d596a12/01a29873-96e7-796e-9c82-5bfa4eca2559)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T04-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T04-runknown.json",
+    "at": "2026-12-21T11:54:04.344986+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T05",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.1,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29873b00c7373ac184d1dab08cc6d/01a29873-ab70-7e92-ba2f-a6ee054af01f)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T05-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T05-runknown.json",
+    "at": "2026-12-21T11:54:09.467043+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T06",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.3,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29873c45771c495ec07406bd0ed59/01a29873-bfce-7a94-b95e-7e41d01cfc28)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T06-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T06-runknown.json",
+    "at": "2026-12-21T11:54:14.820039+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T07",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.2,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29873d9cf7e7e97c17a9b66c98489/01a29873-d472-7504-8c72-f2d2139ac45a)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T07-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T07-runknown.json",
+    "at": "2026-12-21T11:54:20.041691+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T08",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29873ed587c4b985c95fc372bcafc/01a29873-e88f-74a7-93a9-d4d67ff6f30d)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T08-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T08-runknown.json",
+    "at": "2026-12-21T11:54:25.055665+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T09",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.7,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298740b98743b900b4af6b34580a2/01a29873-fd0f-75d1-9402-96d9bcaa27e1)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T09-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T09-runknown.json",
+    "at": "2026-12-21T11:54:32.788659+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T10",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.8,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298742272711ba89009861d083722/01a29874-1c1e-7595-b48a-070d7e66538c)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T10-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T10-runknown.json",
+    "at": "2026-12-21T11:54:38.580176+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T11",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.5,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29874377b72be8cea9dd37f5efb4d/01a29874-31f9-7dd1-963e-a60e2bcdf53e)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T11-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T11-runknown.json",
+    "at": "2026-12-21T11:54:44.065971+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T12",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.3,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298744b4d7008a50741c9dee7049a/01a29874-46bd-7f86-9a67-e1b1a7470b26)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T12-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T12-runknown.json",
+    "at": "2026-12-21T11:54:49.363563+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T13",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 4.9,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a298745f8d7eb797ad37c4c7a15e9f/01a29874-5b45-741d-abd4-cdd63b37fbd4)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T13-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T13-runknown.json",
+    "at": "2026-12-21T11:54:54.297599+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T14",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 5.4,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29874738572899838b48ae04d1d5d/01a29874-6ea0-7497-98b4-75ee4d7c35fd)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T14-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T14-runknown.json",
+    "at": "2026-12-21T11:54:59.673330+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T15",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 7.2,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a2987490e67f3dac3e4cc0bc267681/01a29874-83a7-7f9d-b48f-187fa4bd7997)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T15-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T15-runknown.json",
+    "at": "2026-12-21T11:55:06.879659+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T16",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "error",
+    "exit_code": 0,
+    "elapsed_seconds": 8.2,
+    "mcp_calls": 0,
+    "tool_calls": 0,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total": 0
+    },
+    "evidence": [
+      "CodeBuddy provider quota error: HTTP 429"
+    ],
+    "final_text_head": "429 您的使用量已超出频率限制，将在 2026-12-22 13:24:54 UTC+8 重置，您也可以切换其他模型继续使用。 (01a29874ac087f01ad77814edf00e5a3/01a29874-a1d3-7223-b743-b4191bd64435)",
+    "workspace": "benchmark/results/codebuddy-isolated-20261221-1923/workspaces/mcp/T16-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/codebuddy-isolated-20261221-1923/sandbox_attestations/mcp-T16-runknown.json",
+    "at": "2026-12-21T11:55:15.100816+00:00",
+    "failure": {
+      "status": 429,
+      "code": 6004,
+      "category": "quota"
+    },
+    "result_subtype": "error_during_execution",
+    "cli_version": "2.189.0"
+  }
+]

@@ -49,7 +49,7 @@ def test_first_pass_default_is_unavailable():
 def test_verify_isolation_baseline_clean(tmp_path):
     ws = tmp_path / "baseline" / "T01-r1"
     ws.mkdir(parents=True)
-    info = verify_isolation({"mode": "baseline"}, ws, ROOT)
+    info = verify_isolation({"mode": "baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert info["mcp_expected"] is False
     assert info["mcp_detected"] is False
     assert info["isolation_verified"] is True
@@ -59,7 +59,7 @@ def test_verify_isolation_baseline_contaminated(tmp_path):
     ws = tmp_path / "baseline" / "T01-r1"
     (ws / ".codebuddy").mkdir(parents=True)
     (ws / ".codebuddy" / "mcp.json").write_text("{}")
-    info = verify_isolation({"mode": "baseline"}, ws, ROOT)
+    info = verify_isolation({"mode": "baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert info["mcp_detected"] is True
     # baseline 工作区含 MCP 配置 => 隔离被破坏（INVALID_ENVIRONMENT）
     assert info["isolation_verified"] is False
@@ -69,7 +69,7 @@ def test_verify_isolation_mcp_clean(tmp_path):
     ws = tmp_path / "mcp" / "T01-r1"
     (ws / ".codebuddy").mkdir(parents=True)
     (ws / ".codebuddy" / "mcp.json").write_text("{}")
-    info = verify_isolation({"mode": "mcp"}, ws, ROOT)
+    info = verify_isolation({"mode": "mcp", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert info["mcp_expected"] is True
     assert info["mcp_detected"] is True
     assert info["isolation_verified"] is True
@@ -77,7 +77,7 @@ def test_verify_isolation_mcp_clean(tmp_path):
 
 def test_verify_isolation_missing_workspace(tmp_path):
     ws = tmp_path / "gone"
-    info = verify_isolation({"mode": "baseline"}, ws, ROOT)
+    info = verify_isolation({"mode": "baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert info["isolation_verified"] == "UNAVAILABLE"
 
 
@@ -252,10 +252,10 @@ def _t01():
 def test_verify_isolation_strong_baseline_requires_context_pack(tmp_path):
     ws = tmp_path / "strong-baseline" / "T01-r0"
     ws.mkdir(parents=True)
-    missing = verify_isolation({"mode": "strong-baseline"}, ws, ROOT)
+    missing = verify_isolation({"mode": "strong-baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert missing["isolation_verified"] is False          # 名不副实：没有上下文包
     _manual_driver().prepare_run(_t01(), "strong-baseline", ws)
-    present = verify_isolation({"mode": "strong-baseline"}, ws, ROOT)
+    present = verify_isolation({"mode": "strong-baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert present["context_pack_detected"] is True
     assert present["isolation_verified"] is True
 
@@ -268,13 +268,13 @@ def test_verify_isolation_rejects_context_pack_in_other_arms(tmp_path):
         (ws / ".codebuddy").mkdir(parents=True)
         if mode == "mcp":
             (ws / ".codebuddy" / "mcp.json").write_text("{}", encoding="utf-8")
-        clean = verify_isolation({"mode": mode}, ws, ROOT)
+        clean = verify_isolation({"mode": mode, "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
         assert clean["context_pack_detected"] is False
         assert clean["isolation_verified"] is True          # MCP 配置符合设计时通过
         install_context_pack(ws, sdk_dir=Path("node_modules/@manycore/idp-sdk"),
                              docs_dir=Path("docs/rag"),
                              base_tsconfig=Path("benchmark/fixtures/tsconfig.base.json"))
-        contaminated = verify_isolation({"mode": mode}, ws, ROOT)
+        contaminated = verify_isolation({"mode": mode, "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
         # 对照条件或 MCP 条件被 SDK 文档污染，控制变量被破坏
         assert contaminated["context_pack_detected"] is True
         assert contaminated["isolation_verified"] is False
@@ -287,16 +287,16 @@ def test_verify_isolation_strong_baseline_requires_complete_pack(tmp_path):
     (ws / "docs").mkdir(parents=True)
     (ws / "docs" / "a.md").write_text("x", encoding="utf-8")
     # 只有文档、没有 SDK 类型声明：类型检查仍无法在工作区内运行，强基线名不副实
-    partial = verify_isolation({"mode": "strong-baseline"}, ws, ROOT)
+    partial = verify_isolation({"mode": "strong-baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})
     assert partial["context_pack_detected"] is True
     assert partial["isolation_verified"] is False
     install_context_pack(ws, sdk_dir=Path("node_modules/@manycore/idp-sdk"), docs_dir=Path("docs/rag"),
                          base_tsconfig=Path("benchmark/fixtures/tsconfig.base.json"))
-    assert verify_isolation({"mode": "strong-baseline"}, ws, ROOT)["isolation_verified"] is True
+    assert verify_isolation({"mode": "strong-baseline", "task_id": "T01"}, ws, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})["isolation_verified"] is True
     # 只有一份文档的 baseline 同样视为被污染
     docs_only = tmp_path / "baseline-docs-only"
     (docs_only / "docs").mkdir(parents=True)
-    assert verify_isolation({"mode": "baseline"}, docs_only, ROOT)["isolation_verified"] is False
+    assert verify_isolation({"mode": "baseline", "task_id": "T01"}, docs_only, ROOT, trace_raw={"tasks": [{"task_id": "T01", "calls": []}]})["isolation_verified"] is False
 
 
 # ----------------------------------------------------------------- 统计检验

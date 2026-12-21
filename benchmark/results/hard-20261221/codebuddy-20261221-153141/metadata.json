@@ -1,0 +1,113 @@
+{
+  "agent": "codebuddy",
+  "agent_version": "CodeBuddy CN 1.106.1",
+  "model": "UNAVAILABLE",
+  "driver": "codebuddy-manual",
+  "manual_execution": true,
+  "benchmark_version": "0.4.0",
+  "git_commit": "41b882e2d5998a6d639009a28c232d1f99bfc553",
+  "started_at": "2026-12-21T07:31:54.957069+00:00",
+  "finished_at": "2026-12-21T07:31:54.957637+00:00",
+  "runs_per_task": 1,
+  "task_count": 4,
+  "modes": [
+    "strong-baseline",
+    "mcp"
+  ],
+  "arms": {
+    "baseline": {
+      "mcp_enabled": false,
+      "context_pack": false,
+      "note": "工作区不写入 .codebuddy/mcp.json，也不含 SDK 类型声明与文档；fixture tsconfig 的 SDK 引用悬空，等价于「未安装 SDK」。若 CodeBuddy 合并用户级 mcp.json 提供 plugin-dev-helper，则该变量无法完全固定（见 ADR-004）"
+    },
+    "strong-baseline": {
+      "mcp_enabled": false,
+      "context_pack": true,
+      "note": "工作区自带 SDK 类型声明（node_modules/@manycore/idp-sdk/index.d.ts）与开发文档（docs/），task_prompt.md 要求完成后运行类型检查；不含 .codebuddy/mcp.json"
+    },
+    "mcp": {
+      "mcp_enabled": true,
+      "mcp_servers": [
+        "plugin-dev-helper"
+      ],
+      "url": "http://124.223.217.62:8011/mcp"
+    }
+  },
+  "isolation": {
+    "method": "workspace .codebuddy/mcp.json presence check + SDK context pack presence check",
+    "workspaces_by_mode": {
+      "strong-baseline": 4,
+      "mcp": 4
+    },
+    "baseline_workspaces": 4,
+    "mcp_workspaces": 4,
+    "note": "per-run isolation_verified 见各 result.extra.isolation；任一条件检测到与设计不符的 MCP 配置或上下文包，该 run 不计入正式聚合（INVALID_ENVIRONMENT）。",
+    "invalid_environment_runs": 0,
+    "excluded_modes": [],
+    "modes_reported": [
+      "mcp",
+      "strong-baseline"
+    ]
+  },
+  "environment": {
+    "os": "darwin",
+    "known_limitations": [
+      "fixture 为最小 TypeScript 工程，不等价于真实宿主插件运行环境",
+      "CodeBuddy 模型可能具有随机性；样本量小时不声称统计稳定（显著性见 statistics.json）",
+      "token / cost / latency 无法从 CodeBuddy 程序化获取；仅当工作区提供操作者实测 timing.json 时汇总，并标注来源，否则标记 UNAVAILABLE",
+      "baseline 是否真正禁用了全局 MCP 取决于 CodeBuddy 配置合并行为（已披露）",
+      "First Pass Success 因 CodeBuddy trace 无法区分首次候选实现与自修复，标记 UNAVAILABLE",
+      "任务集由本项目作者设计；mcp_value_hypothesis 为运行前登记的假设，不是结论"
+    ]
+  },
+  "summary": {
+    "strong-baseline": {
+      "task_success_rate": 0.75,
+      "success_count": 3,
+      "success_ci95": [
+        0.3006,
+        0.9544
+      ],
+      "first_pass_success_rate": "UNAVAILABLE",
+      "api_correctness": 1.0,
+      "constraint_violation_rate": 0.25,
+      "hallucination_rate": 0.0,
+      "abstention_correct_rate": null,
+      "mean_latency_ms": 129950.0,
+      "latency_measured_count": 4,
+      "latency_source": "operator_recorded",
+      "tokens": {
+        "mean_total_tokens": 1470473.0,
+        "mean_input_tokens": 0.0,
+        "mean_output_tokens": 0.0,
+        "source": "operator_recorded"
+      },
+      "count": 4,
+      "not_run_count": 0
+    },
+    "mcp": {
+      "task_success_rate": 0.75,
+      "success_count": 3,
+      "success_ci95": [
+        0.3006,
+        0.9544
+      ],
+      "first_pass_success_rate": "UNAVAILABLE",
+      "api_correctness": 1.0,
+      "constraint_violation_rate": 0.25,
+      "hallucination_rate": 0.0,
+      "abstention_correct_rate": null,
+      "mean_latency_ms": 182175.0,
+      "latency_measured_count": 4,
+      "latency_source": "operator_recorded",
+      "tokens": {
+        "mean_total_tokens": 1402262.5,
+        "mean_input_tokens": 0.0,
+        "mean_output_tokens": 0.0,
+        "source": "operator_recorded"
+      },
+      "count": 4,
+      "not_run_count": 0
+    }
+  }
+}

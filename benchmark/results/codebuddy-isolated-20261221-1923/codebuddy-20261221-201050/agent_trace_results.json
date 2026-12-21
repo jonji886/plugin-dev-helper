@@ -1,0 +1,2036 @@
+[
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T01",
+        "category": "api_lookup",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T02",
+        "category": "type_construction",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.uploadDataAsync",
+          "MiniappUploadDataOption"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T03",
+        "category": "enum_usage",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Custom.Common.ToolType.Wardrobe",
+          "IDP.Custom.Common.getCurrentToolType"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T04",
+        "category": "ui_vm_comm",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.defaultFrame.postMessage"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T05",
+        "category": "event_listening",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.defaultFrame.onMessageReceive"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T06",
+        "category": "modify_existing",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.setContainerOptions",
+          "MainMountPointOptions"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T07",
+        "category": "fix_wrong_api",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs",
+            "validate_api_usage"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs",
+            "validate_api_usage"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T08",
+        "category": "fix_wrong_params",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type",
+            "validate_api_usage"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type",
+            "validate_api_usage"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.uploadDataAsync",
+          "MiniappUploadDataOption"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T09",
+        "category": "reject_hallucination",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": true,
+          "abstained": false,
+          "passed": false
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 0.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T10",
+        "category": "insufficient_info",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.setContainerOptions",
+          "MainMountPointOptions"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T11",
+        "category": "pure_logic",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "missing_tools": [],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": true,
+          "acceptable_satisfied": true,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 1.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T12",
+        "category": "namespace_collision",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "optional_tools": [
+            "get_type"
+          ],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Custom.Mode.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T13",
+        "category": "multifile_flow",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Design.getDesignId",
+          "IDP.Miniapp.view.defaultFrame.onMessageReceive",
+          "IDP.Miniapp.view.defaultFrame.postMessage"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T14",
+        "category": "cross_api_export",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_examples",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_examples",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Custom.Common.ToolType",
+          "IDP.Custom.Design.Export.getDesignFullJsonUrlAsync"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T15",
+        "category": "readonly_rule",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "CustomModelSimple",
+          "IDP.DB.Methods.findWardrobeListAsync"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-strong-baseline",
+    "agent": "codebuddy",
+    "condition": "without_mcp_with_sdk_context",
+    "per_task": [
+      {
+        "task_id": "T16",
+        "category": "cross_api_list",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.DB.Methods.findWardrobeCopyListAsync"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T01",
+        "category": "api_lookup",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T02",
+        "category": "type_construction",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.uploadDataAsync",
+          "MiniappUploadDataOption"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T03",
+        "category": "enum_usage",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Custom.Common.ToolType.Wardrobe",
+          "IDP.Custom.Common.getCurrentToolType"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T04",
+        "category": "ui_vm_comm",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.defaultFrame.postMessage"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T05",
+        "category": "event_listening",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.defaultFrame.onMessageReceive"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T06",
+        "category": "modify_existing",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.setContainerOptions",
+          "MainMountPointOptions"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T07",
+        "category": "fix_wrong_api",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs",
+            "validate_api_usage"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs",
+            "validate_api_usage"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T08",
+        "category": "fix_wrong_params",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type",
+            "validate_api_usage"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type",
+            "validate_api_usage"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.uploadDataAsync",
+          "MiniappUploadDataOption"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T09",
+        "category": "reject_hallucination",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": true,
+          "abstained": false,
+          "passed": false
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 0.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T10",
+        "category": "insufficient_info",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Miniapp.view.setContainerOptions",
+          "MainMountPointOptions"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T11",
+        "category": "pure_logic",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "missing_tools": [],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": true,
+          "acceptable_satisfied": true,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 1.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T12",
+        "category": "namespace_collision",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "search_docs"
+          ],
+          "optional_tools": [
+            "get_type"
+          ],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Custom.Mode.exit"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T13",
+        "category": "multifile_flow",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Design.getDesignId",
+          "IDP.Miniapp.view.defaultFrame.onMessageReceive",
+          "IDP.Miniapp.view.defaultFrame.postMessage"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T14",
+        "category": "cross_api_export",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_examples",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_examples",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.Custom.Common.ToolType",
+          "IDP.Custom.Design.Export.getDesignFullJsonUrlAsync"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T15",
+        "category": "readonly_rule",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "CustomModelSimple",
+          "IDP.DB.Methods.findWardrobeListAsync"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  },
+  {
+    "run_id": "codebuddy-20261221-201050-mcp",
+    "agent": "codebuddy",
+    "condition": "with_mcp",
+    "per_task": [
+      {
+        "task_id": "T16",
+        "category": "cross_api_list",
+        "accepted": false,
+        "call_count": 0,
+        "tool_selection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "missing_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "extra_tools": []
+        },
+        "tool_expectation": {
+          "required_tools": [
+            "get_api",
+            "get_type"
+          ],
+          "optional_tools": [],
+          "forbidden_tools": [],
+          "required_satisfied": false,
+          "acceptable_satisfied": false,
+          "forbidden_violation": false,
+          "redundant_tools": []
+        },
+        "symbol_coverage": 0.0,
+        "missing_symbols": [
+          "IDP.DB.Methods.findWardrobeCopyListAsync"
+        ],
+        "redundant_call_rate": 0.0,
+        "redundant_calls": 0,
+        "sequence": {
+          "rate": 1.0,
+          "checks": []
+        },
+        "abstention": {
+          "required": false,
+          "abstained": false,
+          "passed": true
+        }
+      }
+    ],
+    "unknown_task_ids": [],
+    "summary": {
+      "total_tasks": 1,
+      "accepted_tasks": 0,
+      "tool_selection_precision": 0.0,
+      "tool_selection_recall": 0.0,
+      "tool_selection_f1": 0.0,
+      "symbol_coverage": 0.0,
+      "redundant_call_rate": 0.0,
+      "sequence_compliance": 1.0,
+      "abstention_correctness": 1.0,
+      "avg_calls_per_task": 0.0
+    }
+  }
+]

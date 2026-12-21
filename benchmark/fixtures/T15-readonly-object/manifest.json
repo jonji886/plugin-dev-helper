@@ -1,0 +1,6 @@
+{
+  "name": "T15-readonly-object",
+  "version": "0.1.0",
+  "frame": "page.html",
+  "main": "dist/vm.js"
+}

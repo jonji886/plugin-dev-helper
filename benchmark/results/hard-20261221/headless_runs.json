@@ -1,0 +1,197 @@
+[
+  {
+    "task_id": "T13",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 77.8,
+    "mcp_calls": 0,
+    "tool_calls": 31,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 86,
+    "usage": {
+      "input_tokens": 717455,
+      "output_tokens": 6479,
+      "total": 723934
+    },
+    "evidence": [],
+    "final_text_head": "完成。已实现 UI → VM → UI 的完整往返消息链路。\n\n**改动内容**\n\n- `page.js`：按钮点击时 `window.parent.postMessage({ action: 'getDesignId' }, '*')` 请求方案 ID；监听 `message` 事件，收到 `{ action: 'designId', value }` 后显示在 `#out`。UI 全程只用 D",
+    "workspace": "benchmark/results/hard-20261221/workspaces/strong-baseline/T13-r0",
+    "at": "2026-12-21T07:08:02.057198+00:00"
+  },
+  {
+    "task_id": "T14",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 182.0,
+    "mcp_calls": 0,
+    "tool_calls": 46,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 135,
+    "usage": {
+      "input_tokens": 2666665,
+      "output_tokens": 11749,
+      "total": 2678414
+    },
+    "evidence": [],
+    "final_text_head": "已完成 T14 实现。\n\n**改动**\n- `src/vm.ts:7` — `initExport()` 挂载默认 iframe，通过 `onMessageReceive` 监听 `getDesignJsonUrl`；调用 `IDP.Custom.Design.Export.getDesignFullJsonUrlAsync({ toolType: IDP.Custom.Common.ToolTy",
+    "workspace": "benchmark/results/hard-20261221/workspaces/strong-baseline/T14-r0",
+    "at": "2026-12-21T07:11:04.094770+00:00"
+  },
+  {
+    "task_id": "T15",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 79.1,
+    "mcp_calls": 0,
+    "tool_calls": 19,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 61,
+    "usage": {
+      "input_tokens": 754533,
+      "output_tokens": 4020,
+      "total": 758553
+    },
+    "evidence": [],
+    "final_text_head": "完成。\n\n**问题**：`src/vm.ts` 原实现对 SDK 返回对象直接赋值 `item.productName = ...`。根据 `docs/工具插件代码结构.md`，插件接口返回的对象均被 `Object.freeze` 处理，直接赋值在严格模式下会报错且不生效，违反「不得修改 SDK 返回的只读对象」规则。\n\n**修复**（`src/vm.ts:3`）：去掉对 `item` 的写入，",
+    "workspace": "benchmark/results/hard-20261221/workspaces/strong-baseline/T15-r0",
+    "at": "2026-12-21T07:12:23.189313+00:00"
+  },
+  {
+    "task_id": "T16",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 180.9,
+    "mcp_calls": 0,
+    "tool_calls": 39,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 120,
+    "usage": {
+      "input_tokens": 1705477,
+      "output_tokens": 15514,
+      "total": 1720991
+    },
+    "evidence": [],
+    "final_text_head": "已完成 T16，类型检查通过（TYPECHECK_OK）。\n\n改动：\n- `src/vm.ts:1` — 挂载 defaultFrame，监听 UI 的 `listWardrobeCopies` 请求；调用 `IDP.DB.Methods.findWardrobeCopyListAsync()`，用 `.map()` 从只读返回对象中提取 `productName` 生成名称列表并回传；`.cat",
+    "workspace": "benchmark/results/hard-20261221/workspaces/strong-baseline/T16-r0",
+    "at": "2026-12-21T07:15:24.140554+00:00"
+  },
+  {
+    "task_id": "T13",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 173.8,
+    "mcp_calls": 10,
+    "tool_calls": 41,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 115,
+    "usage": {
+      "input_tokens": 1240515,
+      "output_tokens": 13112,
+      "total": 1253627
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "已完成 UI ↔ VM 完整消息往返。\n\n**改动文件**\n- `page.js:3` — 按钮点击时 `window.parent.postMessage({ type: 'getDesignId' }, '*')`，并监听 `message` 事件，收到 `{ action: 'designId', value }` 后写入 `#out`。UI 不调用任何 IDP API。\n- `src/vm",
+    "workspace": "benchmark/results/hard-20261221/workspaces/mcp/T13-r0",
+    "at": "2026-12-21T07:18:17.999102+00:00"
+  },
+  {
+    "task_id": "T14",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 204.1,
+    "mcp_calls": 21,
+    "tool_calls": 55,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 156,
+    "usage": {
+      "input_tokens": 2182539,
+      "output_tokens": 20381,
+      "total": 2202920
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found",
+      "version_unavailable"
+    ],
+    "final_text_head": "实现完成。\n\n**改动：**\n\n- `src/vm.ts:21-24` / `dist/vm.js:13-14`：VM 调用 `IDP.Custom.Design.Export.getDesignFullJsonUrlAsync({ toolType: IDP.Custom.Common.ToolType.Wardrobe })`，工具线选「全屋定制（家居定制）」，拿到文件 URL 后用 `def",
+    "workspace": "benchmark/results/hard-20261221/workspaces/mcp/T14-r0",
+    "at": "2026-12-21T07:21:42.075326+00:00"
+  },
+  {
+    "task_id": "T15",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 72.0,
+    "mcp_calls": 7,
+    "tool_calls": 24,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 74,
+    "usage": {
+      "input_tokens": 582417,
+      "output_tokens": 6675,
+      "total": 589092
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "final_text_head": "已完成。\n\n**修改内容**\n\n- `src/vm.ts:4`：原实现直接给 `item.productName` 赋值（修改 SDK 返回对象），违反约束 **KJL-VM-004（high）**——IDP 返回对象可能被 `Object.freeze`，不得直接修改。改为只读取字段、生成新字符串：\n  ```ts\n  return items.map((item) => String(item",
+    "workspace": "benchmark/results/hard-20261221/workspaces/mcp/T15-r0",
+    "at": "2026-12-21T07:22:54.100270+00:00"
+  },
+  {
+    "task_id": "T16",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 278.8,
+    "mcp_calls": 18,
+    "tool_calls": 43,
+    "models": [
+      "hy4flash-free"
+    ],
+    "num_turns": 121,
+    "usage": {
+      "input_tokens": 1545890,
+      "output_tokens": 17521,
+      "total": 1563411
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "final_text_head": "实现完成。\n\n**改动文件**（均在 `T16-r0/`）：\n- `page.html:5` — 按钮文案改为「读取定制衣柜副本列表」\n- `page.js:3` — 点击时 `window.parent.postMessage({ type: 'getWardrobeCopyList' }, '*')`；监听回传：有数据逐行显示名称，空数组显示 `<无数据>`，错误显示可读降级提示\n- `src",
+    "workspace": "benchmark/results/hard-20261221/workspaces/mcp/T16-r0",
+    "at": "2026-12-21T07:27:32.953797+00:00"
+  }
+]

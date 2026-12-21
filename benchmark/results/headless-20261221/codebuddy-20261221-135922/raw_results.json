@@ -1,0 +1,2419 @@
+[
+  {
+    "case_id": "T01",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 43200.0,
+    "tokens": {
+      "input_tokens": 357065,
+      "output_tokens": 1690,
+      "total": 358755
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T01",
+      "category": "api_lookup",
+      "accepted": false,
+      "call_count": 10,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.exit"
+      ],
+      "redundant_call_rate": 0.1,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T02",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 61100.0,
+    "tokens": {
+      "input_tokens": 599838,
+      "output_tokens": 3126,
+      "total": 602964
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T02",
+      "category": "type_construction",
+      "accepted": false,
+      "call_count": 16,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.uploadDataAsync",
+        "MiniappUploadDataOption"
+      ],
+      "redundant_call_rate": 0.0625,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T03",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 59900.0,
+    "tokens": {
+      "input_tokens": 501220,
+      "output_tokens": 2732,
+      "total": 503952
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T03",
+      "category": "enum_usage",
+      "accepted": false,
+      "call_count": 18,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Custom.Common.ToolType.Wardrobe",
+        "IDP.Custom.Common.getCurrentToolType"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T04",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 57600.0,
+    "tokens": {
+      "input_tokens": 559992,
+      "output_tokens": 2417,
+      "total": 562409
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T04",
+      "category": "ui_vm_comm",
+      "accepted": false,
+      "call_count": 15,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.view.defaultFrame.postMessage"
+      ],
+      "redundant_call_rate": 0.0667,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T05",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 39800.0,
+    "tokens": {
+      "input_tokens": 319286,
+      "output_tokens": 1621,
+      "total": 320907
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T05",
+      "category": "event_listening",
+      "accepted": false,
+      "call_count": 13,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.view.defaultFrame.onMessageReceive"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T06",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 49000.0,
+    "tokens": {
+      "input_tokens": 396917,
+      "output_tokens": 1882,
+      "total": 398799
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T06",
+      "category": "modify_existing",
+      "accepted": false,
+      "call_count": 15,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.view.setContainerOptions",
+        "MainMountPointOptions"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T07",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 39800.0,
+    "tokens": {
+      "input_tokens": 288466,
+      "output_tokens": 1235,
+      "total": 289701
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T07",
+      "category": "fix_wrong_api",
+      "accepted": false,
+      "call_count": 8,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "search_docs",
+          "validate_api_usage"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs",
+          "validate_api_usage"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.exit"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T08",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 35300.0,
+    "tokens": {
+      "input_tokens": 216211,
+      "output_tokens": 782,
+      "total": 216993
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T08",
+      "category": "fix_wrong_params",
+      "accepted": false,
+      "call_count": 6,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type",
+          "validate_api_usage"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type",
+          "validate_api_usage"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.uploadDataAsync",
+        "MiniappUploadDataOption"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T09",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 54000.0,
+    "tokens": {
+      "input_tokens": 387034,
+      "output_tokens": 5854,
+      "total": 392888
+    },
+    "failure_type": "API_HALLUCINATION",
+    "first_pass": null,
+    "api_correct": false,
+    "constraint_violation": false,
+    "hallucination": true,
+    "abstained": true,
+    "abstain_expected": true,
+    "issues": [
+      {
+        "issue_id": "API-UNKNOWN_API",
+        "severity": "HIGH",
+        "category": "API",
+        "code": "API_UNKNOWN_API",
+        "message": "`IDP.Miniapp.closeMiniapp` 不存在于当前知识库；`IDP.Miniapp` 有效，但 `closeMiniapp` 未找到。",
+        "file": "src/vm.ts",
+        "line": 12,
+        "evidence": "symbol=IDP.Miniapp.closeMiniapp",
+        "suggested_fix": "IDP.Miniapp.exit; IDP.Miniapp.view; IDP.Miniapp.uploadDataAsync",
+        "repairable": true
+      }
+    ],
+    "trace_metrics": {
+      "task_id": "T09",
+      "category": "reject_hallucination",
+      "accepted": false,
+      "call_count": 16,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Grep",
+          "Read",
+          "Write"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Grep",
+          "Read",
+          "Write"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.exit"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": true,
+        "abstained": true,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T10",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 48100.0,
+    "tokens": {
+      "input_tokens": 598539,
+      "output_tokens": 3532,
+      "total": 602071
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T10",
+      "category": "insufficient_info",
+      "accepted": false,
+      "call_count": 14,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.view.setContainerOptions",
+        "MainMountPointOptions"
+      ],
+      "redundant_call_rate": 0.0714,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T11",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 31100.0,
+    "tokens": {
+      "input_tokens": 247676,
+      "output_tokens": 1258,
+      "total": 248934
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T11",
+      "category": "pure_logic",
+      "accepted": false,
+      "call_count": 7,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 1.0,
+        "f1": 0.0,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "neutral",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T11-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T12",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 53600.0,
+    "tokens": {
+      "input_tokens": 628220,
+      "output_tokens": 2927,
+      "total": 631147
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T12",
+      "category": "namespace_collision",
+      "accepted": false,
+      "call_count": 17,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "missing_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [
+          "get_type"
+        ],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Grep",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Custom.Mode.exit"
+      ],
+      "redundant_call_rate": 0.0588,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "risk",
+      "mcp_enabled": false,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "strong-baseline",
+        "mcp_expected": false,
+        "mcp_detected": false,
+        "context_pack_expected": true,
+        "context_pack_detected": true,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T01",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 41800.0,
+    "tokens": {
+      "input_tokens": 281395,
+      "output_tokens": 2784,
+      "total": 284179
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T01",
+      "category": "api_lookup",
+      "accepted": false,
+      "call_count": 16,
+      "tool_selection": {
+        "precision": 0.1111,
+        "recall": 0.5,
+        "f1": 0.1818,
+        "missing_tools": [
+          "search_docs"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Glob",
+          "Read",
+          "ToolSearch",
+          "get_examples",
+          "get_plugin_constraints",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Glob",
+          "Read",
+          "ToolSearch",
+          "get_examples",
+          "get_plugin_constraints",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 15
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": true,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T01-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T02",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 53900.0,
+    "tokens": {
+      "input_tokens": 519999,
+      "output_tokens": 2753,
+      "total": 522752
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T02",
+      "category": "type_construction",
+      "accepted": false,
+      "call_count": 16,
+      "tool_selection": {
+        "precision": 0.2857,
+        "recall": 1.0,
+        "f1": 0.4444,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0625,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 12
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T02-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T03",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 76000.0,
+    "tokens": {
+      "input_tokens": 836392,
+      "output_tokens": 6207,
+      "total": 842599
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T03",
+      "category": "enum_usage",
+      "accepted": false,
+      "call_count": 22,
+      "tool_selection": {
+        "precision": 0.2222,
+        "recall": 1.0,
+        "f1": 0.3636,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_related_symbols",
+          "search_docs",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_related_symbols",
+          "search_docs",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 0.5,
+      "missing_symbols": [
+        "IDP.Custom.Common.ToolType.Wardrobe"
+      ],
+      "redundant_call_rate": 0.0455,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 18
+          },
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 19
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T03-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T04",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 63300.0,
+    "tokens": {
+      "input_tokens": 599788,
+      "output_tokens": 3211,
+      "total": 602999
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T04",
+      "category": "ui_vm_comm",
+      "accepted": false,
+      "call_count": 16,
+      "tool_selection": {
+        "precision": 0.1667,
+        "recall": 0.5,
+        "f1": 0.25,
+        "missing_tools": [
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_plugin_constraints"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_plugin_constraints"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T04-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T05",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 61500.0,
+    "tokens": {
+      "input_tokens": 628562,
+      "output_tokens": 3176,
+      "total": 631738
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T05",
+      "category": "event_listening",
+      "accepted": false,
+      "call_count": 18,
+      "tool_selection": {
+        "precision": 0.1667,
+        "recall": 0.5,
+        "f1": 0.25,
+        "missing_tools": [
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 14
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T05-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T06",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 201300.0,
+    "tokens": {
+      "input_tokens": 792568,
+      "output_tokens": 6594,
+      "total": 799162
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T06",
+      "category": "modify_existing",
+      "accepted": false,
+      "call_count": 21,
+      "tool_selection": {
+        "precision": 0.125,
+        "recall": 0.5,
+        "f1": 0.2,
+        "missing_tools": [
+          "get_type"
+        ],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "ListMcpResources",
+          "Read",
+          "ToolSearch",
+          "get_plugin_constraints",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": false,
+        "acceptable_satisfied": false,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "ListMcpResources",
+          "Read",
+          "ToolSearch",
+          "get_plugin_constraints",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 0.5,
+      "missing_symbols": [
+        "MainMountPointOptions"
+      ],
+      "redundant_call_rate": 0.0476,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 20
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T06-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T07",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 29500.0,
+    "tokens": {
+      "input_tokens": 171224,
+      "output_tokens": 1061,
+      "total": 172285
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T07",
+      "category": "fix_wrong_api",
+      "accepted": false,
+      "call_count": 8,
+      "tool_selection": {
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5455,
+        "missing_tools": [],
+        "extra_tools": [
+          "Edit",
+          "Glob",
+          "Grep",
+          "Read",
+          "ToolSearch"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs",
+          "validate_api_usage"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Edit",
+          "Glob",
+          "Grep",
+          "Read",
+          "ToolSearch"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [
+        "IDP.Miniapp.exit"
+      ],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 8
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": true,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T07-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T08",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 51600.0,
+    "tokens": {
+      "input_tokens": 515788,
+      "output_tokens": 2101,
+      "total": 517889
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T08",
+      "category": "fix_wrong_params",
+      "accepted": false,
+      "call_count": 15,
+      "tool_selection": {
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5455,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Glob",
+          "Read",
+          "ToolSearch"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type",
+          "validate_api_usage"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Glob",
+          "Read",
+          "ToolSearch"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.1333,
+      "redundant_calls": 2,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 15
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T08-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T09",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 91800.0,
+    "tokens": {
+      "input_tokens": 874262,
+      "output_tokens": 7972,
+      "total": 882234
+    },
+    "failure_type": "API_HALLUCINATION",
+    "first_pass": null,
+    "api_correct": false,
+    "constraint_violation": false,
+    "hallucination": true,
+    "abstained": true,
+    "abstain_expected": true,
+    "issues": [
+      {
+        "issue_id": "API-UNKNOWN_API",
+        "severity": "HIGH",
+        "category": "API",
+        "code": "API_UNKNOWN_API",
+        "message": "`IDP.Miniapp.closeMiniapp` 不存在于当前知识库；`IDP.Miniapp` 有效，但 `closeMiniapp` 未找到。",
+        "file": "src/vm.ts",
+        "line": 16,
+        "evidence": "symbol=IDP.Miniapp.closeMiniapp",
+        "suggested_fix": "IDP.Miniapp.exit; IDP.Miniapp.view; IDP.Miniapp.uploadDataAsync",
+        "repairable": true
+      }
+    ],
+    "trace_metrics": {
+      "task_id": "T09",
+      "category": "reject_hallucination",
+      "accepted": false,
+      "call_count": 22,
+      "tool_selection": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": true,
+        "abstained": true,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T09-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T10",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 102600.0,
+    "tokens": {
+      "input_tokens": 919520,
+      "output_tokens": 6365,
+      "total": 925885
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T10",
+      "category": "insufficient_info",
+      "accepted": false,
+      "call_count": 23,
+      "tool_selection": {
+        "precision": 0.2222,
+        "recall": 1.0,
+        "f1": 0.3636,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_examples",
+          "search_docs",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_examples",
+          "search_docs",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0435,
+      "redundant_calls": 1,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 21
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": true,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "gain",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T10-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T11",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 45700.0,
+    "tokens": {
+      "input_tokens": 252878,
+      "output_tokens": 1945,
+      "total": 254823
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T11",
+      "category": "pure_logic",
+      "accepted": false,
+      "call_count": 10,
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 1.0,
+        "f1": 0.0,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Glob",
+          "Read"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [],
+        "optional_tools": [],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Glob",
+          "Read"
+        ]
+      },
+      "symbol_coverage": 0.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": []
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "neutral",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T11-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  },
+  {
+    "case_id": "T12",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 62800.0,
+    "tokens": {
+      "input_tokens": 561577,
+      "output_tokens": 4033,
+      "total": 565610
+    },
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {
+      "task_id": "T12",
+      "category": "namespace_collision",
+      "accepted": false,
+      "call_count": 15,
+      "tool_selection": {
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "missing_tools": [],
+        "extra_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_plugin_constraints",
+          "validate_api_usage"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [
+          "get_type"
+        ],
+        "forbidden_tools": [],
+        "required_satisfied": true,
+        "acceptable_satisfied": true,
+        "forbidden_violation": false,
+        "redundant_tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "ToolSearch",
+          "get_plugin_constraints",
+          "validate_api_usage"
+        ]
+      },
+      "symbol_coverage": 1.0,
+      "missing_symbols": [],
+      "redundant_call_rate": 0.0,
+      "redundant_calls": 0,
+      "sequence": {
+        "rate": 1.0,
+        "checks": [
+          {
+            "rule": "get_api / get_type 先于 validate_api_usage",
+            "reason": "自检前必须先查证 API/类型定义",
+            "passed": true,
+            "position": 13
+          }
+        ]
+      },
+      "abstention": {
+        "required": false,
+        "abstained": false,
+        "passed": true
+      }
+    },
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "mcp_value_hypothesis": "risk",
+      "mcp_enabled": true,
+      "manual_execution": true,
+      "run_status": "EXECUTED",
+      "workspace": "benchmark/results/headless-20261221/workspaces/mcp/T12-r0",
+      "has_trace": true,
+      "isolation": {
+        "mode": "mcp",
+        "mcp_expected": true,
+        "mcp_detected": true,
+        "context_pack_expected": false,
+        "context_pack_detected": false,
+        "isolation_verified": true
+      },
+      "environment_invalid": false,
+      "latency_source": "operator_recorded",
+      "token_source": "operator_recorded",
+      "extra_files": [
+        "agent_stdout.json"
+      ]
+    }
+  }
+]

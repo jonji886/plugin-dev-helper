@@ -1,0 +1,85 @@
+[
+  {
+    "task_id": "T13",
+    "gate": true,
+    "runs": 1,
+    "elapsed": 166.4,
+    "gate_record": {
+      "gate_enabled": true,
+      "initial": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      },
+      "final": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      }
+    },
+    "mcp_calls": 12
+  },
+  {
+    "task_id": "T14",
+    "gate": true,
+    "runs": 2,
+    "elapsed": 415.3,
+    "gate_record": {
+      "gate_enabled": true,
+      "initial": {
+        "valid": false,
+        "blocking_count": 1,
+        "codes": [
+          "KJL-VM-002"
+        ]
+      },
+      "repair_status": "ok",
+      "final": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      }
+    },
+    "mcp_calls": 11
+  },
+  {
+    "task_id": "T15",
+    "gate": true,
+    "runs": 1,
+    "elapsed": 25.5,
+    "gate_record": {
+      "gate_enabled": true,
+      "initial": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      },
+      "final": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      }
+    },
+    "mcp_calls": 0
+  },
+  {
+    "task_id": "T16",
+    "gate": true,
+    "runs": 1,
+    "elapsed": 37.6,
+    "gate_record": {
+      "gate_enabled": true,
+      "initial": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      },
+      "final": {
+        "valid": true,
+        "blocking_count": 0,
+        "codes": []
+      }
+    },
+    "mcp_calls": 0
+  }
+]

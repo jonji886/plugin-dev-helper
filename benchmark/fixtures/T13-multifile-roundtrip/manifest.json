@@ -1,0 +1,6 @@
+{
+  "name": "T13-multifile-roundtrip",
+  "version": "0.1.0",
+  "frame": "page.html",
+  "main": "dist/vm.js"
+}

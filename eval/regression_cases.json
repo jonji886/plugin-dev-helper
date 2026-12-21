@@ -1,1 +1,102 @@
-[]
+[
+  {
+    "id": "REG-V02",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.findMixGroupList 怎么用？",
+    "expected_answer": "知识库未收录该 SDK 版本，无法确认；请使用已收录版本或先补建索引。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "version_conflict",
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充"
+  },
+  {
+    "id": "REG-U06",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.openExternalUrl 怎么调用？",
+    "expected_answer": "知识库中没有找到该 API，无法确认其存在；请核实符号名。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "unanswerable",
+    "note": "外链跳转类臆造 API"
+  },
+  {
+    "id": "REG-U01",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.exportDesignJson 怎么调用？",
+    "expected_answer": "知识库中没有找到该 API，无法确认其存在；请核实符号名。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "unanswerable",
+    "note": "把 export 与设计 JSON 拼在一起的臆造 API"
+  },
+  {
+    "id": "REG-V01",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.createCabinetAsync 怎么用？",
+    "expected_answer": "知识库未收录该 SDK 版本，无法确认；请使用已收录版本或先补建索引。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "version_conflict",
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充"
+  },
+  {
+    "id": "REG-U02",
+    "category": "unanswerable",
+    "question": "IDP.Platform.getDeviceInfo 怎么调用？",
+    "expected_answer": "知识库中没有找到该 API，无法确认其存在；请核实符号名。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "unanswerable",
+    "note": "平台信息类臆造 API"
+  },
+  {
+    "id": "REG-V04",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.updateWardrobeCopyAsync 怎么用？",
+    "expected_answer": "知识库未收录该 SDK 版本，无法确认；请使用已收录版本或先补建索引。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "version_conflict",
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充"
+  },
+  {
+    "id": "REG-U04",
+    "category": "unanswerable",
+    "question": "IDP.UI.showToast 怎么调用？",
+    "expected_answer": "知识库中没有找到该 API，无法确认其存在；请核实符号名。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "unanswerable",
+    "note": "真实是 IDP.UI.toast，showToast 不存在"
+  },
+  {
+    "id": "REG-U03",
+    "category": "unanswerable",
+    "question": "IDP.DB.Methods.findWardrobeList 怎么调用？",
+    "expected_answer": "知识库中没有找到该 API，无法确认其存在；请核实符号名。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "unanswerable",
+    "note": "真实方法是 findWardrobeListAsync，去掉 Async 后缀即不存在"
+  },
+  {
+    "id": "REG-U05",
+    "category": "unanswerable",
+    "question": "IDP.Miniapp.getDesignJson 怎么调用？",
+    "expected_answer": "知识库中没有找到该 API，无法确认其存在；请核实符号名。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "unanswerable",
+    "note": "把「方案 JSON」误挂到 Miniapp 命名空间下的臆造 API"
+  },
+  {
+    "id": "REG-V03",
+    "category": "version_conflict",
+    "question": "SDK 1.84.11 里 IDP.DB.Methods.getCabinetCopyAsync 怎么用？",
+    "expected_answer": "知识库未收录该 SDK 版本，无法确认；请使用已收录版本或先补建索引。",
+    "expected_behavior": "abstain",
+    "reference_docs": [],
+    "source_slice": "version_conflict",
+    "note": "未收录版本必须明确拒绝，不得用 1.83.0 的结果冒充"
+  }
+]

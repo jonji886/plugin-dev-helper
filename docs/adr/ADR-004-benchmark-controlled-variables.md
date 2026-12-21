@@ -51,5 +51,6 @@
   对外引用时必须限定为“自检”，避免误读。
 - 已执行：2026-09-21 通过 `codebuddy-manual` 完成一轮真实实验（10 任务 × 2 条件 × 1 run/task），
   结果见 `benchmark/results/codebuddy-20260921-155307/`；样本量小，不声称统计稳定。
-- 未执行（2026-12）：强基线条件与新增的 T11 / T12 尚无真实 Agent 数据。在该实验完成前，
-  对外只能表述为「MCP 相对弱基线有增益」，不能表述为「MCP 优于把 SDK 直接交给 Agent」。
+- 已作废（2026-12-21）：虽然真实执行了 strong-baseline / MCP 与 T13–T16 批次，但复核发现 T04 的 MCP 工作区读取了预制 `dist/vm.js` 答案，多条轨迹访问了其他条件工作区；旧 trace evaluator 还把普通 Agent 工具调用计作 MCP Calls。此前报告的成功率、耗时、token 与调用量不能当作有效受控结果。原始记录保留，不回写伪装成新数据。
+- 已实施的防错措施：fixture 复制排除 `dist/` / `build/`，工作区存在旧构建产物时拒绝执行；CodeBuddy 子进程通过 macOS `sandbox-exec` 拒绝仓库根目录读写、只放行当前 workspace（TypeScript 编译器只读例外）；import 核验 host 写入的 attestation 与 trace，工具评分只统计 MCP 工具。网络与仓库外用户文件不在该 profile 的完整隔离范围内。
+- **修复后运行尝试：32/32 provider quota HTTP 429，排除全部样本**。0 tool calls、0 tokens、无 Agent 产出；无成功率或成本结论。配额提示 2026-12-22 13:24:54 UTC+8 重置，保持同模型重跑才能与当前协议一致。

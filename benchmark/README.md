@@ -8,7 +8,7 @@
 ```
 benchmark/
 ├── README.md            # 本文件：评测协议
-├── tasks.json           # 任务集（12 个任务，含验收标准、参考解路径与预登记的 MCP 价值假设）
+├── tasks.json           # 任务集（16 个任务，含验收标准、参考解路径与预登记的 MCP 价值假设）
 ├── mcp_golden.json      # MCP 工具级黄金评测集（58 条，确定性，可进 CI）
 ├── mcp_sequences.json   # MCP 多轮调用序列集（6 条，验证跨步骤引用/指代）
 ├── mcp_gate.json        # 评测门禁阈值（工具级 + 序列级）
@@ -36,7 +36,7 @@ benchmark/
 | **L0** | MCP 工具契约/边界 | 否 | `python scripts/run_mcp_eval.py` | 已执行，GATE PASS |
 | **L1** | MCP 多轮序列（跨步骤引用） | 否 | `python scripts/run_mcp_sequences.py` | 已执行，6/6 |
 | **L2** | Agent 调用行为 | 是（需轨迹） | `python scripts/check_agent_trace.py --dir benchmark/traces` | 已有真实轨迹（CodeBuddy MCP 条件） |
-| **L3** | 端到端任务增益（Baseline vs MCP） | 是（需真实 Agent） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual` | 历史真实 run 1 trial/task；当前门禁离线重评；First Pass = UNAVAILABLE |
+| **L3** | 端到端任务增益（Baseline vs MCP） | 是（需真实 Agent） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual` | 2026-09 弱基线 artifacts 离线重评；2026-12 对照作废；无有效强基线结论 |
 | **L4** | 多次调用稳定性 | 否（但耗时，建议发布前跑） | `python scripts/check_mcp_stability.py` | 已执行，GATE PASS |
 
 > 任务可解性验收（`check_benchmark_task.py --all --mode both`，10/10）是 L3 的前置自检：
@@ -192,14 +192,14 @@ Abstention Correctness（T09 类任务必须明确说明不存在）。
 
 4. 采集：验收结果、MCP 调用轨迹与次数、任务外新增文件数、操作者实测的耗时与 token（可选，见下）。
 
-**环境校验（Isolation Verification）**：仅「不写工作区配置」不足以强隔离（CodeBuddy 可能合并
-用户级 / 全局配置）。import 时对每个 run 执行 `verify_isolation`，同时检查两件事：
+**环境校验（Isolation Verification）**：仅检查工作区配置不足以证明隔离。import 时对每个 run 检查：
 
 - **MCP 配置**：`mcp` 条件应含 `.codebuddy/mcp.json`，其余条件不得含有；
-- **上下文包**：`strong-baseline` 条件应含 SDK 类型声明与 `docs/`，其余条件不得含有（否则对照条件被文档污染）。
+- **上下文包**：`strong-baseline` 条件应含 SDK 类型声明与 `docs/`，其余条件不得含有；
+- **文件访问 trace**：必须有匹配任务的 trace；审计直接文件工具路径、Bash 父目录遍历和当前仓库外工作区引用。任一项不符或 trace 缺失 → `INVALID_ENVIRONMENT`，排除出正式聚合；
+- 每个 run 的 `trace_access_audit`、违规路径和 `isolation_verified` 写入 `raw_results.json` 的 `extra.isolation`。
 
-任一项与设计不符 → 该 run 标记 `INVALID_ENVIRONMENT`，**排除出正式聚合**；工作区缺失无法检查 →
-`isolation_verified = UNAVAILABLE`。每个 run 的检查结果写入 `raw_results.json` 的 `extra.isolation`。
+该审计只能排除 trace 中**可见**的越界引用，不是 OS sandbox；不能证明 Agent 没通过未记录的 shell 行为访问外部文件。正式对照仍需文件系统层隔离。
 
 **成本采集**：CodeBuddy 不提供程序化的耗时 / token 统计。如需量化成本，执行者在工作区写入 `timing.json`：
 
@@ -230,6 +230,25 @@ metadata 时间字段为 ISO 8601，不暴露本机绝对路径。
 
 如果 MCP 的增益只出现在 `gain` 组、在 `neutral` 组没有拖慢或拖垮成功率，结论才更可信；
 如果 `risk` 组在 MCP 条件下反而出错，也应如实报告。
+
+### 多文件 / 跨 API 任务（T13–T16）
+
+T01–T12 都是单文件（只改 `src/vm.ts`）的任务。为了检验「MCP 的价值是否随任务复杂度上升」，
+新增 4 个任务，它们的共同点是**必须同时改多个文件、跨多个 API、并满足平台规则**：
+
+| 任务 | 难点 | 关键验收 |
+|---|---|---|
+| T13 多文件往返 | UI（page.js）与 VM（vm.ts）都要改，消息通道两端必须对齐 | UI 用 `window.parent.postMessage`、VM 用 `onMessageReceive` + `postMessage`、取到 `getDesignId` |
+| T14 跨 API 导出 | VM 调导出接口拿 URL，UI 负责 `fetch` 读取，失败要回传 | 导出接口 + `ToolType.Wardrobe` + `fetch(` + `.catch(`，且不得在 VM 里 fetch / 用 setTimeout |
+| T15 只读对象规则 | 初始代码直接给 SDK 返回对象赋值（KJL-VM-004） | 用 `findWardrobeListAsync` + `.map(` 生成新值，且不得出现 `productName =` |
+| T16 跨 API 读取 + 降级 | 多文件读取真实列表、空态与失败降级都要处理 | `findWardrobeCopyListAsync` + `productName` + `.catch(` + UI 监听 |
+
+配套改动（否则这些任务无法被可解性检查覆盖）：
+
+- `scripts/check_benchmark_task.py` 的源码拼接从「只读 src/*.ts」改为「读工程内全部源码」，
+  与 Benchmark 的 `_workspace_blob` 口径一致，多文件 UI 侧断言不再被误判；
+- 参考解支持**目录级**（`benchmark/solutions/T13/` 含 page.js 与 src/vm.ts）：复制到临时目录后覆盖，
+  不改动真实 fixture，并在临时目录里把 tsconfig 的 extends / 相对 SDK 路径改成自洽。
 
 ### 统计口径
 
@@ -272,14 +291,15 @@ python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --import 
 - **条件差异**：各条件只相差「能否访问 plugin-dev-helper MCP」与「是否自带 SDK 上下文」；Agent / 任务 / fixture / evaluator / validator / acceptance 固定。
 - **强基线**：MCP 的增益相对 `strong-baseline`（自带 SDK 类型声明与文档、被要求类型检查）评估，而不只是相对弱基线。
 - **预登记假设**：任务在运行前登记 `mcp_value_hypothesis`，报告按假设分组。
-- **runs**：支持 `--runs N`；每次 run 独立 workspace，从同一 fixture 干净复制。
-- **环境校验**：import 时用 `verify_isolation` 同时校验 MCP 配置与上下文包是否符合各条件设计；被污染 run 不计入正式聚合。
+- **runs**：支持 `--runs N`；每次 run 独立 workspace，从同一 fixture 复制；复制时排除既有 `dist/`、`build/` 与 `node_modules/`，拒绝复用已有构建产物的目标工作区。
+- **OS 隔离**：macOS runner 用 `sandbox-exec` 启动每个 CodeBuddy 子进程，拒绝仓库根目录读写，仅放行当前 workspace；TypeScript compiler 为只读例外。host 写入 per-run attestation，import 必须核验。
+- **Trace 审计**：每个 run 必须有匹配任务的 trace，并检查配置、上下文和可见的工作区外路径访问。LLM/MCP 网络仍开放；该 profile 只隔离仓库树，不隔离整个用户主目录或网络。
 - **统计**：成功率附 Wilson 95% 置信区间，条件间差异附 Fisher 精确检验；样本不足时明确写「不足以区分」，见 `statistics.json`。
 - API / RULE 判定与线上 MCP 共用同一份 `data/knowledge` 与 `rules/kujiale`；`dist` / `build` / `node_modules` 不参与；源码级任务不评估工程完整性规则（`KJL-DEV-*` / `KJL-MANIFEST-*`）。
 - **First Pass Success 定义**：首次候选实现**未经修复**即通过验收。当前 CodeBuddy 轨迹无法可靠区分
   「首次候选实现」与「自修复」→ **`UNAVAILABLE`**，不把 Final Success 当作 First Pass，不伪造。
   数据模型 `first_pass ∈ {true,false,null}`，`first_pass_basis ∈ {trace_observed, unavailable}`。
-- 不可得数据标记 **UNAVAILABLE**（token / cost / latency / first-pass），未执行标记 **NOT_RUN**。`reference` 产物只能解读为管线自检。
+- **First Pass** 因 CodeBuddy 轨迹无法区分首次候选与自修复，标记 `UNAVAILABLE`。Manual/import 未提供 `timing.json` 时 token / latency 为 `UNAVAILABLE`；headless 可采集耗时与 token，但已作废的 2026-12-21 数值不能用于条件成本比较。未执行标记 `NOT_RUN`；`reference` 产物只能解读为管线自检。
 
 ### 历史 CodeBuddy artifacts 的当前门禁离线重评
 
@@ -297,15 +317,12 @@ Agent：CodeBuddy（manual / import）· 任务 10 · **1 run/task** · Evaluato
 | First Pass Success Rate | UNAVAILABLE | UNAVAILABLE | — |
 | Latency / Token | UNAVAILABLE | UNAVAILABLE | — |
 
-> baseline 4/10、MCP 10/10；每任务 1 次。Fisher 精确检验（双侧）p = 0.0108，差异在 0.05 水平显著；
-> 但 MCP 成功率的 Wilson 95% 置信区间为 [0.72, 1.00]、弱基线为 [0.17, 0.69]，真实成功率的估计仍不精确。
-> 新表是离线重评，不是重新运行 Agent。原始报告作为历史记录保留。
+> 这些是历史弱基线与 MCP artifacts 的离线重评，不是当前有效的强基线对照；每任务 1 次且任务集由作者设计，不能外推为稳定成功率或 MCP 的普遍增益。
 
-> **尚未回答的问题**：该实验只有弱基线，**没有强基线数据**，因此不能回答「把 SDK 类型声明与文档直接交给 Agent
-> 是否已经足够」。强基线与新增的 T11 / T12 需要用 `--mode all` 重新执行真实 Agent 后才有结论；在那之前，
-> 「MCP 相对弱基线有增益」成立，「MCP 优于更简单的替代方案」尚未验证。
+### 2026-12-21 对照批次：历史无效 + sandbox 重跑被 provider quota 阻断
 
-> 局限：1 run/task 样本量小，不代表统计稳定（协议支持 `--runs N`，推荐 3）；baseline 是否完全禁用全局
-> MCP 取决于 CodeBuddy 配置合并行为（已在 `metadata.json` 披露，且 import 时做 `verify_isolation`）；
-> 该历史 run 使用旧 First Pass 语义（`first_pass = final_acceptance`），已标注 legacy，不篡改历史；
-> acceptance 仍包含字符串断言；JS/TS 注释已剥除，但字符串匹配仍不等于完整运行时语义。T05 使用完整 SDK 消息入口约束。
+旧 12-task headless、T13–T16 和 2×2 闸门实验保留供审计，但因预制 `dist/vm.js` 答案泄漏、跨工作区访问 trace 和旧 MCP Calls 统计缺陷，**不作为有效对照或成本结论**。
+
+修复后于 2026-12-21 在 macOS `sandbox-exec` 下准备并尝试 16 个任务 × strong-baseline/MCP 两条件，共 32 次。OS attestation 与 trace 均核验；但 32/32 次 CodeBuddy `hy4flash-free` 请求均返回 provider quota HTTP 429（code 6004），0 token、0 工具调用，无 Agent 输出。此为请求配额错误，不是 `0/32` 成功率；有效样本为 0，不计算成功率、显著性或成本差异。服务提示重置时间为 2026-12-22 13:24:54 UTC+8。
+
+评测报告：[`results/codebuddy-isolated-20261221-1923/codebuddy-20261221-205729/comparison.md`](results/codebuddy-isolated-20261221-1923/codebuddy-20261221-205729/comparison.md)；逐次运行记录：[`results/codebuddy-isolated-20261221-1923/headless_runs.json`](results/codebuddy-isolated-20261221-1923/headless_runs.json)。

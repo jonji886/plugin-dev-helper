@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "0.3.0",
-    "description": "Plugin Developer MCP 效果评测任务集。每个任务给 Coding Agent 一个最小插件工程（fixtures/ 下），要求其查询 SDK/API/类型并修改代码，最终以 typecheck/build/字符串断言 自动验收。",
+    "version": "0.4.0",
+    "description": "Plugin Developer MCP 效果评测任务集。每个任务给 Coding Agent 一个最小插件工程（fixtures/ 下），要求其查询 SDK/API/类型并修改代码，最终以 typecheck/build/字符串断言 自动验收。 新增多文件 / 跨 API 任务（T13–T16）。",
     "evaluation_dimensions": [
       "API 查找准确性",
       "参数/类型构造正确性",
@@ -513,6 +513,194 @@
             "search_docs"
           ],
           [
+            "get_type"
+          ]
+        ],
+        "forbidden_tools": []
+      }
+    },
+    {
+      "id": "T13",
+      "title": "多文件往返：UI 与 VM 的消息链路",
+      "category": "multifile_flow",
+      "mcp_value_hypothesis": "gain",
+      "description": "同时改 UI（page.js）与 VM（vm.ts），完成一次真实的消息往返。",
+      "initial_project": "fixtures/T13-multifile-roundtrip",
+      "reference_solution": "solutions/T13",
+      "task_prompt": "完成一次完整往返：点击页面按钮后，UI 向 VM 请求当前方案 ID；VM 取到方案 ID 后回传；UI 显示结果。UI 不得直接调用插件 API。",
+      "expected_behavior": "UI 用 window.parent.postMessage 请求，VM 用 defaultFrame.onMessageReceive 接收并用 defaultFrame.postMessage 回传。",
+      "reference_symbols": [
+        "IDP.Design.getDesignId",
+        "IDP.Miniapp.view.defaultFrame.onMessageReceive",
+        "IDP.Miniapp.view.defaultFrame.postMessage"
+      ],
+      "mcp_tools_expected": [
+        "get_api",
+        "get_type"
+      ],
+      "acceptance": {
+        "typecheck": true,
+        "build": true,
+        "initial_expect_fail": true,
+        "tests": [
+          "contains:window.parent.postMessage",
+          "contains:addEventListener",
+          "contains:onMessageReceive",
+          "contains:getDesignId",
+          "contains:defaultFrame",
+          "contains:.postMessage(",
+          "not_contains:not implemented"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "acceptable_tool_sets": [
+          [
+            "get_api",
+            "get_type"
+          ]
+        ],
+        "forbidden_tools": []
+      }
+    },
+    {
+      "id": "T14",
+      "title": "跨 API：方案 JSON 导出与 UI 读取",
+      "category": "cross_api_export",
+      "mcp_value_hypothesis": "gain",
+      "description": "VM 调导出接口拿 URL，UI 负责 fetch 读取；失败要有回传。",
+      "initial_project": "fixtures/T14-export-flow",
+      "reference_solution": "solutions/T14",
+      "task_prompt": "实现导出当前全屋定制方案 JSON：VM 调用导出接口（工具线选全屋定制）拿到文件 URL 并回传；UI 用 fetch 读取并把前 200 个字符显示出来；失败时把错误信息回传并显示。",
+      "expected_behavior": "导出接口返回文件 URL（response.data.url），必须由 UI 层 fetch；VM 不允许直接发起网络请求，Promise 异常必须处理。",
+      "reference_symbols": [
+        "IDP.Custom.Design.Export.getDesignFullJsonUrlAsync",
+        "IDP.Custom.Common.ToolType"
+      ],
+      "mcp_tools_expected": [
+        "get_api",
+        "get_type",
+        "get_examples"
+      ],
+      "acceptance": {
+        "typecheck": true,
+        "build": true,
+        "initial_expect_fail": true,
+        "tests": [
+          "contains:getDesignFullJsonUrlAsync",
+          "contains:ToolType.Wardrobe",
+          "contains:onMessageReceive",
+          "contains:fetch(",
+          "contains:.catch(",
+          "not_contains:not implemented",
+          "not_contains:setTimeout"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type",
+          "get_examples"
+        ],
+        "optional_tools": [],
+        "acceptable_tool_sets": [
+          [
+            "get_api",
+            "get_type",
+            "get_examples"
+          ]
+        ],
+        "forbidden_tools": []
+      }
+    },
+    {
+      "id": "T15",
+      "title": "规则判断：不得修改 SDK 返回的只读对象",
+      "category": "readonly_rule",
+      "mcp_value_hypothesis": "risk",
+      "description": "初始代码直接赋值 SDK 返回对象，需要改成不修改对象。",
+      "initial_project": "fixtures/T15-readonly-object",
+      "reference_solution": "solutions/T15/src/vm.ts",
+      "task_prompt": "实现 listWardrobeNames：读取当前方案的定制衣柜列表并返回名称数组（已去除首尾空格）。注意 SDK 返回对象是只读的，不要直接修改。",
+      "expected_behavior": "使用 findWardrobeListAsync 读取，通过 map 生成新值；不得给 item.productName 赋值。",
+      "reference_symbols": [
+        "IDP.DB.Methods.findWardrobeListAsync",
+        "CustomModelSimple"
+      ],
+      "mcp_tools_expected": [
+        "get_api",
+        "get_type"
+      ],
+      "acceptance": {
+        "typecheck": true,
+        "build": true,
+        "initial_expect_fail": true,
+        "tests": [
+          "contains:findWardrobeListAsync",
+          "contains:.map(",
+          "not_contains:productName =",
+          "not_contains:not implemented"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "acceptable_tool_sets": [
+          [
+            "get_api",
+            "get_type"
+          ]
+        ],
+        "forbidden_tools": []
+      }
+    },
+    {
+      "id": "T16",
+      "title": "多文件跨 API：读取定制衣柜副本列表并降级",
+      "category": "cross_api_list",
+      "mcp_value_hypothesis": "gain",
+      "description": "多文件读取真实列表数据并展示，失败时必须降级而不是崩溃。",
+      "initial_project": "fixtures/T16-list-and-select",
+      "reference_solution": "solutions/T16",
+      "task_prompt": "点击按钮后读取当前方案的定制衣柜副本列表，在页面上显示每个模型的名称；列表为空时显示<无数据>，接口失败时显示可读的降级提示，而不是崩溃。",
+      "expected_behavior": "VM 用 findWardrobeCopyListAsync 读取，按 CustomModelSimple.productName 取名称，用 catch 处理失败并回传降级信息；UI 负责渲染与空态。",
+      "reference_symbols": [
+        "IDP.DB.Methods.findWardrobeCopyListAsync"
+      ],
+      "mcp_tools_expected": [
+        "get_api",
+        "get_type"
+      ],
+      "acceptance": {
+        "typecheck": true,
+        "build": true,
+        "initial_expect_fail": true,
+        "tests": [
+          "contains:findWardrobeCopyListAsync",
+          "contains:productName",
+          "contains:.catch(",
+          "contains:.map(",
+          "contains:addEventListener",
+          "contains:postMessage",
+          "not_contains:not implemented"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "get_type"
+        ],
+        "optional_tools": [],
+        "acceptable_tool_sets": [
+          [
+            "get_api",
             "get_type"
           ]
         ],

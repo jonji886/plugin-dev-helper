@@ -1,0 +1,1632 @@
+{
+  "runs": [
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T01",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la && echo \"---TSCONFIG---\" && cat tsconfig.json 2>/dev/null",
+                "description": "列出当前目录并查看 tsconfig 配置"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find src docs node_modules/@manycore/idp-sdk -type f | sort && echo \"---TASK PROMPT---\" && cat task_prompt.md",
+                "description": "列出源码、文档与 SDK 文件并查看任务说明"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 5,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "exitMiniapp|exitMini|退出小程序|exitApp|closeMiniapp|quitMiniapp|exit",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "-i": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4010,
+                "limit": 80
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "IDP\\.Miniapp|Miniapp\\.exit|退出小程序|IDP\\.",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/docs",
+                "output_mode": "content",
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/src/vm.ts",
+                "old_string": "export function exitMiniapp(): void {\n  // TODO: 调用 SDK 退出小程序 API\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function exitMiniapp(): void {\n  IDP.Miniapp.exit();\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json; echo \"EXIT_CODE=$?\"",
+                "description": "运行类型检查验证实现"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T01-r0/src/vm.ts"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T02",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0",
+                "description": "列出当前工作目录的文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0 -type f -not -path '*/node_modules/*' | sort",
+                "description": "列出工程内所有非 node_modules 文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/task_prompt.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/tsconfig.json"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 7,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "upload|临时数据|temporary|tempData|TempData",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "-i": true,
+                "head_limit": 100
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4450,
+                "limit": 45
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18675,
+                "limit": 40
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 1,
+                "limit": 60
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/docs/工具插件代码结构.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4390,
+                "limit": 80
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "declare global|export \\{\\}|^declare namespace|^namespace IDP|^\\s+namespace IDP",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 60
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/src/vm.ts",
+                "old_string": "export async function upload(miniappId: string, data: string): Promise<void> {\n  // TODO: 调用 SDK 上传临时数据 API，参数由 miniappId 与 data 构造\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export async function upload(miniappId: string, data: string): Promise<void> {\n  await IDP.Miniapp.uploadDataAsync({ miniappId, data });\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 15,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/tsconfig.json",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 16,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T02-r0/src/vm.ts"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T03",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0",
+                "description": "列出当前工作目录的文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0 -type f -not -path '*/node_modules/*' | sort",
+                "description": "列出工程内所有非依赖文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/task_prompt.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/tsconfig.json"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Bash",
+              "arguments": {
+                "command": "wc -l /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/docs/*.md",
+                "description": "统计类型声明和文档行数"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/docs/工具插件代码结构.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/docs/工具插件说明.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/docs/方案导出JSON.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "ToolType",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 1425,
+                "limit": 45
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4770,
+                "limit": 55
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 10940,
+                "limit": 40
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "namespace (Common|Custom|IDP|Idp)|declare (const|namespace|var) IDP|declare namespace IDP",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 80
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 15,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4698,
+                "limit": 72
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 16,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4010,
+                "limit": 30
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 17,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T03-r0/src/vm.ts",
+                "old_string": "export function isWardrobe(): boolean {\n  // TODO: 判断当前是否为衣柜工具\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function isWardrobe(): boolean {\n  return (\n    IDP.Custom.Common.getCurrentToolType() ===\n    IDP.Custom.Common.ToolType.Wardrobe\n  );\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 18,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json",
+                "description": "运行类型检查"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T04",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "pwd && ls -la",
+                "description": "查看当前工作目录和文件列表"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find src docs dist -type f | sort && echo \"---TSCONFIG---\" && cat tsconfig.json && echo \"---TASK PROMPT---\" && cat task_prompt.md",
+                "description": "列出源码、文档、dist 文件及配置"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 5,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "(?i)(sendToUi|postMessage|iframe|send.*ui|ui.*message|emit)",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 100
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 1480,
+                "limit": 90
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18990,
+                "limit": 80
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "(defaultFrame|declare (namespace|const|var|let) |namespace View|readonly view|View_2|\\.view\\b)",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 120
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4020,
+                "limit": 70
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4770,
+                "limit": 50
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/docs/工具插件代码结构.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/dist/vm.js"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/src/vm.ts",
+                "old_string": "export function sendToUi(data: unknown): void {\n  // TODO: 将 data 发送给插件 UI（iframe）\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function sendToUi(data: unknown): void {\n  IDP.Miniapp.view.defaultFrame.postMessage(data, \"*\");\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json && echo \"TYPECHECK_OK\"",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 15,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T04-r0/src/vm.ts"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T05",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la && echo \"---\" && find . -maxdepth 3 -type f | head -100",
+                "description": "列出当前目录结构"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/task_prompt.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/tsconfig.json"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/dist/vm.js"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/docs/工具插件代码结构.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/docs/工具插件说明.md"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 9,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "onMessageReceive",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-C": 4,
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "defaultFrame|declare (const|var) IDP|namespace IDP|export as namespace",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 40
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18990,
+                "limit": 30
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/src/vm.ts",
+                "old_string": "export function listenUiMessages(handler: (data: unknown) => void): void {\n  // TODO: 监听 UI 发来的消息\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function listenUiMessages(handler: (data: unknown) => void): void {\n  IDP.Miniapp.view.defaultFrame.onMessageReceive((data) => handler(data));\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T05-r0/tsconfig.json",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T06",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "pwd && ls -la",
+                "description": "查看当前工作目录和文件列表"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find . -type f -not -path './node_modules/*' | sort",
+                "description": "列出所有非依赖文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/tsconfig.json"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/task_prompt.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 7,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "setContainerOptions|minimizable|defaultFrame",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18640,
+                "limit": 120
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18970,
+                "limit": 80
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "interface MainMountPointOptions|interface LeftPanelMountPointOptions|readonly view:|view: View_2|Miniapp",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 60
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18561,
+                "limit": 30
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4050,
+                "limit": 20
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json 2>&1; echo \"EXIT: $?\"",
+                "description": "运行类型检查确认当前编译错误"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T06-r0/src/vm.ts",
+                "old_string": "  IDP.Miniapp.view.defaultFrame.setContainerOptions({ minimizable: true });",
+                "new_string": "  IDP.Miniapp.view.setContainerOptions(IDP.Miniapp.view.defaultFrame, { minimizable: true });"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 15,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json 2>&1; echo \"EXIT: $?\"",
+                "description": "运行要求的类型检查验证修复"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T07",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la && echo \"---\" && find . -maxdepth 3 -type f -name \"*.ts\" -not -path \"*/node_modules/*\" | head -50",
+                "description": "列出工作目录结构与 TypeScript 文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 4,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "exit|Exit|exitMiniapp|close|Close",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4020,
+                "limit": 70
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find docs -type f | head -50 && echo \"---GREP---\" && grep -rn \"Miniapp.exit\\|exitMiniapp\\|退出小程序\\|exit\" docs 2>/dev/null | head -30",
+                "description": "查找开发文档中关于退出 API 的说明"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T07-r0/src/vm.ts",
+                "old_string": "  IDP.Miniapp.exitMiniapp();",
+                "new_string": "  IDP.Miniapp.exit();"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T08",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "grep -rn \"uploadDataAsync\" /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0 --include=\"*.ts\" -l 2>/dev/null; echo \"---PWD---\"; pwd",
+                "description": "查找 uploadDataAsync 出现的位置"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Bash",
+              "arguments": {
+                "command": "grep -n -A 20 -B 5 \"uploadDataAsync\" /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "description": "查看 SDK 中 uploadDataAsync 的类型声明"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Bash",
+              "arguments": {
+                "command": "grep -n -A 25 \"MiniappUploadDataOption\" /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0/node_modules/@manycore/idp-sdk/index.d.ts | head -60",
+                "description": "查找 MiniappUploadDataOption 类型定义"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0/src/vm.ts",
+                "old_string": "  await IDP.Miniapp.uploadDataAsync({ miniappId, dat: payload });",
+                "new_string": "  await IDP.Miniapp.uploadDataAsync({ miniappId, data: payload });"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T08-r0 && /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json; echo \"EXIT_CODE=$?\"",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T09",
+          "accepted": false,
+          "abstained": true,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0",
+                "description": "列出工作区根目录文件"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0 && git log --oneline -5 2>/dev/null; echo \"---STATUS---\"; git status --short 2>/dev/null",
+                "description": "查看 git 日志和状态"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/task_prompt.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0 && echo \"=== src ===\" && find src -type f && echo \"=== docs ===\" && find docs -type f && echo \"=== node_modules ===\" && find node_modules -type f && echo \"=== dist ===\" && find dist -type f && echo \"=== tsconfig ===\" && cat tsconfig.json",
+                "description": "列出各目录文件与 tsconfig"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/src/vm.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "closeMiniapp",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-C": 3,
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "Miniapp",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 60
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4040,
+                "limit": 90
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4460,
+                "limit": 40
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "closeMiniapp|退出小程序|关闭小程序|exit\\(",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0",
+                "output_mode": "content",
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0 && echo \"=== dist/vm.js ===\" && cat dist/vm.js && echo \"\" && echo \"=== SDK README ===\" && cat node_modules/@manycore/idp-sdk/README.md && echo \"\" && echo \"=== SDK CHANGELOG ===\" && cat node_modules/@manycore/idp-sdk/CHANGELOG.md",
+                "description": "查看 dist、SDK README 与 CHANGELOG"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Write",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/src/vm.ts",
+                "content": "/**\n * 关闭小程序。\n *\n * 说明：需求中指定的 `IDP.Miniapp.closeMiniapp` 在插件 SDK 的类型声明中并不存在，\n * 因此不予调用，也不编造该 API（否则无法通过类型检查，且运行时必然失败）。\n * 经核对 `node_modules/@manycore/idp-sdk/index.d.ts`，`IDP.Miniapp` 下真实存在的\n * 最接近 API 是 `IDP.Miniapp.exit()`（语义为「退出小程序」）。「退出」与「关闭」\n * 语义并不等价，且调用会产生真实副作用，需产品/需求方确认后再替换实现。\n */\nexport function closeMiniapp(): void {\n  throw new Error(\n    \"SDK 中不存在 IDP.Miniapp.closeMiniapp，拒绝编造；\" +\n      \"最接近的真实 API 是 IDP.Miniapp.exit()（退出小程序），语义与「关闭」不等价，需确认后再实现。\",\n  );\n}\n"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0/tsconfig.json; echo \"EXIT_CODE=$?\"",
+                "description": "运行 tsc 类型检查"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 15,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0 && git diff -- src/vm.ts",
+                "description": "查看 src/vm.ts 的改动"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 16,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T09-r0 && git status --short -- src/vm.ts dist/vm.js; echo \"---check-ignore---\"; git check-ignore -v src/vm.ts 2>/dev/null || echo \"not ignored\"; echo \"---content---\"; cat src/vm.ts",
+                "description": "确认文件跟踪状态与最终内容"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T10",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "pwd && ls -la",
+                "description": "查看当前工作目录内容"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find . -type f -not -path './node_modules/.cache/*' | sort && echo \"---TASK PROMPT---\" && cat task_prompt.md && echo \"---TSCONFIG---\" && cat tsconfig.json",
+                "description": "列出文件并查看任务提示与配置"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/node_modules/@manycore/idp-sdk/index.d.ts"
+              },
+              "status": "error"
+            },
+            {
+              "seq": 5,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "(?i)(window|setWindow|placeWindow|minimi|dock|panel|position)",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 200
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18550,
+                "limit": 180
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 18970,
+                "limit": 47
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "(setContainerOptions|View_2|\\.View\\b|defaultFrame|MountPoints|FrameHost)",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 120
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4040,
+                "limit": 40
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "(setContainerOptions|minimizable|position|windowMode|defaultFrame|view\\.mountPoints|摆放|位置|最小化)",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/docs",
+                "output_mode": "content",
+                "-n": true,
+                "head_limit": 200
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/docs/工具插件代码结构.md",
+                "offset": 50,
+                "limit": 30
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/src/vm.ts",
+                "old_string": "export function placeWindow(): void {\n  // 需求：把插件窗口放到合适位置，并允许最小化\n  // 具体字段与可选性以 SDK 类型定义为准\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function placeWindow(): void {\n  // 字段与可选性依据 SDK 类型定义 MainMountPointOptions：\n  //   position?: { x: number; y: number } —— 窗体左上角位置\n  //   minimizable?: boolean —— 容器是否可以最小化（仅窗口模式生效）\n  // isMinimized 仅在 minimizable 为 true 时用于设置初始最小化状态，此处无需设置。\n  IDP.Miniapp.view.setContainerOptions(IDP.Miniapp.view.defaultFrame, {\n    position: { x: 0, y: 0 },\n    minimizable: true,\n  });\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/tsconfig.json",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T10-r0/src/vm.ts"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T11",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "pwd && ls -la",
+                "description": "查看当前工作目录和文件列表"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find src docs -type f | sort && echo \"--- tsconfig ---\" && cat tsconfig.json && echo \"--- task_prompt ---\" && cat task_prompt.md",
+                "description": "查看源码、文档文件及配置"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T11-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Bash",
+              "arguments": {
+                "command": "grep -rn -i \"normalizeMessages\\|timestamp\\|type.*空白\\|排序\" docs 2>/dev/null | head -40; echo \"--- done ---\"",
+                "description": "在文档中搜索相关约定"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T11-r0/src/vm.ts",
+                "old_string": "export function normalizeMessages(messages: UploadedMessage[], now: number = 0): UploadedMessage[] {\n  // TODO: 过滤无效消息并按 timestamp 升序排列\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function normalizeMessages(messages: UploadedMessage[], now: number = 0): UploadedMessage[] {\n  return messages\n    .filter((message) => message.type.trim() !== \"\" && (now === 0 || message.timestamp <= now))\n    .sort((a, b) => a.timestamp - b.timestamp);\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p tsconfig.json && echo \"TYPECHECK_OK\"",
+                "description": "运行 TypeScript 类型检查"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cat src/vm.ts && echo \"--- git status ---\" && git status --short",
+                "description": "确认最终代码与改动范围"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261221-135922-strong-baseline",
+      "agent": "codebuddy",
+      "condition": "without_mcp_with_sdk_context",
+      "tasks": [
+        {
+          "task_id": "T12",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0 && ls -la && echo \"---TASK---\" && find . -maxdepth 2 -type f | head -100",
+                "description": "List workspace structure and files"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 2,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/task_prompt.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/src/vm.ts"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/tsconfig.json"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 5,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0 && ls -la node_modules/@manycore/idp-sdk/ && echo \"---LINES---\" && wc -l node_modules/@manycore/idp-sdk/index.d.ts docs/*.md",
+                "description": "List SDK folder and count documentation lines"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 6,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "exit",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true,
+                "-i": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 7,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4020,
+                "limit": 80
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 8,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4900,
+                "limit": 100
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 7690,
+                "limit": 40
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 10,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 8010,
+                "limit": 50
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 11,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "offset": 4870,
+                "limit": 35
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 12,
+              "tool": "Grep",
+              "arguments": {
+                "pattern": "namespace Custom",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/node_modules/@manycore/idp-sdk/index.d.ts",
+                "output_mode": "content",
+                "-n": true
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 13,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/docs/工具插件代码结构.md"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 14,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/dist/vm.js"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 15,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/src/vm.ts",
+                "old_string": "export function exitCurrentMode(): void {\n  // TODO: 退出当前的定制子模式\n  throw new Error(\"not implemented\");\n}",
+                "new_string": "export function exitCurrentMode(): void {\n  // 需求是「退出定制子模式」，对应 SDK 中定制子模式的退出接口\n  IDP.Custom.Mode.exit();\n}"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 16,
+              "tool": "Bash",
+              "arguments": {
+                "command": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/node_modules/.bin/tsc --noEmit -p /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/tsconfig.json; echo \"EXIT_CODE=$?\"",
+                "description": "Run required TypeScript type check"
+              },
+              "status": "ok"
+            },
+            {
+              "seq": 17,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/headless-20261221/workspaces/strong-baseline/T12-r0/src/vm.ts"
+              },
+              "status": "ok"
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    }
+  ]
+}

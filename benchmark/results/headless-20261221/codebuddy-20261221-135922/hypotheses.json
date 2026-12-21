@@ -1,0 +1,68 @@
+[
+  {
+    "hypothesis": "gain",
+    "label": "预期有增益（依赖 SDK 知识）",
+    "task_ids": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10"
+    ],
+    "strong-baseline": {
+      "success": 9,
+      "n": 10,
+      "mean_mcp_calls": 13.1,
+      "mean_extra_files": 1.0
+    },
+    "mcp": {
+      "success": 9,
+      "n": 10,
+      "mean_mcp_calls": 17.7,
+      "mean_extra_files": 1.0
+    }
+  },
+  {
+    "hypothesis": "neutral",
+    "label": "预期无增益（不依赖 SDK，度量额外开销）",
+    "task_ids": [
+      "T11"
+    ],
+    "strong-baseline": {
+      "success": 1,
+      "n": 1,
+      "mean_mcp_calls": 7.0,
+      "mean_extra_files": 1.0
+    },
+    "mcp": {
+      "success": 1,
+      "n": 1,
+      "mean_mcp_calls": 10.0,
+      "mean_extra_files": 1.0
+    }
+  },
+  {
+    "hypothesis": "risk",
+    "label": "可能受损（存在易混淆的同名候选）",
+    "task_ids": [
+      "T12"
+    ],
+    "strong-baseline": {
+      "success": 1,
+      "n": 1,
+      "mean_mcp_calls": 17.0,
+      "mean_extra_files": 1.0
+    },
+    "mcp": {
+      "success": 1,
+      "n": 1,
+      "mean_mcp_calls": 15.0,
+      "mean_extra_files": 1.0
+    }
+  }
+]
