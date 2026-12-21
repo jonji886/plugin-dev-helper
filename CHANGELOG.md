@@ -14,6 +14,10 @@
 - 新增根目录 `.dockerignore`：构建上下文不再包含 `frontend/node_modules`（3.4 GB → 约 130 MB），`deploy/Dockerfile.mcp` 构建时间从数分钟降到秒级。
 - 线上 MCP 镜像已按本轮修复重建并切换（8 个知识工具、新知识索引）；旧镜像保留 `deploy-mcp:rollback-20261221` 以便回滚。同步 `data/` 到线上必须显式写完整目标路径，`rsync -a data/knowledge host:dest/` 会把目录落到 `dest/knowledge`。
 
+### Added（2026-12-21 下午）
+- 黄金集覆盖 `validate_plugin_project`（MCP-PV01–PV04，58 → 62 例）：`run_mcp_eval.py` 支持 `{repo_root}` 占位符；新增 `benchmark/fixtures/golden-plugin-invalid/` 与 `tests/test_golden_project_validation.py`（fixture 存在性 + 诚实性边界锁）。
+- `scripts/report_mcp_telemetry.py`：逐工具调用率/耗时报表（读 SQLite 遥测，本机与 `docker exec` 均可用），为 ADR-005 的可证伪删减条件提供数据机制；不新增公开 HTTP 端点。
+
 ### Added
 - **Benchmark 新增强基线条件** `strong-baseline`（`--mode strong-baseline` / `--mode all`）：无 MCP，工作区自带 SDK 类型声明与开发文档，tsconfig 在工作区内自洽，prompt 要求完成后运行类型检查。用于回答「把 SDK 直接交给 Agent 是否已经足够」；MCP 的增益须相对它评估。`verify_isolation` 同时校验各条件的 MCP 配置与上下文包，`metadata.arms` 记录三个条件的定义
 - **预登记的 MCP 价值假设** `mcp_value_hypothesis`（gain / neutral / risk），报告按假设分组（`hypotheses.json`）；新增任务 T11（不依赖 SDK 的纯逻辑任务，neutral）与 T12（三个同名 `exit()` 易混淆，risk），任务集 10 → 12，可解性验收 12/12

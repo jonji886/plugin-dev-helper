@@ -64,9 +64,14 @@
 
 ## 已知缺口（诚实记录）
 
-1. `validate_plugin_project` 不在 58 例黄金集中，目前只由 pytest 覆盖（作用域回归、边界用例）。
-   这是覆盖缺口，不是通过证明。
-2. 无逐工具调用遥测，无法给出「某工具调用率」的真实数字。
+1. ~~`validate_plugin_project` 不在黄金集中~~ **已关闭（2026-12-21）**：新增 MCP-PV01–PV04
+   （真实样例工程通过 / 版本拒绝 / 目录不存在 / 缺 manifest 判 invalid），黄金集 58 → 62 例；
+   `run_mcp_eval.py` 支持 `{repo_root}` 占位符保持用例机器无关；`tests/test_golden_project_validation.py`
+   锁定 fixture 存在性与「不得声称构建已执行」的诚实性边界。
+2. ~~无逐工具调用遥测~~ **机制已就绪（2026-12-21）**：9 个工具全部经 `telemetry.guarded` 写入 SQLite
+   （tool/status/duration/result_count，不记源码与凭据）；`scripts/report_mcp_telemetry.py` 输出逐工具
+   调用率报表（本地与 `docker exec` 均可用）。**尚缺的是真实 Agent 会话数据**——当前库内记录主要来自
+   评测自调用，不能作为删减依据；不新增公开 /metrics 端点，避免在公网 HTTP 上暴露使用模式。
 3. 未做「模型在 8–9 个工具间的选择歧义」实验，描述分流指引（`search_docs` vs `get_api`、
    `validate_api_usage` vs `validate_plugin_project`）目前由人工评审确认，未经模型对照。
 
