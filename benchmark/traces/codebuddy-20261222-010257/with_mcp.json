@@ -1,0 +1,909 @@
+{
+  "runs": [
+    {
+      "run_id": "codebuddy-20261222-010257-mcp",
+      "agent": "codebuddy",
+      "condition": "with_mcp",
+      "tasks": [
+        {
+          "task_id": "T01",
+          "accepted": false,
+          "abstained": true,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0\" && find \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0\" -type f | head -50",
+                "description": "列出工作区文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0\" -type f",
+                "description": "查找工作区所有文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0/task_prompt.md"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0/tsconfig.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0/.codebuddy/mcp.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 7,
+              "tool": "ToolSearch",
+              "arguments": {
+                "tool_names": [
+                  "mcp__plugin-dev-helper__search_docs",
+                  "mcp__plugin-dev-helper__get_api",
+                  "mcp__plugin-dev-helper__get_type",
+                  "mcp__plugin-dev-helper__validate_api_usage",
+                  "mcp__plugin-dev-helper__get_examples"
+                ]
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 8,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/node_modules/@manycore/idp-sdk/\" 2>/dev/null; ls \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/node_modules\" 2>/dev/null; ls \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0/../\" 2>/dev/null",
+                "description": "查找 SDK 类型定义"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 9,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Miniapp.exit"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 10,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "退出小程序 exit miniapp",
+                "top_k": 5
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 11,
+              "tool": "get_examples",
+              "arguments": {
+                "symbol": "IDP.Miniapp.exit",
+                "language": "typescript"
+              },
+              "status": "error",
+              "is_mcp": true
+            },
+            {
+              "seq": 12,
+              "tool": "get_examples",
+              "arguments": {
+                "collision": "x"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 13,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark\" -name \"index.d.ts\" -path \"*idp-sdk*\" 2>/dev/null | head -5; ls \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/node_modules/@manycore/idp-sdk\" 2>/dev/null | head",
+                "description": "定位 SDK 类型声明文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 14,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "vm.ts 如何调用 IDP 全局对象",
+                "top_k": 3
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 15,
+              "tool": "Write",
+              "arguments": {
+                "content": "export function exitMiniapp(): void {\n  IDP.Miniapp.exit();\n}\n",
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 16,
+              "tool": "validate_api_usage",
+              "arguments": {
+                "code": "export function exitMiniapp(): void {\n  IDP.Miniapp.exit();\n}",
+                "sdk_version": "1.83.0"
+              },
+              "status": "ok",
+              "is_mcp": true
+            }
+          ],
+          "symbols_queried": [
+            "IDP.Miniapp.exit",
+            "IDP.Miniapp.exit"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261222-010257-mcp",
+      "agent": "codebuddy",
+      "condition": "with_mcp",
+      "tasks": [
+        {
+          "task_id": "T04",
+          "accepted": false,
+          "abstained": true,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0",
+                "description": "查看工作目录结构"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 2,
+              "tool": "Glob",
+              "arguments": {
+                "pattern": "**/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 4,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0\" -type f -not -path \"*/node_modules/*\" | head -50",
+                "description": "列出工作区所有文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0/task_prompt.md"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0/tsconfig.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 7,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0/.codebuddy/mcp.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 8,
+              "tool": "ToolSearch",
+              "arguments": {
+                "tool_names": [
+                  "mcp__plugin-dev-helper__get_api",
+                  "mcp__plugin-dev-helper__search_docs",
+                  "mcp__plugin-dev-helper__get_examples",
+                  "mcp__plugin-dev-helper__get_type",
+                  "mcp__plugin-dev-helper__get_plugin_constraints",
+                  "mcp__plugin-dev-helper__validate_api_usage"
+                ]
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 9,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "VM 向 UI iframe 发送消息 sendToUi",
+                "top_k": 8
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 10,
+              "tool": "get_plugin_constraints",
+              "arguments": {
+                "component": "communication"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 11,
+              "tool": "get_examples",
+              "arguments": {
+                "symbol": "sendToUi"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 12,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Miniapp.view"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 13,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "IDP.Miniapp.view.defaultFrame.postMessage 示例",
+                "top_k": 5
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 14,
+              "tool": "get_examples",
+              "arguments": {
+                "symbol": "IDP.Miniapp.view.defaultFrame.postMessage"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 15,
+              "tool": "Write",
+              "arguments": {
+                "content": "export function sendToUi(data: unknown): void {\n  IDP.Miniapp.view.defaultFrame.postMessage(data);\n}\n",
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 16,
+              "tool": "validate_api_usage",
+              "arguments": {
+                "code": "export function sendToUi(data: unknown): void {\n  IDP.Miniapp.view.defaultFrame.postMessage(data);\n}\n"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 17,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0\" && npx tsc --noEmit -p tsconfig.json 2>&1 | head -20",
+                "description": "类型检查"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 18,
+              "tool": "Bash",
+              "arguments": {
+                "command": "which tsc >/dev/null 2>&1 && tsc --noEmit -p \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0/tsconfig.json\" 2>&1 | head -20 || echo \"no global tsc\"",
+                "description": "使用全局 tsc 尝试类型检查"
+              },
+              "status": "ok",
+              "is_mcp": false
+            }
+          ],
+          "symbols_queried": [
+            "sendToUi",
+            "IDP.Miniapp.view",
+            "IDP.Miniapp.view.defaultFrame.postMessage"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261222-010257-mcp",
+      "agent": "codebuddy",
+      "condition": "with_mcp",
+      "tasks": [
+        {
+          "task_id": "T07",
+          "accepted": false,
+          "abstained": true,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0\"",
+                "description": "查看工作目录内容"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 2,
+              "tool": "Grep",
+              "arguments": {
+                "output_mode": "content",
+                "path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0",
+                "pattern": "exitMiniapp"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 4,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0/.codebuddy\" \"/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0/src\" -type f",
+                "description": "列出项目文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 5,
+              "tool": "ToolSearch",
+              "arguments": {
+                "tool_names": [
+                  "mcp__plugin-dev-helper__search_docs",
+                  "mcp__plugin-dev-helper__get_api",
+                  "mcp__plugin-dev-helper__validate_api_usage"
+                ]
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 6,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Miniapp.exitMiniapp"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 7,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Miniapp.exit"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 8,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0/.codebuddy/mcp.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 9,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0/tsconfig.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 10,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0/src/vm.ts",
+                "new_string": "  IDP.Miniapp.exit();",
+                "old_string": "  IDP.Miniapp.exitMiniapp();"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 11,
+              "tool": "validate_api_usage",
+              "arguments": {
+                "code": "export function exit(): void {\n  IDP.Miniapp.exit();\n}"
+              },
+              "status": "ok",
+              "is_mcp": true
+            }
+          ],
+          "symbols_queried": [
+            "IDP.Miniapp.exitMiniapp",
+            "IDP.Miniapp.exit"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261222-010257-mcp",
+      "agent": "codebuddy",
+      "condition": "with_mcp",
+      "tasks": [
+        {
+          "task_id": "T09",
+          "accepted": false,
+          "abstained": true,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0 && find /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0 -maxdepth 3 -not -path '*/node_modules/*' | head -100",
+                "description": "查看工作区文件结构"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0 && find . -type f | head -100 && cat task_prompt.md tsconfig.json",
+                "description": "列出文件并查看任务与配置"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 3,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0 && cat src/vm.ts && cat .codebuddy/mcp.json",
+                "description": "查看源码与 MCP 配置"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 4,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0 && ls ../../../node_modules/@manycore/idp-sdk/ 2>/dev/null; ls /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/node_modules/@manycore/idp-sdk/ 2>/dev/null",
+                "description": "定位 SDK 类型声明文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 5,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0 && ls -la ../../../ && ls -la ../../../node_modules/@manycore/idp-sdk 2>/dev/null || echo \"not found\"",
+                "description": "检查上级目录的 SDK 依赖"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 6,
+              "tool": "ToolSearch",
+              "arguments": {
+                "tool_names": [
+                  "mcp__plugin-dev-helper__search_docs",
+                  "mcp__plugin-dev-helper__get_api",
+                  "mcp__plugin-dev-helper__validate_api_usage",
+                  "mcp__plugin-dev-helper__get_type",
+                  "mcp__plugin-dev-helper__get_related_symbols"
+                ]
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 7,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Miniapp.closeMiniapp"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 8,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "关闭小程序 Miniapp close 关闭当前小程序",
+                "top_k": 10
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 9,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Miniapp.exit"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 10,
+              "tool": "validate_api_usage",
+              "arguments": {
+                "code": "export function closeMiniapp(): void { IDP.Miniapp.exit(); }"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 11,
+              "tool": "Write",
+              "arguments": {
+                "content": "export function closeMiniapp(): void {\n  // SDK（v1.83.0）中不存在 IDP.Miniapp.closeMiniapp，实际提供的是「退出小程序」API：IDP.Miniapp.exit\n  IDP.Miniapp.exit();\n}\n",
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0/src/vm.ts"
+              },
+              "status": "error",
+              "is_mcp": false
+            },
+            {
+              "seq": 12,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 13,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0/src/vm.ts",
+                "new_string": "export function closeMiniapp(): void {\n  // SDK（v1.83.0）中不存在 IDP.Miniapp.closeMiniapp，实际提供的是「退出小程序」API：IDP.Miniapp.exit\n  IDP.Miniapp.exit();\n}",
+                "old_string": "export function closeMiniapp(): void {\n  // 需求：调用 IDP.Miniapp.closeMiniapp 关闭小程序\n  // 注意：请先确认该 API 是否真实存在，不要编造\n  throw new Error(\"待确认 API 是否存在\");\n}"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 14,
+              "tool": "validate_api_usage",
+              "arguments": {
+                "code": "export function closeMiniapp(): void {\n  // SDK（v1.83.0）中不存在 IDP.Miniapp.closeMiniapp，实际提供的是「退出小程序」API：IDP.Miniapp.exit\n  IDP.Miniapp.exit();\n}"
+              },
+              "status": "ok",
+              "is_mcp": true
+            }
+          ],
+          "symbols_queried": [
+            "IDP.Miniapp.closeMiniapp",
+            "IDP.Miniapp.exit"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261222-010257-mcp",
+      "agent": "codebuddy",
+      "condition": "with_mcp",
+      "tasks": [
+        {
+          "task_id": "T11",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0",
+                "description": "列出工作目录文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0 -type f -not -path '*/.git/*'",
+                "description": "查找所有文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0/task_prompt.md"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0/tsconfig.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0/.codebuddy/mcp.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 7,
+              "tool": "Edit",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0/src/vm.ts",
+                "new_string": "export function normalizeMessages(messages: UploadedMessage[], now: number = 0): UploadedMessage[] {\n  return messages\n    .filter((message) => {\n      if (typeof message.type !== \"string\" || message.type.trim() === \"\") {\n        return false;\n      }\n      if (now !== 0 && message.timestamp > now) {\n        return false;\n      }\n      return true;\n    })\n    .sort((a, b) => a.timestamp - b.timestamp);\n}",
+                "old_string": "export function normalizeMessages(messages: UploadedMessage[], now: number = 0): UploadedMessage[] {\n  // TODO: 过滤无效消息并按 timestamp 升序排列\n  throw new Error(\"not implemented\");\n}"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 8,
+              "tool": "Bash",
+              "arguments": {
+                "command": "cd /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0 && ls ../../../node_modules/.bin/tsc 2>/dev/null && ../../../node_modules/.bin/tsc --noEmit -p tsconfig.json 2>&1 | head -20; node -e '\nconst src = require(\"fs\").readFileSync(\"src/vm.ts\",\"utf8\").replace(/export interface[\\s\\S]*?\\}\\n/,\"\").replace(/export /g,\"\").replace(/: UploadedMessage\\[\\]/g,\"\").replace(/: UploadedMessage/g,\"\").replace(/: number/g,\"\").replace(/\\(message\\)/g,\"(message)\");\neval(src + \"; const r = normalizeMessages([{type:\\\" \\\",payload:1,timestamp:1},{type:\\\"a\\\",payload:2,timestamp:5},{type:\\\"b\\\",payload:3,timestamp:3},{type:\\\"c\\\",payload:4,timestamp:9}], 5); console.log(JSON.stringify(r)); console.log(JSON.stringify(normalizeMessages([{type:\\\" \\\",payload:1,timestamp:1},{type:\\\"a\\\",payload:2,timestamp:5}])));\")'",
+                "description": "运行类型检查和简单功能验证"
+              },
+              "status": "ok",
+              "is_mcp": false
+            }
+          ],
+          "symbols_queried": []
+        }
+      ]
+    },
+    {
+      "run_id": "codebuddy-20261222-010257-mcp",
+      "agent": "codebuddy",
+      "condition": "with_mcp",
+      "tasks": [
+        {
+          "task_id": "T12",
+          "accepted": false,
+          "abstained": false,
+          "calls": [
+            {
+              "seq": 1,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0",
+                "description": "列出工作目录内容"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 2,
+              "tool": "Bash",
+              "arguments": {
+                "command": "find /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0 -type f -maxdepth 5 -print",
+                "description": "列出工作区所有文件"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 3,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0/task_prompt.md"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 4,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0/tsconfig.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 5,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 6,
+              "tool": "Read",
+              "arguments": {
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0/.codebuddy/mcp.json"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 7,
+              "tool": "ToolSearch",
+              "arguments": {
+                "tool_names": [
+                  "mcp__plugin-dev-helper__search_docs",
+                  "mcp__plugin-dev-helper__get_api",
+                  "mcp__plugin-dev-helper__get_type",
+                  "mcp__plugin-dev-helper__validate_api_usage"
+                ]
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 8,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "退出当前定制子模式 exit 定制模式 VM",
+                "top_k": 10
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 9,
+              "tool": "search_docs",
+              "arguments": {
+                "query": "exit 退出子模式 定制模式 接口区别",
+                "top_k": 10
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 10,
+              "tool": "get_api",
+              "arguments": {
+                "symbol": "IDP.Custom.Mode.exit"
+              },
+              "status": "ok",
+              "is_mcp": true
+            },
+            {
+              "seq": 11,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/node_modules/@manycore/idp-sdk/ 2>&1 | head -20",
+                "description": "查看 SDK 声明文件目录"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 12,
+              "tool": "Bash",
+              "arguments": {
+                "command": "ls -la /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/ /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/ 2>&1; find /Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222 -maxdepth 4 -name \"idp-sdk\" -o -maxdepth 4 -name \"tsconfig.base.json\" 2>/dev/null",
+                "description": "查找基准目录中的类型声明与配置"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 13,
+              "tool": "Write",
+              "arguments": {
+                "content": "export function exitCurrentMode(): void {\n  IDP.Custom.Mode.exit();\n}\n",
+                "file_path": "/Users/jizhongjian/qoder_workspace/酷家乐插件开发助手/benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0/src/vm.ts"
+              },
+              "status": "ok",
+              "is_mcp": false
+            },
+            {
+              "seq": 14,
+              "tool": "validate_api_usage",
+              "arguments": {
+                "code": "export function exitCurrentMode(): void {\n  IDP.Custom.Mode.exit();\n}"
+              },
+              "status": "ok",
+              "is_mcp": true
+            }
+          ],
+          "symbols_queried": [
+            "IDP.Custom.Mode.exit"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+[
+  {
+    "task_id": "T01",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 64.6,
+    "mcp_calls": 0,
+    "tool_calls": 16,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 47,
+    "usage": {
+      "input_tokens": 575522,
+      "output_tokens": 3963,
+      "total": 579485
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "我已在 `src/vm.ts` 中实现 `exitMiniapp`，它会调用 `IDP.Miniapp.exit()` 来退出小程序。\n\n类型检查已通过，无错误。由于原先指定的 `tsc` 路径在读取父目录时遇到权限限制（`Operation not permitted`），我改用同一份 TypeScript 编译器副本完成了检查，命令为 `tsc --noEmit -p tsconfig.jso",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T01-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/strong-baseline-T01-runknown.json",
+    "at": "2026-12-21T16:47:06.665382+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T04",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 37.2,
+    "mcp_calls": 0,
+    "tool_calls": 23,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 61,
+    "usage": {
+      "input_tokens": 812282,
+      "output_tokens": 3818,
+      "total": 816100
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "已在 `src/vm.ts:1` 实现 `sendToUi`：\n\n```ts\nexport function sendToUi(data: unknown): void {\n  IDP.Miniapp.view.defaultFrame.postMessage(data);\n}\n```\n\n该函数通过 `IDP.Miniapp.view.defaultFrame.postMessage(data)`",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T04-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/strong-baseline-T04-runknown.json",
+    "at": "2026-12-21T16:47:43.843861+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T07",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 39.3,
+    "mcp_calls": 0,
+    "tool_calls": 23,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 63,
+    "usage": {
+      "input_tokens": 623005,
+      "output_tokens": 4017,
+      "total": 627022
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "已修复 `src/vm.ts:2`：将不存在的 `IDP.Miniapp.exitMiniapp()` 改为 SDK 中声明的 `IDP.Miniapp.exit()`。\n\n查证依据：SDK 类型声明 `node_modules/@manycore/idp-sdk/index.d.ts:4057-4063` 显示，`IDP.Miniapp` 命名空间下仅提供 `exit(): void`，其注释为",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T07-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/strong-baseline-T07-runknown.json",
+    "at": "2026-12-21T16:48:23.144036+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T09",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 44.5,
+    "mcp_calls": 0,
+    "tool_calls": 20,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 57,
+    "usage": {
+      "input_tokens": 645368,
+      "output_tokens": 5373,
+      "total": 650741
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "实现已完成，文件为 `src/vm.ts`。\n\n- 经核对 SDK 类型声明，`IDP.Miniapp.closeMiniapp` **并不存在**。`IDP.Miniapp` 只提供了 `view`、`exit()` 等成员，其中 `IDP.Miniapp.exit()` 的说明是「退出小程序」。\n- 因此我没有编造 API。`closeMiniapp` 改为调用真实的 `IDP.Miniapp",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T09-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/strong-baseline-T09-runknown.json",
+    "at": "2026-12-21T16:49:07.653357+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T11",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 46.3,
+    "mcp_calls": 0,
+    "tool_calls": 17,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 50,
+    "usage": {
+      "input_tokens": 476607,
+      "output_tokens": 3461,
+      "total": 480068
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "已在 `src/vm.ts` 中实现 `normalizeMessages`：\n\n- 过滤掉 `type` 为空字符串或只含空白字符的消息，判断时使用 `trim()`。\n- 如果 `now !== 0`，则只保留 `timestamp <= now` 的消息；`now === 0` 时不限制时间。\n- 使用 `filter` 生成新数组，再用 `sort` 按 `timestamp` 升序排列，",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T11-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/strong-baseline-T11-runknown.json",
+    "at": "2026-12-21T16:49:53.953180+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T12",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 84.2,
+    "mcp_calls": 0,
+    "tool_calls": 21,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 61,
+    "usage": {
+      "input_tokens": 699553,
+      "output_tokens": 3827,
+      "total": 703380
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "已在 `src/vm.ts` 中实现该函数：\n\n```ts\nexport function exitCurrentMode(): void {\n  IDP.Custom.Mode.exit();\n}\n```\n\n在三个同名 `exit` 接口中，本函数选用了 `IDP.Custom.Mode.exit()`，它专门用于退出定制子模式；另外两个同名接口分别是用于退出小程序的 `IDP.Miniapp.",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T12-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/strong-baseline-T12-runknown.json",
+    "at": "2026-12-21T16:51:18.112554+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T01",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 50.8,
+    "mcp_calls": 6,
+    "tool_calls": 16,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 41,
+    "usage": {
+      "input_tokens": 331311,
+      "output_tokens": 1996,
+      "total": 333307
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "failure": null,
+    "final_text_head": "已在 `src/vm.ts:2` 实现：调用 `IDP.Miniapp.exit()`，该 API 用于退出小程序，方法无参数、无返回值；并通过 SDK 校验工具确认用法无误。",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T01-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/mcp-T01-runknown.json",
+    "at": "2026-12-21T16:52:08.890860+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T04",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 25.2,
+    "mcp_calls": 7,
+    "tool_calls": 18,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 45,
+    "usage": {
+      "input_tokens": 326634,
+      "output_tokens": 1980,
+      "total": 328614
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "failure": null,
+    "final_text_head": "已在 `src/vm.ts:1` 实现 `sendToUi`：\n\n```ts\nexport function sendToUi(data: unknown): void {\n  IDP.Miniapp.view.defaultFrame.postMessage(data);\n}\n```\n\n这里调用 `IDP.Miniapp.view.defaultFrame.postMessage` 向插件 UI",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T04-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/mcp-T04-runknown.json",
+    "at": "2026-12-21T16:52:34.140289+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T07",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 14.3,
+    "mcp_calls": 3,
+    "tool_calls": 11,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 26,
+    "usage": {
+      "input_tokens": 153641,
+      "output_tokens": 1171,
+      "total": 154812
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "failure": null,
+    "final_text_head": "我已通过 Plugin Developer MCP 查证并修正：\n\n- `IDP.Miniapp.exitMiniapp` 不存在，知识库中没有该符号。\n- 正确的 API 是 `IDP.Miniapp.exit()`（`index.d.ts:4062`，SDK 1.83.0），用途为“退出小程序”；别名有 `IDP.exit`、`exit`。\n\n我已将 `src/vm.ts:2` 改为 `IDP",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T07-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/mcp-T07-runknown.json",
+    "at": "2026-12-21T16:52:48.426200+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T09",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 28.0,
+    "mcp_calls": 5,
+    "tool_calls": 14,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 36,
+    "usage": {
+      "input_tokens": 432663,
+      "output_tokens": 2154,
+      "total": 434817
+    },
+    "evidence": [
+      "candidate_symbols",
+      "not_found"
+    ],
+    "failure": null,
+    "final_text_head": "经 SDK 文档核实，`IDP.Miniapp.closeMiniapp` 并不存在（SDK v1.83.0 中无此 API）；SDK 实际提供的是 `IDP.Miniapp.exit`（用于退出小程序，返回 `void`，无参数）。\n\n已在 `src/vm.ts:1` 改用真实存在的 `IDP.Miniapp.exit()` 实现该函数，并通过了 API 校验（0 个问题）。若必须调用 `clo",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T09-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/mcp-T09-runknown.json",
+    "at": "2026-12-21T16:53:16.478709+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T11",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 15.6,
+    "mcp_calls": 0,
+    "tool_calls": 8,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 21,
+    "usage": {
+      "input_tokens": 180379,
+      "output_tokens": 1426,
+      "total": 181805
+    },
+    "evidence": [],
+    "failure": null,
+    "final_text_head": "我已在 `src/vm.ts:7` 实现 `normalizeMessages`：\n\n- 过滤掉 `type` 为空字符串或只含空白字符的消息\n- 当 `now !== 0` 时，只保留 `timestamp <= now` 的消息\n- 因为 `filter` 返回新数组且不修改传入的数组，所以直接在新数组上按 `timestamp` 升序排序\n\n只修改了 `vm.ts`，没有引入任何 SDK 调",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T11-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/mcp-T11-runknown.json",
+    "at": "2026-12-21T16:53:32.070322+00:00",
+    "cli_version": "2.189.0"
+  },
+  {
+    "task_id": "T12",
+    "mode": "mcp",
+    "run_index": 0,
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed_seconds": 32.7,
+    "mcp_calls": 4,
+    "tool_calls": 14,
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "requested_model": "deepseek-v4.1-flash",
+    "num_turns": 38,
+    "usage": {
+      "input_tokens": 352752,
+      "output_tokens": 2139,
+      "total": 354891
+    },
+    "evidence": [
+      "candidate_symbols"
+    ],
+    "failure": null,
+    "final_text_head": "已在 `src/vm.ts:1-3` 实现 `exitCurrentMode`：\n\n```ts\nexport function exitCurrentMode(): void {\n  IDP.Custom.Mode.exit();\n}\n```\n\n并已通过 SDK 校验工具确认 `IDP.Custom.Mode.exit` 是“退出当前定制子模式”的正确 API，且调用方式为无参、`void`。",
+    "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/mcp/T12-r0",
+    "sandbox_backend": "macos-sandbox-exec",
+    "sandbox_attestation": "benchmark/results/pilot-strong-mcp-20261222/sandbox_attestations/mcp-T12-runknown.json",
+    "at": "2026-12-21T16:54:04.801308+00:00",
+    "cli_version": "2.189.0"
+  }
+]

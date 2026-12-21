@@ -6,6 +6,20 @@
 
 ## [Unreleased]
 
+### Added / Fixed（2026-12-22 · 首次有效强基线配对试点）
+
+- 换用有配额模型（deepseek-v4.1-flash）并完成 trace 审计修复后，在 macOS sandbox-exec 隔离 + 逐 run attestation 下执行首次有效对照：
+  6 任务 × 2 条件（strong-baseline vs 本地 MCP）× 1 run，12/12 通过隔离审计。成功率 6/6 vs 6/6（Fisher p=1.0，样本不足以区分），
+  平均耗时 52.7s → 27.8s、平均 token 642.8K → 298.0K；neutral 任务 0 次 MCP 调用。
+  结论限于「本任务集上 MCP 不降低成功上限、显著降低时延与上下文成本」。报告：`benchmark/results/pilot-strong-mcp-20261222/`。
+- headless runner 新增 `--model`（ADR-004 控制变量：两条件锁定同一模型，记录 requested_model）。
+- trace 审计与 OS 沙箱策略对齐：只读编译器例外（node_modules/typescript、.bin/tsc）不判越界；attestation 验证成立时
+  仓库内越界尝试记为 `SANDBOX_DENIED_ATTEMPTS`（保留行为记录，不剔除 run）；home 目录访问与无 attestation 场景
+  维持硬违规语义。新增 3 个固化测试（tests/test_benchmark_isolation_hardening.py）。
+- validate_plugin_project：存在 CRITICAL/HIGH 错误时 status=invalid 优先于 incomplete，覆盖不确定性只在 message 中披露
+  （修复黄金集 MCP-PV04；L0 62/62 GATE PASS）。
+- 新增 docs/demo-interview-path.md：10 分钟无密钥面试演示路径（含实测计时）。
+
 ### Corrected / Fixed（2026-12-21 · 评测完整性与公开接口）
 
 - 将 2026-12-21 headless、T13–T16 与闸门矩阵对照标记为 `INVALID_ENVIRONMENT`：原始 trace 显示 T04 读取预制 `dist/vm.js` 答案，且有工作区间路径访问；旧评分器也把普通工具调用算成 MCP Calls。此前 Changelog 中这些批次的结果仅保留为历史记录，不是有效对照结论。

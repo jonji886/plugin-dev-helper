@@ -56,7 +56,17 @@ Coding Agent 在没有领域证据时会做三件事：编造 namespace、写错
 - 多条轨迹直接读取同一批次其他条件工作区中的 SDK / 代码；旧 `verify_isolation` 只检查 MCP 配置与上下文包，未检查文件路径。
 - 旧工具评分把普通 Bash / Read 调用也记为 MCP Calls。
 
-因此本节旧数字和 T13–T16 / 2×2 闸门实验结果均不再作为受控对照、成本或 MCP 增益证据；原始 artifacts 保留审计。修复后的 macOS `sandbox-exec` run 已完成 32 次尝试，但全部遇到 `hy4flash-free` quota HTTP 429（0 token、0 tool calls），有效样本为 0，当前没有新的强基线结论。详细报告见 `benchmark/results/codebuddy-isolated-20261221-1923/codebuddy-20261221-205729/comparison.md`。
+因此本节旧数字和 T13–T16 / 2×2 闸门实验结果均不再作为受控对照、成本或 MCP 增益证据；原始 artifacts 保留审计。修复后的 macOS `sandbox-exec` run 已完成 32 次尝试，但全部遇到 `hy4flash-free` quota HTTP 429（0 token、0 tool calls），有效样本为 0。详细报告见 `benchmark/results/codebuddy-isolated-20261221-1923/codebuddy-20261221-205729/comparison.md`。
+
+## 4.2 首次有效强基线对照（sandbox 隔离，2026-12-22）
+
+换用有配额的模型（deepseek-v4.1-flash，两条件锁定同一模型）并修复 trace 审计后，在 macOS `sandbox-exec` 隔离 + attestation 验证下完成首次有效配对试点：
+
+- **条件**：strong-baseline（工作区自带 SDK 类型与文档、要求跑仓库内 tsc）vs MCP（本地 127.0.0.1:8001，当前工作区代码）；同一 Agent（CodeBuddy 2.189.0）、同一 fixture、同一确定性 Evaluator；6 任务（T01/T04/T07/T09 gain，T11 neutral，T12 risk）× 1 run，12/12 通过隔离审计。
+- **结果**：成功率 6/6 vs 6/6（Fisher p=1.0，样本量不足以区分）；平均耗时 52.7s → 27.8s，平均 token 642.8K → 298.0K；T11 neutral 任务 0 次 MCP 调用（无额外开销）；T09 两条件均正确拒答不存在的 API。
+- **诚实结论**：本任务集上 MCP **没有提高成功上限**——强模型 + SDK 在手本就不幻觉；它改变的是**成本曲线**：把「反复读入约 64 万 token 的上下文」换成「3–7 次精确查询」。要证明正确性增益，需要更难任务（T13–T16 多文件/跨 API）与更易幻觉的模型，这是下一步而非本批结论。
+- **审计说明**：9/12 run 留有 `SANDBOX_DENIED_ATTEMPTS` 行为记录（Agent 尝试读取仓库内其他路径，被 OS 拒绝，未获得信息，不剔除）；仓库内 tsc 为两条件对称的只读编译器例外。与 12-21 作废批次的本质区别：那批发生在无 OS 沙箱环境且存在预制答案泄漏，本批由内核强制隔离并有逐 run attestation。
+- **报告**：`benchmark/results/pilot-strong-mcp-20261222/codebuddy-20261222-010257/comparison.md`
 
 ## 5. 失败回流（本项目自己踩的坑）
 

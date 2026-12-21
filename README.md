@@ -154,7 +154,7 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
 | MCP L0（工具级） | 契约 / 边界 / not_found / 降级 / 幂等（58 条） | 否 | 已执行，GATE PASS | `python scripts/run_mcp_eval.py` |
 | MCP L1（多轮序列） | 跨步骤引用 / 指代传递（6 条） | 否 | 已执行，6/6 | `python scripts/run_mcp_sequences.py` |
 | Agent L2（轨迹） | 工具选择 F1 / 符号覆盖 / 冗余率 / 序列 / 拒答 | 否 | 已有真实轨迹 | `python scripts/check_agent_trace.py benchmark/traces/<run>.json` |
-| Agent E2E L3 | 弱基线 / 强基线 / MCP 端到端任务成功率 | 是（真实 Agent） | 2026-09 弱基线/MCP 为历史离线重评；2026-12 headless 对照因环境污染作废，尚无有效强基线结论 | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare/--import --mode all` |
+| Agent E2E L3 | 弱基线 / 强基线 / MCP 端到端任务成功率 | 是（真实 Agent） | 2026-09 弱基线/MCP 为历史离线重评；2026-12 headless 对照因环境污染作废；2026-12-22 沙箱隔离配对试点（6 任务 × 2 条件 × 1 run，模型锁定 deepseek-v4.1-flash，本地 MCP）：成功率 6/6 vs 6/6 持平（Fisher p=1.0，样本不足以区分），平均耗时 52.7s→27.8s、平均 token 642.8K→298.0K（约减半），neutral 任务 0 次 MCP 调用（报告 `benchmark/results/pilot-strong-mcp-20261222/`） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare/--import --mode all` |
 | MCP L4（稳定性） | 多轮 × 工具 + 并发 + 故障恢复 + 状态泄漏 | 否 | 已执行，GATE PASS | `python scripts/check_mcp_stability.py` |
 
 核心成功判定使用**确定性指标**（Validator + acceptance + 轨迹评分），不以 LLM Judge 为准。

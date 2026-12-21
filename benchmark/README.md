@@ -36,7 +36,7 @@ benchmark/
 | **L0** | MCP 工具契约/边界 | 否 | `python scripts/run_mcp_eval.py` | 已执行，GATE PASS |
 | **L1** | MCP 多轮序列（跨步骤引用） | 否 | `python scripts/run_mcp_sequences.py` | 已执行，6/6 |
 | **L2** | Agent 调用行为 | 是（需轨迹） | `python scripts/check_agent_trace.py --dir benchmark/traces` | 已有真实轨迹（CodeBuddy MCP 条件） |
-| **L3** | 端到端任务增益（Baseline vs MCP） | 是（需真实 Agent） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual` | 2026-09 弱基线 artifacts 离线重评；2026-12 对照作废；无有效强基线结论 |
+| **L3** | 端到端任务增益（Baseline vs MCP） | 是（需真实 Agent） | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual` | 2026-09 弱基线 artifacts 离线重评；2026-12 对照作废；2026-12-22 隔离配对试点（6 任务）有效：成功率持平 6/6 vs 6/6，MCP 条件耗时/token 约减半 |
 | **L4** | 多次调用稳定性 | 否（但耗时，建议发布前跑） | `python scripts/check_mcp_stability.py` | 已执行，GATE PASS |
 
 > 任务可解性验收（`check_benchmark_task.py --all --mode both`，10/10）是 L3 的前置自检：

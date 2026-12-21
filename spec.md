@@ -397,7 +397,7 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **Benchmark harness**：`reference` 自检通过；`codebuddy-manual` 支持 prepare/import；
   `codebuddy-cli` 无法采集时显式 NOT_RUN。
 - **MCP deterministic gate**：`run_mcp_eval.py` + `run_mcp_sequences.py` + `check_mcp_stability.py` GATE PASS。
-- **CodeBuddy 实验**：2026-09 弱基线 artifacts 有离线重评；2026-12 headless 及 T13–T16 对照因预制答案泄漏、跨工作区访问证据与工具统计错误作废。harness 已增加拒绝旧构建产物和 trace 路径审计，但修复后尚未重跑 Agent；当前无有效强基线结论。
+- **CodeBuddy 实验**：2026-09 弱基线 artifacts 有离线重评；2026-12 headless 及 T13–T16 对照因预制答案泄漏、跨工作区访问证据与工具统计错误作废。harness 已增加拒绝旧构建产物、OS 沙箱（sandbox-exec + attestation）与 trace 路径审计。2026-12-22 完成修复后首次有效对照：2026-12-22 沙箱隔离配对试点（6 任务 × 2 条件 × 1 run，模型锁定 deepseek-v4.1-flash，本地 MCP）：成功率 6/6 vs 6/6 持平（Fisher p=1.0，样本不足以区分），平均耗时 52.7s→27.8s、平均 token 642.8K→298.0K（约减半），neutral 任务 0 次 MCP 调用。结论限于「本任务集上 MCP 未降低成功上限，显著降低时延与上下文成本」；区分性实验需更难任务（T13–T16）与更弱模型，属下一步。报告在 `benchmark/results/pilot-strong-mcp-20261222/`。
 - **CI**：GitHub Actions 用 `uv sync --locked --extra dev` 安装 Python 锁定依赖，并执行 pytest、MCP gates、前端 lint/build；不依赖真实 CodeBuddy。
 - **Documentation consistency**：本 SPEC 与 README 中的技术名词均可在代码中找到依据；
   README 的测试命令与 CI 一致。

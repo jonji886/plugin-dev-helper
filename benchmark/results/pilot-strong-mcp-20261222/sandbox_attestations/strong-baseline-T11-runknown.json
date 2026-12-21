@@ -1,0 +1,14 @@
+{
+  "status": "enforced",
+  "backend": "macos-sandbox-exec",
+  "scope": "repository-root-denied-except-active-workspace",
+  "workspace": "benchmark/results/pilot-strong-mcp-20261222/workspaces/strong-baseline/T11-r0",
+  "network_access": "allowed-for-model-and-mcp",
+  "readonly_compiler_exceptions": [
+    "node_modules/typescript",
+    "node_modules/.bin/tsc"
+  ],
+  "session_persistence": "disabled",
+  "execution_status": "ok",
+  "exit_code": 0
+}

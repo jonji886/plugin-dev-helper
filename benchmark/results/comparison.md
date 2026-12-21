@@ -10,8 +10,8 @@
 | L0 | MCP 工具级黄金评测 | EXECUTED（PASS） | 见 § 2，数据集 58/58 = 100% |
 | L1 | MCP 多轮序列评测 | EXECUTED（PASS） | 见 § 3，Sequence 6/6 = 100% |
 | L2 | Agent 工具行为评测 | TOOLING READY | `scripts/check_agent_trace.py` 已就绪，需真实轨迹落盘后评分 |
-| L3 | CodeBuddy 端到端（弱基线 vs 有 MCP） | EXECUTED（manual, 1 run/task；当前门禁离线重评）。**强基线条件尚未执行** | [`reevaluation-codebuddy-20261206.json`](reevaluation-codebuddy-20261206.json) · [历史原报告](codebuddy-20260921-155307/comparison.md) |
-| L3 | CodeBuddy 端到端（强基线 / 新增 T11–T12） | **NOT_RUN**（协议与 harness 已就绪，需用 `--mode all` 重新执行真实 Agent） | 协议见 [`../README.md §6`](../README.md) |
+| L3 | CodeBuddy 端到端（弱基线 vs 有 MCP） | EXECUTED（manual, 1 run/task；当前门禁离线重评）。强基线见下行 | [`reevaluation-codebuddy-20261206.json`](reevaluation-codebuddy-20261206.json) · [历史原报告](codebuddy-20260921-155307/comparison.md) |
+| L3 | CodeBuddy 端到端（强基线 vs MCP 配对） | PILOT EXECUTED（2026-12-22，sandbox 隔离，6 任务 × 2 条件 × 1 run，模型锁定 deepseek-v4.1-flash）：成功率持平 6/6 vs 6/6（Fisher p=1.0），MCP 耗时/token 约减半；全量 16 任务与多 run 未执行 | [pilot-strong-mcp-20261222](pilot-strong-mcp-20261222/codebuddy-20261222-010257/comparison.md) |
 | L4 | MCP 稳定性评测 | EXECUTED（PASS） | 见 § 4，240 次调用 100% |
 
 ### 关键语义说明（本次工程改造后）
@@ -21,7 +21,7 @@
   也不把 Final Success 当作 First Pass。历史 run（`codebuddy-20260921-155307`）使用旧语义
   （`first_pass = final_acceptance`），已在其 metadata 中标注，不篡改历史。
 - **三个实验条件**：`baseline`（弱基线，无 MCP、无 SDK 上下文）、`strong-baseline`（无 MCP，自带 SDK 类型声明与
-  文档，并被要求运行类型检查）、`mcp`。已有真实数据只覆盖弱基线与 MCP。
+  文档，并被要求运行类型检查）、`mcp`。真实数据：弱基线为历史批次；强基线与 MCP 配对见 2026-12-22 隔离试点。
 - **环境校验**：import 时对每个 run 做 `verify_isolation`，同时检查工作区的 MCP 配置与 SDK 上下文包是否符合该条件的设计；
   与设计不符的 run 标记 `INVALID_ENVIRONMENT` 并排除出正式聚合。
 - **结果路径**：公开结果统一使用相对仓库根的路径，不暴露本机绝对路径。
