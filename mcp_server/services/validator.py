@@ -179,22 +179,24 @@ class UsageValidator:
 
         for match in USAGE_PATTERN.finditer(clean):
             usage = re.sub(r"\s*\.\s*", ".", match.group(0))
-            if usage in seen:
-                continue
-            seen.add(usage)
-            checked.append(usage)
+            first_occurrence = usage not in seen
+            if first_occurrence:
+                seen.add(usage)
+                checked.append(usage)
             line = line_of(clean, match.start())
 
             resolution = self.knowledge.resolve_deep(usage)
             if not resolution.found:
-                issues.append(
-                    self._unknown_symbol_issue(usage, self.knowledge.resolve_path(usage), line)
-                )
+                if first_occurrence:
+                    issues.append(
+                        self._unknown_symbol_issue(usage, self.knowledge.resolve_path(usage), line)
+                    )
                 continue
 
             entry = resolution.entry or {}
             unit = resolution.unit or {}
-            self._check_version(usage, entry, sdk_version, line, issues)
+            if first_occurrence:
+                self._check_version(usage, entry, sdk_version, line, issues)
             self._check_arguments(usage, unit, clean, match.end(), line, issues)
 
         errors = [issue for issue in issues if issue["severity"] == "error"]

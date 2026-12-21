@@ -29,6 +29,8 @@ TOOL_MODULES = (
 __all__ = ["register_tools", "TOOL_MODULES"]
 
 
-def register_tools(mcp, container) -> None:
+def register_tools(mcp, container, *, project_validation_enabled: bool = True) -> None:
     for module in TOOL_MODULES:
+        if module is validate_plugin_project and not project_validation_enabled:
+            continue
         module.register(mcp, container)

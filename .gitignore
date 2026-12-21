@@ -21,6 +21,8 @@ data/graph/*
 data/chroma/*
 data/*.sqlite3
 data/*.sqlite3-*
+# 重建知识库前的本地备份
+data/*.bak-*
 
 # 评测脚本运行时产物（基线指标请以 CI 日志或独立报告为准）
 eval/eval_results.json

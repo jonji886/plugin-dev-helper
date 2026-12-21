@@ -161,9 +161,10 @@ class SDKParser:
                 elif child.type == 'statement_block' and has_global:
                     # declare global { ... } - statement_block is sibling of global
                     self._handle_namespace_block(child, namespace_path)
+                elif child.type in ('function_declaration', 'function_signature'):
+                    self._extract_function(child, namespace_path, inherited_comment)
                 elif child.type in ('interface_declaration', 'type_alias_declaration',
-                                    'enum_declaration', 'class_declaration',
-                                    'function_declaration', 'function_signature'):
+                                    'enum_declaration', 'class_declaration'):
                     self._extract_top_level(child, namespace_path, inherited_comment)
 
         elif t == 'expression_statement':
@@ -306,7 +307,7 @@ class SDKParser:
             id=symbol_id, name=name, symbol_type='function',
             namespace_path=namespace_path, source=self.source_name,
             description=jsdoc.text if jsdoc else "", parameters=params,
-            type_parameters=type_params,
+            type_parameters=type_params, return_type=return_type,
             start_line=node.start_point[0] + 1,
             end_line=node.end_point[0] + 1,
             # 保序去重：set 迭代顺序随哈希种子变化，会让构建产物顺序不确定（本地与 CI 不一致）

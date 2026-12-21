@@ -14,7 +14,8 @@ TYPE_KINDS = {"interface", "type_alias", "enum"}
 def _signature(name: str, parameters: list[dict]) -> str:
     parts = []
     for parameter in parameters:
-        suffix = "?" if parameter.get("optional") else ""
+        optional = parameter.get("optional")
+        suffix = "?" if optional is True else "" if optional is False else " /* 可选性未知 */"
         parts.append(f"{parameter.get('name', '')}{suffix}: {parameter.get('type', '')}")
     return f"{name}({', '.join(parts)})"
 
@@ -33,6 +34,18 @@ def register(mcp, container) -> None:
         sdk_version: Annotated[str, Field(description="期望的 SDK 版本，例如 1.83.0；留空表示不限")] = "",
     ) -> dict[str, Any]:
         def build() -> dict:
+            if sdk_version:
+                available_versions = container.knowledge.sdk_versions()
+                if sdk_version not in available_versions:
+                    return {
+                        "found": False,
+                        "status": "version_unavailable",
+                        "symbol": symbol,
+                        "sdk_version": sdk_version,
+                        "available_versions": available_versions,
+                        "message": f"知识库未收录 SDK v{sdk_version}，无法确认该版本的 API。",
+                        "results": [],
+                    }
             resolution = container.knowledge.resolve_deep(symbol)
             if not resolution.found:
                 candidates: list[dict[str, Any]] = []
@@ -56,6 +69,10 @@ def register(mcp, container) -> None:
 
             entry = resolution.entry or {}
             unit = resolution.unit or {}
+            if sdk_version and (entry.get("sdkVersion") != sdk_version or (unit.get("sdkVersion") and unit.get("sdkVersion") != sdk_version)):
+                return {"found": False, "status": "version_unavailable", "symbol": symbol,
+                        "sdk_version": sdk_version, "available_versions": container.knowledge.sdk_versions(),
+                        "results": [], "message": "符号与请求版本的证据不一致，无法安全返回定义。"}
             is_member_path = resolution.match_type == "path"
             api_name = (
                 resolution.symbol.rsplit(".", 1)[-1]
@@ -66,7 +83,8 @@ def register(mcp, container) -> None:
                 {
                     "name": parameter.get("name", ""),
                     "type": parameter.get("type", ""),
-                    "required": not bool(parameter.get("optional", False)),
+                    "required": (not parameter["optional"])
+                    if isinstance(parameter.get("optional"), bool) else None,
                     "description": parameter.get("description", ""),
                 }
                 for parameter in unit.get("parameters", []) or []
@@ -94,6 +112,8 @@ def register(mcp, container) -> None:
                 "references": references,
                 "sdk_version": entry.get("sdkVersion", ""),
             }
+            if any(parameter["required"] is None for parameter in parameters):
+                payload["signature_warning"] = "参数可选性未知；请核对 SDK 声明并重建知识索引。"
             payload.update(citation(entry))
             payload["source_lines"] = source_lines(entry)
             if is_member_path:

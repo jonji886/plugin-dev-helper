@@ -7,6 +7,15 @@ from typing import Annotated, Any
 from pydantic import Field
 
 from mcp_server.services.common import citation, source_lines
+from mcp_server.services.knowledge import KnowledgeService
+
+
+def _versioned_knowledge(knowledge: KnowledgeService, sdk_version: str) -> KnowledgeService:
+    """隔离版本索引及缓存，避免同名符号覆盖或跨版本解析。"""
+    view = KnowledgeService(knowledge.knowledge_dir)
+    view._index = [entry for entry in knowledge.index() if entry.get("sdkVersion") == sdk_version]
+    view._build_lookups()
+    return view
 
 
 def register(mcp, container) -> None:
@@ -23,12 +32,24 @@ def register(mcp, container) -> None:
         sdk_version: Annotated[str, Field(description="期望的 SDK 版本，留空表示不限")] = "",
     ) -> dict[str, Any]:
         def build() -> dict:
-            resolution = container.knowledge.resolve(name)
+            knowledge = container.knowledge
+            if sdk_version:
+                available_versions = knowledge.sdk_versions()
+                if sdk_version not in available_versions:
+                    return {
+                        "found": False, "status": "version_unavailable", "name": name,
+                        "requested_sdk_version": sdk_version, "available_sdk_versions": available_versions,
+                        "sdk_version": sdk_version, "available_versions": available_versions,
+                        "match_type": "none", "candidate_symbols": [], "results": [],
+                        "message": f"知识库未收录 SDK v{sdk_version}，无法确认该版本的类型。",
+                    }
+                knowledge = _versioned_knowledge(knowledge, sdk_version)
+            resolution = knowledge.resolve(name)
             if not resolution.found:
                 candidates = (
-                    [container.knowledge.summarize(entry) for entry in resolution.ambiguous[: container.settings.max_candidates]]
+                    [knowledge.summarize(entry) for entry in resolution.ambiguous[: container.settings.max_candidates]]
                     if resolution.match_type == "ambiguous"
-                    else container.knowledge.candidates(name, limit=container.settings.max_candidates)
+                    else knowledge.candidates(name, limit=container.settings.max_candidates)
                 )
                 return {
                     "found": False,
@@ -42,6 +63,10 @@ def register(mcp, container) -> None:
 
             entry = resolution.entry or {}
             unit = resolution.unit or {}
+            if sdk_version and unit.get("sdkVersion") and unit.get("sdkVersion") != sdk_version:
+                return {"found": False, "status": "version_unavailable", "name": name,
+                        "sdk_version": sdk_version, "available_versions": container.knowledge.sdk_versions(),
+                        "results": [], "message": "类型单元与请求版本的证据不一致。"}
             fields = [
                 {
                     "name": prop.get("name", ""),

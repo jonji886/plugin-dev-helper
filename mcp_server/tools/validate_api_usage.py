@@ -24,12 +24,22 @@ def register(mcp, container) -> None:
     ) -> dict[str, Any]:
         def build() -> dict:
             if len(code) > settings.max_code_chars:
-                code_to_check = code[: settings.max_code_chars]
-                truncated = True
-            else:
-                code_to_check = code
-                truncated = False
-            result = container.validator.validate(code_to_check, sdk_version=sdk_version)
+                return {
+                    "status": "error", "error_type": "code_too_long", "valid": False,
+                    "issue_count": 0, "issues": [], "truncated": True,
+                    "message": "代码超过单次校验长度限制；未执行完整校验，请按文件拆分后逐段校验。",
+                }
+            if sdk_version:
+                available = container.knowledge.sdk_versions()
+                if sdk_version not in available:
+                    return {
+                        "status": "version_unavailable", "valid": False, "issues": [],
+                        "issue_count": 0, "sdk_version": sdk_version,
+                        "available_versions": available, "truncated": False,
+                        "message": "目标 SDK 版本未收录，无法验证代码。",
+                    }
+            truncated = False
+            result = container.validator.validate(code, sdk_version=sdk_version)
             result["sdk_version"] = sdk_version
             result["status"] = "ok" if result["valid"] else "invalid"
             result["truncated"] = truncated

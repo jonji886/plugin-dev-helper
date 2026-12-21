@@ -19,10 +19,13 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from mcp_server.rules import KujialeRuleEngine
 from mcp_server.services.knowledge import KnowledgeService
@@ -333,7 +336,7 @@ class ProjectValidator:
             entry_files.add(target)
 
         paths: set[Path] = set()
-        for pattern in ("*.js", "*.ts", "*.jsx", "*.tsx", "*.html"):
+        for pattern in ("*.js", "*.ts", "*.jsx", "*.tsx", "*.html", "*.htm"):
             for path in root.rglob(pattern):
                 resolved = path.resolve()
                 try:
@@ -354,15 +357,22 @@ class ProjectValidator:
         code_files: list[tuple[Path, str]] = []
         for path in self._code_paths(root, manifest):
             try:
-                code_files.append((path, path.read_text(encoding="utf-8", errors="ignore")))
-            except OSError:
-                continue
+                code_files.append((path, path.read_text(encoding="utf-8")))
+            except (OSError, UnicodeError) as error:
+                issues.append(Issue(
+                    issue_id="SCOPE-UNREADABLE", severity="HIGH", category="RULE",
+                    code="SCOPE_UNREADABLE", message="源码不可读取，无法完成静态校验。",
+                    file=str(path.relative_to(root)), evidence=str(error), repairable=False,
+                ))
+
+        scopes, scope_issues = self._classify_files(root, manifest, code_files)
+        issues.extend(scope_issues)
 
         for rule in self.rules.rules():
             detection = rule.detection or {}
             dtype = detection.get("type")
             # 文件内容类规则按 scope 限定到对应文件类型，避免跨文件误报
-            scoped = self._files_for_scope(code_files, getattr(rule, "scope", "") or "")
+            scoped = self._files_for_scope(code_files, getattr(rule, "scope", "") or "", scopes)
             try:
                 if dtype == "file_exists":
                     rel = detection.get("path", "")
@@ -398,25 +408,18 @@ class ProjectValidator:
                     patterns = detection.get("patterns") or (
                         [detection["pattern"]] if detection.get("pattern") else [])
                     if detection.get("mode") == "require":
-                        # require 语义：仅当文件中出现通信活动（trigger）
-                        # 且找不到任一合法模式时才判违规（避免无通信插件误报）。
-                        trigger = detection.get("trigger", "")
-                        first_hit: Path | None = None
-                        satisfied = False
                         for path, text in scoped:
-                            if trigger and trigger not in text:
-                                continue
-                            if first_hit is None:
-                                first_hit = path
-                            if any(self._pattern_in_file(pat, text, path)
-                                   for pat in patterns):
-                                satisfied = True
-                                break
-                        if first_hit is not None and not satisfied:
-                            issues.append(self._rule_issue(
-                                rule, file=str(first_hit.relative_to(root)),
-                                msg=f"存在通信行为但未使用合法方式："
-                                    f"`{patterns[0] if patterns else ''}` 未找到"))
+                            if rule.id in {"KJL-COMM-001", "KJL-COMM-002"}:
+                                invalid = self._invalid_message_receivers(text, rule.id)
+                                if invalid:
+                                    issues.append(self._rule_issue(
+                                        rule, file=str(path.relative_to(root)),
+                                        msg=f"无法确认合法消息接收对象：{', '.join(invalid)}"))
+                            elif detection.get("trigger", "") in text and not any(
+                                self._pattern_in_file(pat, text, path) for pat in patterns
+                            ):
+                                issues.append(self._rule_issue(
+                                    rule, file=str(path.relative_to(root)), msg="存在通信行为但未找到合法模式"))
                     else:
                         for path, text in scoped:
                             for pat in patterns:
@@ -442,14 +445,14 @@ class ProjectValidator:
                                     msg=f"外部服务使用明文 HTTP：{url}"))
                 elif dtype == "heuristic_assignment":
                     # KJL-VM-004：VM 修改 API 返回对象（medium）
-                    for path, text in code_files:
+                    for path, text in scoped:
                         if self._vm_modifies_return(text):
                             issues.append(self._rule_issue(
                                 rule, file=str(path.relative_to(root)),
                                 msg="VM 可能直接修改 IDP 返回的只读对象"))
                 elif dtype == "heuristic_promise_chain":
                     # KJL-VM-006：IDP Promise 链缺少 catch（medium）
-                    for path, text in code_files:
+                    for path, text in scoped:
                         if self._vm_promise_without_catch(text):
                             issues.append(self._rule_issue(
                                 rule, file=str(path.relative_to(root)),
@@ -491,12 +494,15 @@ class ProjectValidator:
 
     def _api_check(self, root: Path, manifest: dict | None) -> list[Issue]:
         issues: list[Issue] = []
+        code_files: list[tuple[Path, str]] = []
         for path in self._code_paths(root, manifest):
-            if path.suffix.lower() not in {".js", ".ts", ".jsx", ".tsx"}:
-                continue
             try:
-                code = path.read_text(encoding="utf-8")
+                code_files.append((path, path.read_text(encoding="utf-8", errors="ignore")))
             except OSError:
+                continue
+        self._classify_files(root, manifest, code_files)
+        for path, code in code_files:
+            if path.suffix.lower() not in {".js", ".ts", ".jsx", ".tsx"}:
                 continue
             result = self._usage_validator.validate(code, sdk_version=self.sdk_version)
             rel = str(path.relative_to(root))
@@ -583,15 +589,154 @@ class ProjectValidator:
 
     # ----------------------------- 辅助 -----------------------------
 
+    def _classify_files(
+        self, root: Path, manifest: dict | None, code_files: list[tuple[Path, str]]
+    ) -> tuple[dict[Path, set[str]], list[Issue]]:
+        """Follow only explicit, local entry references; unknown is not VM by default."""
+        texts = dict(code_files)
+        scopes: dict[Path, set[str]] = {}
+        issues: list[Issue] = []
+        pending: list[tuple[Path, str]] = []
+
+        def uncertain(path: Path, detail: str) -> None:
+            issues.append(Issue(
+                issue_id="SCOPE-UNCERTAIN", severity="WARNING", category="RULE",
+                code="SCOPE_UNCERTAIN", message="无法确定运行作用域或依赖，需人工检查：" + detail,
+                file=str(path.relative_to(root)), evidence=detail, repairable=False,
+            ))
+
+        def resolve(base: Path, ref: str) -> Path | None:
+            try:
+                parsed = urlsplit(ref)
+            except ValueError:
+                return None
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                return None
+            candidate = (root / parsed.path.lstrip("/")) if parsed.path.startswith("/") else (base / parsed.path)
+            candidates = [candidate]
+            if not candidate.suffix:
+                candidates += [Path(str(candidate) + ext) for ext in (".js", ".ts", ".jsx", ".tsx")]
+                candidates += [candidate / ("index" + ext) for ext in (".js", ".ts", ".jsx", ".tsx")]
+            matches: list[Path] = []
+            for item in candidates:
+                item = item.resolve()
+                if item.is_relative_to(root) and "node_modules" not in item.relative_to(root).parts and item.is_file():
+                    matches.append(item)
+            # Extensionless resolution depends on bundler configuration; do not guess.
+            unique = set(matches)
+            return next(iter(unique)) if len(unique) == 1 else None
+
+        # Recognize only the scaffold's explicit Webpack output and entry syntax.
+        bundles: dict[Path, str] = {}
+        config = root / "webpack.config.js"
+        if config.is_file() and config.resolve().is_relative_to(root):
+            try:
+                config_text = config.read_text(encoding="utf-8")
+                entry = re.search(r"\bentry\s*:\s*\{([^{}]*)\}", config_text, re.S)
+                output = re.search(r"\boutput\s*:\s*\{([^{}]*)\}", config_text, re.S)
+                if entry and output:
+                    out = output.group(1)
+                    directory = re.search(r"\bpath\s*:\s*path\.resolve\(\s*__dirname\s*,\s*['\"](build|dist)['\"]\s*\)", out)
+                    filename = re.search(r"\bfilename\s*:\s*['\"]\[name\]\.js['\"]", out)
+                    if directory and filename:
+                        for match in re.finditer(r"(?:^|,)\s*['\"]?([\w-]+)['\"]?\s*:\s*(?:\[\s*)?['\"](\./[^'\"]+)['\"]\s*\]?", entry.group(1)):
+                            bundles[root / directory.group(1) / (match.group(1) + ".js")] = match.group(2)
+            except (OSError, UnicodeError):
+                uncertain(config, "无法读取构建配置")
+
+        def enqueue(base: Path, ref: str, scope: str, source: Path) -> None:
+            target = resolve(base, ref)
+            if target:
+                pending.append((target, scope))
+            # Map only explicitly named built outputs; never infer from a source filename.
+            try:
+                parsed = urlsplit(ref)
+                ref_path = Path(parsed.path)
+                output_path = ((root / str(ref_path).lstrip("/")) if ref_path.is_absolute() else (base / ref_path)).resolve()
+                mapped = bundles.get(output_path) if not parsed.scheme and not parsed.netloc else None
+            except ValueError:
+                mapped = None
+            mapped_target = resolve(root, mapped) if mapped else None
+            if mapped_target:
+                pending.append((mapped_target, scope))
+            if not target and not mapped_target:
+                uncertain(source, f"无法解析 {scope} 引用 {ref}")
+
+        for field_name, scope in (("frame", "ui"), ("main", "vm")):
+            ref = (manifest or {}).get(field_name)
+            if isinstance(ref, str) and ref.strip():
+                enqueue(root, ref, scope, root / "manifest.json")
+
+        # A direct npm start node script is development infrastructure, not plugin VM.
+        try:
+            package_path = root / "package.json"
+            if not package_path.resolve().is_relative_to(root):
+                raise ValueError("package.json escapes root")
+            package = json.loads(package_path.read_text(encoding="utf-8"))
+            command = package.get("scripts", {}).get("start", "")
+            args = shlex.split(command) if isinstance(command, str) else []
+            if len(args) == 2 and args[0] == "node" and not args[1].startswith("-"):
+                server = resolve(root, args[1])
+                if server:
+                    pending.append((server, "dev_server"))
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError, AttributeError):
+            pass
+
+        class Scripts(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__()
+                self.refs: list[str] = []
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                if tag.lower() == "script":
+                    self.refs.extend(value for key, value in attrs if key.lower() == "src" and value)
+
+        imports = re.compile(r"\b(?:import\s*(?:[^'\";]*?\sfrom\s*)?|export\s+[^'\";]*?\sfrom\s*|require\s*\(\s*|import\s*\(\s*)['\"]([^'\"]+)['\"]")
+        while pending:
+            path, scope = pending.pop()
+            if scope in scopes.get(path, set()):
+                continue
+            scopes.setdefault(path, set()).add(scope)
+            try:
+                text = texts.get(path)
+                if text is None:
+                    text = path.read_text(encoding="utf-8")
+                    texts[path] = text
+                    code_files.append((path, text))
+            except (OSError, UnicodeError) as error:
+                issues.append(Issue(
+                    issue_id="SCOPE-UNREADABLE", severity="HIGH", category="RULE",
+                    code="SCOPE_UNREADABLE", message="依赖不可读取，无法完成静态校验。",
+                    file=str(path.relative_to(root)), evidence=str(error), repairable=False,
+                ))
+                continue
+            if path.suffix.lower() in {".html", ".htm"}:
+                parser = Scripts()
+                parser.feed(text)
+                for ref in parser.refs:
+                    enqueue(path.parent, ref, scope, path)
+            for match in imports.finditer(text):
+                ref = match.group(1)
+                if ref.startswith(("./", "../", "/")):
+                    enqueue(path.parent, ref, scope, path)
+                elif scope != "dev_server" and ref != "@manycore/idp-sdk":
+                    uncertain(path, f"外部模块未检查：{ref}")
+            if re.search(r"\b(?:import|require)\s*\(\s*(?!['\"])", text):
+                uncertain(path, "动态模块引用无法静态解析")
+            if scope == "ui" and re.search(r"\bcreateElement\s*\(\s*['\"]script['\"]", text, re.I):
+                uncertain(path, "动态脚本引用无法静态解析")
+
+        for path, _ in code_files:
+            roles = scopes.get(path, set())
+            if not roles or len(roles) > 1:
+                uncertain(path, "未关联入口" if not roles else "同时属于 " + ", ".join(sorted(roles)))
+        return scopes, issues
+
     @staticmethod
     def _files_for_scope(
-        code_files: list[tuple[Path, str]], scope: str
+        code_files: list[tuple[Path, str]], scope: str, scopes: dict[Path, set[str]]
     ) -> list[tuple[Path, str]]:
-        """按规则 scope 限定内容类检测作用的文件类型。"""
-        if scope == "ui":
-            return [(p, t) for p, t in code_files if p.suffix.lower() in {".html", ".htm", ".jsx", ".tsx"}]
-        if scope == "vm":
-            return [(p, t) for p, t in code_files if p.suffix.lower() in {".js", ".ts", ".jsx", ".tsx"}]
+        if scope in {"ui", "vm"}:
+            return [(p, t) for p, t in code_files if scope in scopes.get(p, set())]
         return list(code_files)
 
     @staticmethod
@@ -611,14 +756,32 @@ class ProjectValidator:
         return False
 
     @staticmethod
+    def _invalid_message_receivers(text: str, rule_id: str) -> list[str]:
+        # Support only a direct immutable binding, not arbitrary alias/data-flow guesses.
+        aliases: set[str] = set()
+        if rule_id == "KJL-COMM-002":
+            for match in re.finditer(r"\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*IDP\.Miniapp\.view\.defaultFrame\s*;", text):
+                name = match.group(1)
+                declarations = re.findall(r"\b(?:const|let|var|function|class)\s+" + re.escape(name) + r"\b", text)
+                escaped = re.escape(name)
+                modified = re.search(r"\b" + escaped + r"\s*\.\s*postMessage\s*=", text)
+                shadowed = re.search(
+                    r"(?:\bfunction(?:\s+[\w$]+)?\s*\([^)]*\b" + escaped
+                    + r"\b[^)]*\)|\([^)]*\b" + escaped + r"\b[^)]*\)\s*=>|\b"
+                    + escaped + r"\s*=>)", text,
+                )
+                if len(declarations) == 1 and not modified and not shadowed:
+                    aliases.add(name)
+        receivers = re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\.\s*postMessage\s*\(", text)
+        allowed = {"window.parent"} if rule_id == "KJL-COMM-001" else {"IDP.Miniapp.view.defaultFrame", *aliases}
+        return sorted({re.sub(r"\s+", "", receiver) for receiver in receivers} - allowed)
+
+    @staticmethod
     def _pattern_in_file(pattern: str, text: str, path: Path) -> bool:
-        # 简单通配：把 `IDP.*` 这种转成正则；其余做子串匹配
+        if pattern.endswith(".*"):
+            return bool(re.search(r"(?<![\w$])" + re.escape(pattern[:-1]), text))
         if "*" in pattern:
-            regex = re.compile("^" + re.escape(pattern).replace(r"\*", ".*") + "$")
-            for line in text.splitlines():
-                if regex.search(line.strip()):
-                    return True
-            return False
+            return bool(re.search(re.escape(pattern).replace(r"\*", ".*"), text))
         return pattern in text
 
     @staticmethod

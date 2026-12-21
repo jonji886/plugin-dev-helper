@@ -135,14 +135,9 @@
       "id": "MCP-A09",
       "tool": "get_api",
       "category": "boundary",
-      "description": "指定不存在的 SDK 版本时必须给出 version_warning，且仍返回真实版本",
+      "description": "指定未收录 SDK 版本时明确拒绝，不冒充该版本的结果",
       "arguments": {"symbol": "IDP.Miniapp.exit", "sdk_version": "9.99.0"},
-      "expect": {
-        "status": "ok",
-        "equals": {"found": true, "sdk_version": "1.83.0"},
-        "truthy": ["version_warning"],
-        "contains": {"version_warning": "9.99.0"}
-      }
+      "expect": {"status": "version_unavailable", "equals": {"found": false, "sdk_version": "9.99.0"}}
     },
     {
       "id": "MCP-A10",
@@ -338,9 +333,9 @@
       "id": "MCP-D04",
       "tool": "search_docs",
       "category": "boundary",
-      "description": "按不存在的 SDK 版本过滤后，结果只允许是无版本的文档或该版本的符号",
+      "description": "未收录 SDK 版本不得作为成功检索结果返回",
       "arguments": {"query": "工具插件 UI 和 VM 怎么通信", "top_k": 5, "sdk_version": "9.99.0"},
-      "expect": {"status": "ok", "all_in": {"results[*].sdk_version": ["", "9.99.0"]}}
+      "expect": {"status": "version_unavailable", "equals": {"result_count": 0}}
     },
     {
       "id": "MCP-D05",
@@ -493,22 +488,21 @@
       "id": "MCP-F05",
       "tool": "validate_api_usage",
       "category": "boundary",
-      "description": "SDK 版本不一致只告警（warning），不应把合法用法判成 invalid",
+      "description": "SDK 版本未收录时不能将代码判为校验通过",
       "arguments": {"code": "IDP.Miniapp.uploadDataAsync({ miniappId: \"1\", data: \"x\" });", "sdk_version": "9.99.0"},
       "expect": {
-        "status": "ok",
-        "equals": {"valid": true},
-        "contains_any": {"issues[*].type": ["sdk_version_mismatch"]}
+        "status": "version_unavailable",
+        "equals": {"valid": false}
       }
     },
     {
       "id": "MCP-F06",
       "tool": "validate_api_usage",
       "category": "boundary",
-      "description": "超长代码应被截断并如实标注 truncated",
+      "description": "超长代码必须拒绝完整校验，不得误报通过",
       "arguments": {"code": "IDP.Miniapp.exit();\n// pad\n"},
       "force": {"code_pad_to": 25000},
-      "expect": {"status": "ok", "equals": {"truncated": true}}
+      "expect": {"status": "error", "equals": {"truncated": true, "valid": false, "error_type": "code_too_long"}}
     },
     {
       "id": "MCP-F07",
