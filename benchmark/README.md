@@ -8,7 +8,7 @@
 ```
 benchmark/
 ├── README.md            # 本文件：评测协议
-├── tasks.json           # 任务集（10 个任务，含验收标准与参考解路径）
+├── tasks.json           # 任务集（12 个任务，含验收标准、参考解路径与预登记的 MCP 价值假设）
 ├── mcp_golden.json      # MCP 工具级黄金评测集（58 条，确定性，可进 CI）
 ├── mcp_sequences.json   # MCP 多轮调用序列集（6 条，验证跨步骤引用/指代）
 ├── mcp_gate.json        # 评测门禁阈值（工具级 + 序列级）
@@ -23,8 +23,8 @@ benchmark/
 │   ├── mcp_eval_results.json      # 工具级评测结果
 │   ├── mcp_sequences_results.json # 序列评测结果
 │   ├── mcp_stability.json         # 稳定性验收结果
-│   ├── workspaces/                # 每次 run 的独立工作区（baseline/<task>-r<k>、mcp/<task>-r<k>）
-│   └── codebuddy-<timestamp>/     # 真实 CodeBuddy 端到端结果（含 comparison.md）
+│   ├── workspaces/                # 每次 run 的独立工作区（baseline|strong-baseline|mcp /<task>-r<k>）
+│   └── codebuddy-<timestamp>/     # 真实 CodeBuddy 端到端结果（含 comparison.md / statistics.json / hypotheses.json）
 └── badcases/
     └── README.md        # Bad Case 收集规范
 ```
@@ -171,30 +171,74 @@ Abstention Correctness（T09 类任务必须明确说明不存在）。
 
 轨迹格式与落盘规范见 [`traces/README.md`](traces/README.md)。
 
-## 6. 端到端协议（无 MCP vs 有 MCP）
+## 6. 端到端协议（三个条件：弱基线 / 强基线 / MCP）
 
 对 `tasks.json` 中每个任务（`--runs N`，默认 `N=1`）：
 
 1. 从 `fixtures/<task>/` 复制到**独立工作区** `results/workspaces/<mode>/<task>-r<k>`。
-   每次 run 都从干净 fixture 开始，**不复用上次被修改的工作区**；正式建议 `10 tasks × 3 runs × 2 conditions`。
-2. 使用同一份 `task_prompt` 驱动同一 CodeBuddy。
-3. **基线（无 MCP）**：工作区**不**写入 `.codebuddy/mcp.json`，Agent 不能调用 Plugin Dev Helper MCP。
-4. **实验（有 MCP）**：工作区写入 `.codebuddy/mcp.json`（plugin-dev-helper），Agent 真实接入 MCP。
-5. 采集：`accepted`、MCP 调用轨迹、最终代码正确性、token / 耗时（不可得者标记 UNAVAILABLE）。
+   每次 run 都从干净 fixture 开始，**不复用上次被修改的工作区**；正式建议 `12 tasks × 3 runs × 3 conditions`。
+2. 使用同一份任务 prompt（`task_prompt`）驱动同一 CodeBuddy。
+3. 三个条件（`--mode all`；`--mode both` 仍为历史的「弱基线 + MCP」两条件口径）：
 
-**Baseline 隔离校验（Isolation Verification）**：仅「不写工作区配置」不足以强隔离（CodeBuddy 可能合并
-用户级 / 全局配置）。import 时对每个 run 执行 `verify_isolation`，检查工作区是否含 `.codebuddy/mcp.json`：
+| 条件 | MCP | SDK 类型声明与文档 | 说明 |
+|---|---|---|---|
+| `baseline`（弱基线） | 不可用 | 无 | Agent 只能依赖模型先验。fixture 的 tsconfig 对 SDK 的引用悬空，等价于「未安装 SDK」 |
+| `strong-baseline`（强基线） | 不可用 | **有** | 工作区自带 `node_modules/@manycore/idp-sdk/index.d.ts` 与 `docs/`，tsconfig 在工作区内自洽；prompt 追加「完成后必须运行类型检查」的环境说明。代表「把 SDK 和文档直接交给 Agent」这一更简单的替代方案 |
+| `mcp` | 可用 | 无 | 工作区写入 `.codebuddy/mcp.json`（plugin-dev-helper），Agent 真实接入 MCP |
 
-- baseline 检测到 MCP 配置 → 该 run 标记 `INVALID_ENVIRONMENT`，**排除出正式 Baseline 聚合**；
-- 工作区缺失无法检查 → `isolation_verified = UNAVAILABLE`；
-- 每个 run 的 `mode / mcp_expected / mcp_detected / isolation_verified` 写入结果 metadata。
+**为什么需要强基线**：只和「什么都没有」的弱基线比较，无法回答「把类型声明和文档放进工程、让 Agent 自己读，
+不就行了？」。MCP 的增益必须相对强基线评估；如果强基线与 MCP 成功率相当，MCP 的价值就只能体现在
+耗时、调用次数或任务覆盖面上，而不能声称「正确率提升」。
+
+4. 采集：验收结果、MCP 调用轨迹与次数、任务外新增文件数、操作者实测的耗时与 token（可选，见下）。
+
+**环境校验（Isolation Verification）**：仅「不写工作区配置」不足以强隔离（CodeBuddy 可能合并
+用户级 / 全局配置）。import 时对每个 run 执行 `verify_isolation`，同时检查两件事：
+
+- **MCP 配置**：`mcp` 条件应含 `.codebuddy/mcp.json`，其余条件不得含有；
+- **上下文包**：`strong-baseline` 条件应含 SDK 类型声明与 `docs/`，其余条件不得含有（否则对照条件被文档污染）。
+
+任一项与设计不符 → 该 run 标记 `INVALID_ENVIRONMENT`，**排除出正式聚合**；工作区缺失无法检查 →
+`isolation_verified = UNAVAILABLE`。每个 run 的检查结果写入 `raw_results.json` 的 `extra.isolation`。
+
+**成本采集**：CodeBuddy 不提供程序化的耗时 / token 统计。如需量化成本，执行者在工作区写入 `timing.json`：
+
+```json
+{"elapsed_seconds": 120, "input_tokens": 8000, "output_tokens": 1200}
+```
+
+字段均可选；import 时只采信正数，来源标注为 `operator_recorded`。未记录的项保持 `UNAVAILABLE`，不估算。
+可自动获得的替代开销指标：MCP 调用次数、任务外新增文件数。
 
 结果汇总写入 `results/codebuddy-<timestamp>/`（`metadata.json` / `raw_results.json` / `aggregate.json` /
-`comparison.md` / `agent_trace_results.json`）与 `traces/codebuddy-<timestamp>/`（canonical trace）。
-公开结果统一使用**相对仓库根的路径**，metadata 时间字段为 ISO 8601，不暴露本机绝对路径。
+`comparison.md` / `statistics.json` / `hypotheses.json` / `agent_trace_results.json`）与
+`traces/codebuddy-<timestamp>/`（canonical trace）。公开结果统一使用**相对仓库根的路径**，
+metadata 时间字段为 ISO 8601，不暴露本机绝对路径。
 
 > 说明：fixture 是最小工程，仅用于类型层面验收。真实插件运行还需要
 > `manifest.json` + `page.html`，不在本评测范围内。
+
+### 预登记假设（`mcp_value_hypothesis`）
+
+每个任务在运行前登记对 MCP 价值的预期，报告按假设分组呈现，**不根据结果反推或删改任务**：
+
+| 假设 | 含义 | 任务 |
+|---|---|---|
+| `gain` | 任务依赖 SDK 知识，预期 MCP 有增益 | T01–T10 |
+| `neutral` | 任务不依赖 SDK，MCP 没有可提供的信息；用于观察是否产生多余的 MCP 调用 | T11（纯 TypeScript 逻辑） |
+| `risk` | SDK 中存在易混淆的同名候选，检索结果可能帮助消歧，也可能把 Agent 引向错误候选 | T12（三个同名 `exit()`） |
+
+如果 MCP 的增益只出现在 `gain` 组、在 `neutral` 组没有拖慢或拖垮成功率，结论才更可信；
+如果 `risk` 组在 MCP 条件下反而出错，也应如实报告。
+
+### 统计口径
+
+- 每个条件报告成功率及 **Wilson 95% 置信区间**。例如 10/10 的置信区间约为 [0.72, 1.00]，不能读作「真实成功率接近 100%」。
+- MCP 与每个对照条件的差异报告 **Fisher 精确检验（双侧）p 值**。`p < 0.05` 才写「差异显著」；
+  否则明确写「样本量不足以区分两个条件，不能据此声称 MCP 有增益，也不能声称无增益」。
+- 检验把每个 run 视为独立样本；同一任务的多次 run 存在任务内相关，p 值偏乐观。提高可信度的办法是增加任务数与 `--runs`，
+  而不是对小样本做更复杂的统计。
+- 任务集由本项目作者设计，结论只适用于本任务集覆盖的任务类型。
 
 ## 7. Coding Agent 端到端 Benchmark（真实 CodeBuddy）
 
@@ -208,7 +252,7 @@ Abstention Correctness（T09 类任务必须明确说明不存在）。
 
 | Driver | 说明 |
 |---|---|
-| `reference` | 确定性 stand-in：mcp 应用参考解、baseline 原样 fixture。仅用于 **harness / evaluator 自检**，不是 Agent 分数 |
+| `reference` | 确定性 stand-in：mcp 应用参考解，baseline / strong-baseline 原样 fixture（强基线会装入 SDK 上下文包）。仅用于 **harness / evaluator 自检**，不是 Agent 分数；强基线在此同样只是下界 |
 | `codebuddy-manual` | **真实执行**：Harness 准备隔离工作区 + prompt + MCP 配置，由真实 CodeBuddy 执行后回灌 artifact + trace（标记 `manual_execution=true`） |
 | `codebuddy-cli` | 真实调用 `buddycn chat`；本环境该 CLI 不向 stdout 返回结果，无法 headless 采集 → 自动判 **NOT_RUN**，不伪造任何输出 |
 
@@ -216,18 +260,21 @@ Abstention Correctness（T09 类任务必须明确说明不存在）。
 
 ```bash
 # 自检（确定性，非 Agent 分数）
-python scripts/run_coding_agent_benchmark.py --driver reference --mode both
+python scripts/run_coding_agent_benchmark.py --driver reference --mode all
 
-# 真实 CodeBuddy：准备 → 在真实 CodeBuddy 中执行 → 回灌评估
-python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare --runs 1 --mode both
-python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --import  --runs 1 --mode both
+# 真实 CodeBuddy：准备 → 在真实 CodeBuddy 中执行 → 回灌评估（三个条件）
+python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare --runs 1 --mode all
+python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --import  --runs 1 --mode all
 ```
 
 ### 控制变量与诚实性
 
-- **唯一变量**：是否可访问 plugin-dev-helper MCP（其余：Agent / 任务 / fixture / evaluator / validator / acceptance 固定）。
+- **条件差异**：各条件只相差「能否访问 plugin-dev-helper MCP」与「是否自带 SDK 上下文」；Agent / 任务 / fixture / evaluator / validator / acceptance 固定。
+- **强基线**：MCP 的增益相对 `strong-baseline`（自带 SDK 类型声明与文档、被要求类型检查）评估，而不只是相对弱基线。
+- **预登记假设**：任务在运行前登记 `mcp_value_hypothesis`，报告按假设分组。
 - **runs**：支持 `--runs N`；每次 run 独立 workspace，从同一 fixture 干净复制。
-- **隔离**：baseline 工作区不写 MCP 配置，并在 import 时用 `verify_isolation` 校验；被污染 run 不计入正式 Baseline。
+- **环境校验**：import 时用 `verify_isolation` 同时校验 MCP 配置与上下文包是否符合各条件设计；被污染 run 不计入正式聚合。
+- **统计**：成功率附 Wilson 95% 置信区间，条件间差异附 Fisher 精确检验；样本不足时明确写「不足以区分」，见 `statistics.json`。
 - API / RULE 判定与线上 MCP 共用同一份 `data/knowledge` 与 `rules/kujiale`；`dist` / `build` / `node_modules` 不参与；源码级任务不评估工程完整性规则（`KJL-DEV-*` / `KJL-MANIFEST-*`）。
 - **First Pass Success 定义**：首次候选实现**未经修复**即通过验收。当前 CodeBuddy 轨迹无法可靠区分
   「首次候选实现」与「自修复」→ **`UNAVAILABLE`**，不把 Final Success 当作 First Pass，不伪造。
@@ -250,7 +297,13 @@ Agent：CodeBuddy（manual / import）· 任务 10 · **1 run/task** · Evaluato
 | First Pass Success Rate | UNAVAILABLE | UNAVAILABLE | — |
 | Latency / Token | UNAVAILABLE | UNAVAILABLE | — |
 
-> baseline 4/10、MCP 10/10；每任务 1 次，不能视为稳定统计结论。新表是离线重评，不是重新运行 Agent。原始报告作为历史记录保留。
+> baseline 4/10、MCP 10/10；每任务 1 次。Fisher 精确检验（双侧）p = 0.0108，差异在 0.05 水平显著；
+> 但 MCP 成功率的 Wilson 95% 置信区间为 [0.72, 1.00]、弱基线为 [0.17, 0.69]，真实成功率的估计仍不精确。
+> 新表是离线重评，不是重新运行 Agent。原始报告作为历史记录保留。
+
+> **尚未回答的问题**：该实验只有弱基线，**没有强基线数据**，因此不能回答「把 SDK 类型声明与文档直接交给 Agent
+> 是否已经足够」。强基线与新增的 T11 / T12 需要用 `--mode all` 重新执行真实 Agent 后才有结论；在那之前，
+> 「MCP 相对弱基线有增益」成立，「MCP 优于更简单的替代方案」尚未验证。
 
 > 局限：1 run/task 样本量小，不代表统计稳定（协议支持 `--runs N`，推荐 3）；baseline 是否完全禁用全局
 > MCP 取决于 CodeBuddy 配置合并行为（已在 `metadata.json` 披露，且 import 时做 `verify_isolation`）；

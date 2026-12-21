@@ -1,10 +1,14 @@
 """Coding Agent Benchmark Harness：Baseline vs MCP（确定性评估 + 真实 CodeBuddy Driver）。
 
 设计原则（ADR-004）：
-- 控制变量：两组实验唯一差异是「是否可访问 plugin-dev-helper MCP」。
-- 公平：相同任务、相同初始 fixture、相同 Project Validator、相同 Evaluator。
+- 控制变量：各条件使用相同任务、初始 fixture、Project Validator 与 Evaluator，只相差
+  「能否访问 plugin-dev-helper MCP」与「是否自带 SDK 上下文」。
+- 公平：除弱基线外提供强基线（strong-baseline）——工作区自带 SDK 类型声明与文档、并被要求
+  运行类型检查，代表「把 SDK 直接交给 Agent」这一更简单的替代方案。MCP 的增益必须相对强基线评估。
+- 预登记假设：每个任务在运行前登记 mcp_value_hypothesis（gain / neutral / risk），报告按假设分组。
 - 确定性：结果由 Project Validator + acceptance 判定，不依赖 LLM Judge。
 - 诚实：任何不可得数据标记 UNAVAILABLE；任何未执行数据标记 NOT_RUN；绝不伪造。
+  成功率附 Wilson 95% 置信区间，条件间差异附 Fisher 精确检验，样本不足时明确写「不足以区分」。
 
 Driver 分层（scripts/agent_drivers/）：
 - reference（默认）：确定性 stand-in，mcp 应用参考解、baseline 原样 fixture。
@@ -28,6 +32,7 @@ import tempfile
 import time
 import traceback
 from dataclasses import dataclass, field, replace
+from math import comb
 from pathlib import Path
 from typing import Any
 
@@ -43,13 +48,39 @@ from mcp_server.services.project_validator import Issue, ValidationResult  # noq
 from mcp_server.config import get_mcp_settings  # noqa: E402
 from mcp_server.runtime import build_container  # noqa: E402
 from scripts.agent_drivers import (  # noqa: E402
+    MODE_BASELINE,
+    MODE_MCP,
+    MODE_ORDER,
+    MODE_STRONG_BASELINE,
+    CONTEXT_DOCS_DIR,
     AgentRunResult,
     CodeBuddyCLIDriver,
     CodeBuddyConfig,
     CodeBuddyManualDriver,
     ReferenceDriver,
+    context_pack_present,
     normalize_codebuddy_trace,
+    resolve_modes,
 )
+
+# 预登记的 MCP 价值假设（见 benchmark/tasks.json meta.field_notes）。
+MCP_VALUE_HYPOTHESES = ("gain", "neutral", "risk")
+HYPOTHESIS_LABELS = {
+    "gain": "预期有增益（依赖 SDK 知识）",
+    "neutral": "预期无增益（不依赖 SDK，度量额外开销）",
+    "risk": "可能受损（存在易混淆的同名候选）",
+}
+# 每个条件对应的 trace condition 名称与落盘文件名。
+TRACE_CONDITIONS = {
+    MODE_BASELINE: ("without_mcp", "without_mcp.json"),
+    MODE_STRONG_BASELINE: ("without_mcp_with_sdk_context", "without_mcp_context.json"),
+    MODE_MCP: ("with_mcp", "with_mcp.json"),
+}
+# 操作者可在工作区记录的实测成本（manual 模式 CodeBuddy 不提供程序化统计）。
+TIMING_FILE = "timing.json"
+# 不计入「任务外新增文件」的工作区路径（ harness 产物、上下文包、构建产物）。
+_HARNESS_OWNED_TOP = {"node_modules", "dist", "build", ".codebuddy", "docs"}
+_HARNESS_OWNED_FILES = {"task_prompt.md", "trace.json", TIMING_FILE}
 
 
 @dataclass
@@ -68,6 +99,8 @@ class BenchmarkCase:
     allow_abstention: bool = False
     typecheck_required: bool = False
     build_required: bool = False
+    # 运行前登记的 MCP 价值假设：gain / neutral / risk（报告按假设分组，不以结果反推任务）。
+    mcp_value_hypothesis: str = "gain"
 
 
 # 只有明确要求拒绝编造的任务才要求轨迹提供 abstained=true。
@@ -364,8 +397,14 @@ def load_cases(tasks_json: Path) -> list[BenchmarkCase]:
             allow_abstention=category in ABSTENTION_CATEGORIES,
             typecheck_required=bool(acceptance.get("typecheck", False)),
             build_required=bool(acceptance.get("build", False)),
+            mcp_value_hypothesis=_hypothesis(raw.get("mcp_value_hypothesis")),
         ))
     return cases
+
+
+def _hypothesis(value: object) -> str:
+    """未登记或非法的假设一律按 gain 处理（历史任务集未声明该字段）。"""
+    return value if value in MCP_VALUE_HYPOTHESES else "gain"
 
 
 def load_tasks_raw(tasks_json: Path) -> dict[str, dict]:
@@ -402,13 +441,19 @@ def run_case(case: BenchmarkCase, driver, mode: str,
         abstain_expected=case.allow_abstention,
         issues=derived["issues"],
         extra={"first_pass_basis": "unavailable", "first_pass_reason":
-               "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair"},
+               "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+               # reference 驱动的耗时是 harness 自身耗时，不代表真实 Agent 延迟。
+               "latency_source": "harness_elapsed"},
     )
+
+
+def _mean(values: list[float]) -> float | str:
+    return round(sum(values) / len(values), 2) if values else "UNAVAILABLE"
 
 
 def aggregate(results: list[CaseResult]) -> dict[str, Any]:
     measured = [r for r in results if r.extra.get("run_status") != "NOT_RUN"]
-    n = len(measured) or 1
+    n = len(measured)
     abstain = [r for r in measured if r.abstain_expected]
     # 未执行项保留在原始结果，但不混入正式成功率分母。
     first_pass_known = [r.first_pass for r in measured if r.first_pass is not None]
@@ -417,8 +462,22 @@ def aggregate(results: list[CaseResult]) -> dict[str, Any]:
         first_pass_rate = "UNAVAILABLE"
     else:
         first_pass_rate = round(sum(1 for v in first_pass_known if v) / len(first_pass_known), 4)
+    successes = sum(r.success for r in measured)
+    # 成本只在有实测来源时才汇总；缺失的 run 不估算、不以 0 混入均值。
+    timed = [r for r in measured if r.extra.get("latency_source") not in (None, "", "UNAVAILABLE")]
+    token_reports = [r.tokens for r in measured if isinstance(r.tokens, dict)]
+    tokens: Any = "UNAVAILABLE"
+    if measured and len(token_reports) == n:
+        tokens = {
+            "mean_total_tokens": round(sum(t.get("total", 0) for t in token_reports) / n, 1),
+            "mean_input_tokens": round(sum(t.get("input", 0) for t in token_reports) / n, 1),
+            "mean_output_tokens": round(sum(t.get("output", 0) for t in token_reports) / n, 1),
+            "source": measured[0].extra.get("token_source", "UNAVAILABLE"),
+        }
     return {
-        "task_success_rate": round(sum(r.success for r in measured) / n, 4) if measured else "UNAVAILABLE",
+        "task_success_rate": round(successes / n, 4) if measured else "UNAVAILABLE",
+        "success_count": successes,
+        "success_ci95": wilson_interval(successes, n),
         "first_pass_success_rate": first_pass_rate,
         "api_correctness": round(sum(r.api_correct for r in measured) / n, 4) if measured else "UNAVAILABLE",
         "constraint_violation_rate": round(sum(r.constraint_violation for r in measured) / n, 4) if measured else "UNAVAILABLE",
@@ -426,11 +485,118 @@ def aggregate(results: list[CaseResult]) -> dict[str, Any]:
         "abstention_correct_rate": (
             round(sum(r.success and r.abstained for r in abstain) / len(abstain), 4) if abstain else None
         ),
-        "mean_latency_ms": round(sum(r.latency_ms for r in measured) / n, 2) if measured else "UNAVAILABLE",
-        "tokens": "UNAVAILABLE",
-        "count": len(measured),
-        "not_run_count": len(results) - len(measured),
+        "mean_latency_ms": _mean([r.latency_ms for r in timed]),
+        "latency_measured_count": len(timed),
+        "latency_source": timed[0].extra.get("latency_source") if timed else "UNAVAILABLE",
+        "tokens": tokens,
+        "count": n,
+        "not_run_count": len(results) - n,
     }
+
+
+# ---------------------------------------------------------------------------
+# 统计检验（确定性，不依赖第三方统计库）
+# ---------------------------------------------------------------------------
+
+
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> list[float] | str:
+    """成功率的 Wilson 95% 置信区间；小样本下比正态近似更保守。"""
+    if n <= 0:
+        return "UNAVAILABLE"
+    p = successes / n
+    denominator = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denominator
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denominator
+    return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
+
+
+def fisher_exact_two_sided(a_success: int, a_n: int, b_success: int, b_n: int) -> float | str:
+    """两个条件成功率差异的 Fisher 精确检验（双侧）。
+
+    把两组视为从同一总体抽出的样本：成功总数固定，看这 14 个成功（举例）如何分配到两组。
+    设 A 组 n_A 个 run、其中 x 个成功，则 P(x) = C(S, x)·C(N−S, n_A−x) / C(N, n_A)，
+    其中 N 为两组 run 总数、S 为成功总数；双侧 p 值为「与观测同样或更极端」的分配概率之和。
+    样本为空时返回 UNAVAILABLE，不退化为 0 或 1。
+    """
+    if a_n <= 0 or b_n <= 0:
+        return "UNAVAILABLE"
+    total_success = a_success + b_success
+    total = a_n + b_n
+    total_failure = total - total_success
+
+    def probability(x: int) -> float:
+        return comb(total_success, x) * comb(total_failure, a_n - x) / comb(total, a_n)
+
+    lower = max(0, total_success - b_n)
+    upper = min(a_n, total_success)
+    observed = probability(a_success)
+    p_value = sum(probability(x) for x in range(lower, upper + 1) if probability(x) <= observed + 1e-12)
+    return round(min(1.0, p_value), 4)
+
+
+def compare_modes(per_mode: dict[str, list[CaseResult]]) -> dict[str, Any]:
+    """MCP 相对每个对照条件的差异、置信区间与显著性；供 comparison.md 与 statistics.json 使用。"""
+    comparisons: dict[str, Any] = {}
+    mcp_results = per_mode.get(MODE_MCP, [])
+    mcp_successes = sum(r.success for r in mcp_results)
+    for mode in MODE_ORDER:
+        results = per_mode.get(mode, [])
+        if mode == MODE_MCP or not results:
+            continue
+        successes = sum(r.success for r in results)
+        p_value = fisher_exact_two_sided(mcp_successes, len(mcp_results), successes, len(results))
+        significant = isinstance(p_value, float) and p_value < 0.05
+        comparisons[f"{MODE_MCP}_vs_{mode}"] = {
+            "mcp": {"success": mcp_successes, "n": len(mcp_results),
+                    "rate": round(mcp_successes / len(mcp_results), 4),
+                    "ci95": wilson_interval(mcp_successes, len(mcp_results))},
+            mode: {"success": successes, "n": len(results),
+                   "rate": round(successes / len(results), 4),
+                   "ci95": wilson_interval(successes, len(results))},
+            "delta": round((mcp_successes / len(mcp_results)) - (successes / len(results)), 4),
+            "fisher_p_two_sided": p_value,
+            "significant_at_0_05": significant if p_value != "UNAVAILABLE" else "UNAVAILABLE",
+            "interpretation": (
+                "差异在 0.05 水平显著" if significant else
+                "未达 0.05 显著水平：当前样本量不足以区分两个条件，不能据此声称 MCP 有增益，也不能声称无增益"
+            ) if p_value != "UNAVAILABLE" else "样本不足，无法检验",
+        }
+    return {
+        "method": "Fisher exact test (two-sided) on task success; Wilson 95% CI per arm",
+        "caveats": [
+            "检验把每个 run 视为独立样本；同一任务的多次 run 存在任务内相关，p 值偏乐观。",
+            "显著性只说明差异不像抽样波动，不说明差异来自 MCP 以外的原因是否已排除（见隔离校验与任务设计）。",
+            "任务集由本项目作者设计；结论仅适用于本任务集所覆盖的任务类型。",
+        ],
+        "comparisons": comparisons,
+    }
+
+
+def hypothesis_breakdown(cases: list[BenchmarkCase], per_mode: dict[str, list[CaseResult]]) -> list[dict]:
+    """按预登记假设分组呈现各条件的成功率与 MCP 调用数，检验「增益是否只出现在预期之处」。"""
+    modes = [m for m in MODE_ORDER if m in per_mode]
+    rows: list[dict] = []
+    for hypothesis in MCP_VALUE_HYPOTHESES:
+        ids = {c.id for c in cases if c.mcp_value_hypothesis == hypothesis}
+        if not ids:
+            continue
+        row: dict[str, Any] = {
+            "hypothesis": hypothesis,
+            "label": HYPOTHESIS_LABELS[hypothesis],
+            "task_ids": sorted(ids),
+        }
+        for mode in modes:
+            results = [r for r in per_mode[mode] if r.case_id in ids]
+            row[mode] = {
+                "success": sum(r.success for r in results), "n": len(results),
+                "mean_mcp_calls": _mean([
+                    (r.trace_metrics or {}).get("call_count", 0) for r in results
+                    if r.trace_metrics
+                ]),
+                "mean_extra_files": _mean([len(r.extra.get("extra_files", [])) for r in results]),
+            }
+        rows.append(row)
+    return rows
 
 
 # ---------------------------------------------------------------------------
@@ -439,7 +605,7 @@ def aggregate(results: list[CaseResult]) -> dict[str, Any]:
 
 
 def run_reference(args, cases, evaluator, driver, out_dir: Path) -> int:
-    modes = ["baseline", "mcp"] if args.mode == "both" else [args.mode]
+    modes = resolve_modes(args.mode)
     all_results: list[CaseResult] = []
     per_mode: dict[str, list[CaseResult]] = {m: [] for m in modes}
 
@@ -457,6 +623,9 @@ def run_reference(args, cases, evaluator, driver, out_dir: Path) -> int:
     summary = {m: aggregate(per_mode[m]) for m in modes}
     (out_dir / "agent_benchmark_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    statistics = compare_modes(per_mode)
+    (out_dir / "agent_benchmark_statistics.json").write_text(
+        json.dumps(statistics, ensure_ascii=False, indent=2), encoding="utf-8")
 
     _write_comparison(out_dir / "agent_benchmark_comparison.md", summary, modes,
                       reference=True)
@@ -484,7 +653,7 @@ def _mcp_servers_for(args) -> dict:
 
 
 def run_codebuddy_prepare(args, cases, driver: CodeBuddyManualDriver, out_dir: Path) -> int:
-    modes = ["baseline", "mcp"] if args.mode == "both" else [args.mode]
+    modes = resolve_modes(args.mode)
     manifest: list[dict] = []
     ws_root = out_dir / "workspaces"
     for mode in modes:
@@ -499,12 +668,14 @@ def run_codebuddy_prepare(args, cases, driver: CodeBuddyManualDriver, out_dir: P
                     "task_id": case.id,
                     "title": case.name,
                     "category": case.category,
+                    "mcp_value_hypothesis": case.mcp_value_hypothesis,
                     "mode": mode,
                     "run_index": run_index,
                     # 持久化使用相对仓库根的路径，不暴露本机绝对路径
                     "workspace": str(workspace.relative_to(ROOT)) if _is_relative_to(workspace, ROOT) else str(workspace),
                     "prompt_path": _rel_if_possible(res.metadata.get("prompt_path"), ROOT),
                     "mcp_enabled": bool(res.metadata.get("mcp_enabled")),
+                    "context_pack": bool(res.metadata.get("context_pack")),
                     "user_request": case.user_request,
                 })
     (out_dir / "runs_manifest.json").write_text(
@@ -520,11 +691,62 @@ def run_codebuddy_prepare(args, cases, driver: CodeBuddyManualDriver, out_dir: P
         }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[prepare] 已准备 {len(manifest)} 个工作区（{len(cases)} 任务 × "
           f"{args.runs} runs × {len(modes)} 条件）于 {ws_root}")
+    if MODE_STRONG_BASELINE in modes:
+        print(f"[prepare] {MODE_STRONG_BASELINE}：工作区自带 SDK 类型声明与 docs/，不含 MCP 配置；"
+              "请把 task_prompt.md 全文（含「环境说明」）交给 CodeBuddy。")
     print("[prepare] 请在真实 CodeBuddy 中逐一打开 workspace，完成任务后保存 vm.ts；")
-    print("          MCP 条件工作区已写入 .codebuddy/mcp.json；baseline 工作区不含 MCP 配置。")
+    print("          MCP 条件工作区已写入 .codebuddy/mcp.json；其余条件工作区不含 MCP 配置。")
+    print(f"          如需记录成本，可在每个工作区写入 {TIMING_FILE}："
+          "{\"elapsed_seconds\": 120, \"input_tokens\": 0, \"output_tokens\": 0}（字段均可选；"
+          "未记录的项在报告中保持 UNAVAILABLE）。")
     print(f"[prepare] 完成后运行：python scripts/run_coding_agent_benchmark.py "
           f"--driver codebuddy-manual --import --out-dir {out_dir}")
     return 0
+
+
+def _read_timing(workspace: Path) -> dict:
+    """读取操作者记录的实测成本；缺失或非法时返回空字典（对应 UNAVAILABLE）。"""
+    path = workspace / TIMING_FILE
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    timing: dict = {}
+    elapsed = data.get("elapsed_seconds")
+    if isinstance(elapsed, (int, float)) and not isinstance(elapsed, bool) and elapsed > 0:
+        timing["latency_ms"] = float(elapsed) * 1000
+    tokens = {
+        key: data.get(key)
+        for key in ("input_tokens", "output_tokens")
+        if isinstance(data.get(key), int) and not isinstance(data.get(key), bool) and data.get(key) >= 0
+    }
+    if tokens:
+        tokens["total"] = sum(tokens.values())
+        timing["tokens"] = tokens
+    return timing
+
+
+def _extra_files(workspace: Path, case: BenchmarkCase, benchmark_dir: Path) -> list[str]:
+    """Agent 在 fixture 与 harness 产物之外新增的文件（过度产出 / 无效修复的代理指标）。"""
+    fixture_dir = benchmark_dir / "fixtures" / case.fixture
+    if not workspace.is_dir() or not fixture_dir.is_dir():
+        return []
+    fixture_files = {str(p.relative_to(fixture_dir)) for p in fixture_dir.rglob("*") if p.is_file()}
+    extra = []
+    for path in workspace.rglob("*"):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(workspace)
+        if relative.parts[0] in _HARNESS_OWNED_TOP:
+            continue
+        name = relative.as_posix()
+        if name not in fixture_files and name not in _HARNESS_OWNED_FILES:
+            extra.append(name)
+    return sorted(extra)
 
 
 def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
@@ -536,24 +758,26 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cases_by_id = {c.id: c for c in cases}
     tasks_raw = load_tasks_raw(Path(args.tasks_json))
+    modes = [m for m in MODE_ORDER if m in manifest.get("modes", [])]
+    benchmark_dir = Path(args.benchmark_dir)
 
     run_id = f"codebuddy-{_stamp()}"
     ts_dir = Path(args.benchmark_dir) / "traces" / run_id
     ts_dir.mkdir(parents=True, exist_ok=True)
 
     all_results: list[CaseResult] = []
-    per_mode: dict[str, list[CaseResult]] = {"baseline": [], "mcp": []}
-    trace_payloads: list[dict] = []
-    trace_payloads_baseline: list[dict] = []
+    per_mode: dict[str, list[CaseResult]] = {m: [] for m in modes}
+    trace_payloads: dict[str, list[dict]] = {m: [] for m in modes}
 
     for entry in manifest["entries"]:
         case = cases_by_id.get(entry["task_id"])
-        if case is None:
+        mode = entry.get("mode", MODE_BASELINE)
+        if case is None or mode not in per_mode:
             continue
         workspace = Path(entry["workspace"])
         if not workspace.is_absolute():
             workspace = ROOT / workspace
-        # 隔离校验：验证 baseline 工作区确实未启用 MCP，mcp 工作区确实启用。
+        # 隔离校验：每个条件的 MCP 配置与上下文包必须与设计一致。
         isolation = verify_isolation(entry, workspace, ROOT)
         # 读取 trace（若真实 Agent 已回灌）
         trace_raw = None
@@ -565,20 +789,19 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 trace_raw = None
         trace_metrics: dict = {}
         trace_found = False
-        condition = "with_mcp" if entry["mode"] == "mcp" else "without_mcp"
+        condition, _ = TRACE_CONDITIONS.get(mode, ("without_mcp", "without_mcp.json"))
         if trace_raw:
             norm = normalize_codebuddy_trace(
                 trace_raw, run_id=run_id, agent=driver.config.agent, condition=condition)
             raw_task = tasks_raw.get(case.id, {})
             # 组合成单次 run 的 trace，供 check_agent_trace 评分
-            single = {"run_id": f"{run_id}-{entry['mode']}",
+            single = {"run_id": f"{run_id}-{mode}",
                       "agent": driver.config.agent, "condition": condition, "tasks": []}
             # 把该 task 的调用并入 single trace（按 task_id 匹配）
             for t in norm.get("tasks", []):
                 if t.get("task_id") == case.id:
                     single["tasks"].append(t)
-            target = trace_payloads if entry["mode"] == "mcp" else trace_payloads_baseline
-            target.append(single)
+            trace_payloads[mode].append(single)
             trace_found = bool(single["tasks"])
             # 直接本任务评分
             if raw_task:
@@ -599,11 +822,14 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
             success = False
             derived["failure_type"] = "NOT_RUN"
 
-        # 任一条件的 MCP 隔离未被明确证实，都不进入正式对照聚合。
+        # 任一条件的 MCP 隔离 / 上下文包未被明确证实，都不进入正式对照聚合。
         environment_invalid = isolation.get("isolation_verified") is not True
+        timing = _read_timing(workspace) if not run_not_executed else {}
+        extra_files = _extra_files(workspace, case, benchmark_dir)
         res = CaseResult(
-            case_id=case.id, mode=entry["mode"], run_index=entry["run_index"],
-            success=success, latency_ms=0.0,
+            case_id=case.id, mode=mode, run_index=entry["run_index"],
+            success=success, latency_ms=timing.get("latency_ms", 0.0),
+            tokens=timing.get("tokens", "UNAVAILABLE"),
             failure_type=("NOT_RUN" if run_not_executed else derived["failure_type"]), first_pass=None,
             api_correct=derived["api_correct"],
             constraint_violation=derived["constraint_violation"],
@@ -616,6 +842,7 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 "first_pass_basis": "unavailable",
                 "first_pass_reason":
                     "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+                "mcp_value_hypothesis": case.mcp_value_hypothesis,
                 "mcp_enabled": bool(entry["mcp_enabled"]),
                 "manual_execution": not run_not_executed,
                 "run_status": "NOT_RUN" if run_not_executed else "EXECUTED",
@@ -623,44 +850,53 @@ def run_codebuddy_import(args, cases, evaluator, driver: CodeBuddyManualDriver,
                 "has_trace": trace_found,
                 "isolation": isolation,
                 "environment_invalid": environment_invalid,
+                # 耗时 / token 仅在操作者实测记录时可用，并标明来源；否则 UNAVAILABLE。
+                "latency_source": "operator_recorded" if "latency_ms" in timing else "UNAVAILABLE",
+                "token_source": "operator_recorded" if "tokens" in timing else "UNAVAILABLE",
+                "extra_files": extra_files,
             },
         )
         all_results.append(res)
         # 仅当环境隔离有效时才纳入该模式的正式聚合
-        if entry["mode"] in per_mode and not environment_invalid:
-            per_mode[entry["mode"]].append(res)
+        if not environment_invalid:
+            per_mode[mode].append(res)
 
     # 落盘真实结果
     result_dir = out_dir / run_id
     result_dir.mkdir(parents=True, exist_ok=True)
     (result_dir / "raw_results.json").write_text(
         json.dumps([vars(r) for r in all_results], ensure_ascii=False, indent=2), encoding="utf-8")
-    summary = {m: aggregate(per_mode[m]) for m in per_mode if per_mode[m]}
-    # manual / import 模式无法采集真实 Agent 延迟；标记 UNAVAILABLE，不用 0 冒充。
-    for _m in summary:
-        summary[_m]["mean_latency_ms"] = "UNAVAILABLE"
+    summary = {m: aggregate(per_mode[m]) for m in modes if per_mode[m]}
     (result_dir / "aggregate.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    statistics = compare_modes(per_mode)
+    (result_dir / "statistics.json").write_text(
+        json.dumps(statistics, ensure_ascii=False, indent=2), encoding="utf-8")
     metadata = _build_metadata(args, driver, manifest, run_id, cases, summary,
-                               results=all_results)
+                               results=all_results, modes=modes)
     (result_dir / "metadata.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
-    _write_real_comparison(result_dir / "comparison.md", all_results, per_mode, summary, metadata)
+    hypotheses = hypothesis_breakdown(cases, per_mode)
+    (result_dir / "hypotheses.json").write_text(
+        json.dumps(hypotheses, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_real_comparison(result_dir / "comparison.md", all_results, per_mode, summary,
+                           metadata, statistics=statistics, hypotheses=hypotheses)
 
     # 真实 trace 落盘（canonical schema）
-    if trace_payloads:
-        (ts_dir / "with_mcp.json").write_text(
-            json.dumps({"runs": trace_payloads}, ensure_ascii=False, indent=2), encoding="utf-8")
-    if trace_payloads_baseline:
-        (ts_dir / "without_mcp.json").write_text(
-            json.dumps({"runs": trace_payloads_baseline}, ensure_ascii=False, indent=2), encoding="utf-8")
+    for mode, payloads in trace_payloads.items():
+        if payloads:
+            (ts_dir / TRACE_CONDITIONS[mode][1]).write_text(
+                json.dumps({"runs": payloads}, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # 用统一评分器产出 agent_trace_results.json（若至少有一条 trace）
-    if trace_payloads or trace_payloads_baseline:
+    if any(trace_payloads.values()):
         _run_trace_scorer(ts_dir, result_dir)
 
     print(f"[import] 真实 CodeBuddy Benchmark 完成：{result_dir}")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
+    for name, item in statistics["comparisons"].items():
+        print(f"[import] {name}: delta={item['delta']:+.4f}, "
+              f"fisher_p={item['fisher_p_two_sided']}, significant={item['significant_at_0_05']}")
     return 0
 
 
@@ -668,8 +904,8 @@ def _run_trace_scorer(ts_dir: Path, result_dir: Path) -> None:
     try:
         from scripts.check_agent_trace import score_run
         payloads: list[dict] = []
-        for f in ("with_mcp.json", "without_mcp.json"):
-            p = ts_dir / f
+        for _, (_, file_name) in TRACE_CONDITIONS.items():
+            p = ts_dir / file_name
             if p.exists():
                 payloads.extend(json.loads(p.read_text(encoding="utf-8")).get("runs", []))
         if not payloads:
@@ -681,46 +917,64 @@ def _run_trace_scorer(ts_dir: Path, result_dir: Path) -> None:
         print(f"[import] trace 评分跳过：{error}")
 
 
-def _build_metadata(args, driver, manifest, run_id, cases, summary, results=None) -> dict:
+def _build_metadata(args, driver, manifest, run_id, cases, summary, results=None,
+                    modes: list[str] | None = None) -> dict:
     try:
         commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=str(ROOT), capture_output=True, text=True
         ).stdout.strip()
     except Exception:
         commit = "UNAVAILABLE"
-    # 隔离汇总：统计 baseline / mcp 的隔离校验结果
+    # 隔离汇总：统计各条件的隔离校验结果
     isolation_summary = _summarize_isolation(manifest)
     if results is not None:
         invalid = [r for r in results if r.extra.get("environment_invalid")]
         isolation_summary["invalid_environment_runs"] = len(invalid)
         isolation_summary["excluded_modes"] = sorted({r.mode for r in invalid})
     isolation_summary["modes_reported"] = sorted(summary.keys())
+    reported_modes = modes or sorted(summary.keys())
     return {
         "agent": driver.config.agent,
         "agent_version": "CodeBuddy CN 1.106.1",
         "model": driver.config.model,
         "driver": "codebuddy-manual",
         "manual_execution": True,
-        "benchmark_version": "0.3.0",
+        "benchmark_version": "0.4.0",
         "git_commit": commit,
         "started_at": _now(),
         "finished_at": _now(),
         "runs_per_task": args.runs,
         "task_count": len(cases),
-        "baseline_config": {"mcp_enabled": False,
-                            "note": "工作区不写入 .codebuddy/mcp.json；若 CodeBuddy 合并用户级 mcp.json 提供 plugin-dev-helper，则该环境变量无法完全固定（见 ADR-004）"},
-        "mcp_config": {"mcp_enabled": True,
-                       "mcp_servers": list(driver.config.mcp_servers.keys()),
-                       "url": list(driver.config.mcp_servers.values())[0]["url"] if driver.config.mcp_servers else ""},
+        "modes": reported_modes,
+        "arms": {
+            MODE_BASELINE: {
+                "mcp_enabled": False, "context_pack": False,
+                "note": "工作区不写入 .codebuddy/mcp.json，也不含 SDK 类型声明与文档；"
+                        "fixture tsconfig 的 SDK 引用悬空，等价于「未安装 SDK」。若 CodeBuddy 合并用户级 "
+                        "mcp.json 提供 plugin-dev-helper，则该变量无法完全固定（见 ADR-004）",
+            },
+            MODE_STRONG_BASELINE: {
+                "mcp_enabled": False, "context_pack": True,
+                "note": "工作区自带 SDK 类型声明（node_modules/@manycore/idp-sdk/index.d.ts）与开发文档（docs/），"
+                        "task_prompt.md 要求完成后运行类型检查；不含 .codebuddy/mcp.json",
+            },
+            MODE_MCP: {
+                "mcp_enabled": True,
+                "mcp_servers": list(driver.config.mcp_servers.keys()),
+                "url": list(driver.config.mcp_servers.values())[0]["url"] if driver.config.mcp_servers else "",
+            },
+        },
         "isolation": isolation_summary,
         "environment": {
             "os": "darwin",
             "known_limitations": [
                 "fixture 为最小 TypeScript 工程，不等价于真实宿主插件运行环境",
-                "CodeBuddy 模型可能具有随机性；本执行 runs 样本量小，不声称统计稳定",
-                "token / cost 无法从 CodeBuddy 程序化获取，标记 UNAVAILABLE",
+                "CodeBuddy 模型可能具有随机性；样本量小时不声称统计稳定（显著性见 statistics.json）",
+                "token / cost / latency 无法从 CodeBuddy 程序化获取；仅当工作区提供操作者实测 timing.json 时汇总，"
+                "并标注来源，否则标记 UNAVAILABLE",
                 "baseline 是否真正禁用了全局 MCP 取决于 CodeBuddy 配置合并行为（已披露）",
                 "First Pass Success 因 CodeBuddy trace 无法区分首次候选实现与自修复，标记 UNAVAILABLE",
+                "任务集由本项目作者设计；mcp_value_hypothesis 为运行前登记的假设，不是结论",
             ],
         },
         "summary": summary,
@@ -745,42 +999,58 @@ def _rel_if_possible(path: str | None, root: Path) -> str | None:
 
 
 def verify_isolation(entry: dict, workspace: Path, root: Path) -> dict:
-    """Preflight / post-hoc 隔离校验。
+    """Preflight / post-hoc 环境校验（控制变量的落地检查）。
 
-    baseline 模式：期望工作区不含 .codebuddy/mcp.json；
-    mcp 模式：期望工作区含 .codebuddy/mcp.json。
+    每个条件必须同时满足两条：
+    - MCP 配置：mcp 条件的工作区应含 .codebuddy/mcp.json；其余条件不得含有。
+    - 上下文包：strong-baseline 条件的工作区应同时含 SDK 类型声明与 docs/；其余条件不得含有其中任何一项
+      （否则 baseline / mcp 条件被文档污染，或强基线名不副实）。
 
-    返回 mode / mcp_expected / mcp_detected / isolation_verified。
-    若工作区文件不存在（无法检查），isolation_verified = UNAVAILABLE。
+    返回 mode / mcp_expected / mcp_detected / context_pack_expected / context_pack_detected /
+    isolation_verified（两项均通过才为 True）。工作区不存在（无法检查）时为 UNAVAILABLE。
     """
-    mode = entry.get("mode", "baseline")
-    mcp_expected = mode == "mcp"
+    mode = entry.get("mode", MODE_BASELINE)
+    mcp_expected = mode == MODE_MCP
+    context_expected = mode == MODE_STRONG_BASELINE
     mcp_json = workspace / ".codebuddy" / "mcp.json"
     if not workspace.exists():
         return {
             "mode": mode, "mcp_expected": mcp_expected,
             "mcp_detected": "UNAVAILABLE", "isolation_verified": "UNAVAILABLE",
+            "context_pack_expected": context_expected, "context_pack_detected": "UNAVAILABLE",
             "note": "workspace not found on disk; cannot verify isolation",
         }
     mcp_detected = bool(mcp_json.exists())
-    verified = (mcp_detected == mcp_expected)
+    sdk_present = context_pack_present(workspace)
+    docs_present = (workspace / CONTEXT_DOCS_DIR).is_dir()
+    context_detected = sdk_present or docs_present
+    if context_expected:
+        context_verified = sdk_present and docs_present
+    else:
+        context_verified = not context_detected
+    verified = (mcp_detected == mcp_expected) and context_verified
     return {
         "mode": mode, "mcp_expected": mcp_expected,
-        "mcp_detected": mcp_detected, "isolation_verified": verified,
+        "mcp_detected": mcp_detected,
+        "context_pack_expected": context_expected, "context_pack_detected": context_detected,
+        "isolation_verified": verified,
     }
 
 
 def _summarize_isolation(manifest: dict) -> dict:
     entries = manifest.get("entries", [])
-    baseline = [e for e in entries if e.get("mode") != "mcp"]
-    mcp = [e for e in entries if e.get("mode") == "mcp"]
+    by_mode: dict[str, int] = {}
+    for entry in entries:
+        mode = entry.get("mode", MODE_BASELINE)
+        by_mode[mode] = by_mode.get(mode, 0) + 1
     # 隔离校验在 import 时重算；此处仅做轻量计数（import 会把 isolation 写进 extra）。
     return {
-        "method": "workspace .codebuddy/mcp.json presence check",
-        "baseline_workspaces": len(baseline),
-        "mcp_workspaces": len(mcp),
+        "method": "workspace .codebuddy/mcp.json presence check + SDK context pack presence check",
+        "workspaces_by_mode": by_mode,
+        "baseline_workspaces": sum(n for m, n in by_mode.items() if m != MODE_MCP),
+        "mcp_workspaces": by_mode.get(MODE_MCP, 0),
         "note": "per-run isolation_verified 见各 result.extra.isolation；"
-                "baseline 若检测到 MCP 配置则该 run 不计入正式 Baseline（INVALID_ENVIRONMENT）。",
+                "任一条件检测到与设计不符的 MCP 配置或上下文包，该 run 不计入正式聚合（INVALID_ENVIRONMENT）。",
     }
 
 
@@ -815,69 +1085,95 @@ def _write_comparison(path: Path, summary: dict, modes: list[str], reference: bo
         ("API Correctness", "api_correctness"),
         ("Constraint Violation", "constraint_violation_rate"),
         ("Hallucination", "hallucination_rate"),
-        ("Latency(ms)", "mean_latency_ms"),
+        ("Harness 耗时(ms)", "mean_latency_ms"),
         ("Token", "tokens"),
     ]
+    has_delta = MODE_BASELINE in modes and MODE_MCP in modes
     lines = ["# Coding Agent Benchmark: Baseline vs MCP", "",
-             "> 控制变量：唯一差异为是否访问 plugin-dev-helper MCP。"]
+             "> 控制变量：各条件只相差「能否访问 plugin-dev-helper MCP」与「是否自带 SDK 上下文」。",
+             "> 条件：BASELINE = 无 MCP、无 SDK 上下文；STRONG-BASELINE = 无 MCP、自带 SDK 类型声明与文档；"
+             "MCP = 可访问 MCP。"]
     if reference:
         lines += [
             "> 本结果为 **reference driver（确定性 stand-in）** 的真实校验/评分结果，仅代表 harness 自检。",
-            "> 真实 CodeBuddy Baseline vs MCP 实验见 `benchmark/results/codebuddy-*/comparison.md`"
+            "> 强基线在此同样只是 fixture 原样的下界，不代表真实 Agent 在该条件下的表现。",
+            "> 真实 CodeBuddy 实验见 `benchmark/results/codebuddy-*/comparison.md`"
             "（`codebuddy-manual` 驱动，manual_execution=true）。", ""]
     header = "| Metric | " + " | ".join(m.upper() for m in modes) + " |"
-    if "baseline" in modes and "mcp" in modes:
-        header += " Delta |"
+    if has_delta:
+        header += " Delta(MCP−BASELINE) |"
     lines.append(header)
-    lines.append("|" + "---:|" * (len(modes) + (1 if len(modes) == 2 else 0)))
+    lines.append("|" + "---:|" * (len(modes) + (1 if has_delta else 0)))
     for label, key in metrics:
         row = f"| {label} |"
-        vals = []
         for m in modes:
             v = summary[m].get(key, "")
-            vals.append(f" {v} ")
             row += f" {v} |"
-        if "baseline" in modes and "mcp" in modes:
-            b, mc = summary["baseline"].get(key), summary["mcp"].get(key)
+        if has_delta:
+            b, mc = summary[MODE_BASELINE].get(key), summary[MODE_MCP].get(key)
             if isinstance(b, (int, float)) and isinstance(mc, (int, float)):
-                delta = round(mc - b, 4)
-                row += f" {delta} |"
+                row += f" {round(mc - b, 4)} |"
             else:
                 row += " - |"
         lines.append(row)
     lines.append("")
     if reference:
-        lines.append("**说明：reference driver 仅为 harness 自检，不是 Agent 能力分数。**")
+        lines.append("**说明：reference driver 仅为 harness 自检，不是 Agent 能力分数。"
+                     "Harness 耗时是校验管线自身的耗时，不是 Agent 延迟。**")
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+MODE_LABELS = {MODE_BASELINE: "BASELINE", MODE_STRONG_BASELINE: "STRONG-BASELINE", MODE_MCP: "MCP"}
+
+
+def _rate_cell(agg: dict, key: str) -> str:
+    """成功率同时给出 x/n 与 95% 置信区间；不可得时原样输出 UNAVAILABLE。"""
+    value = agg.get(key, "UNAVAILABLE")
+    if key == "task_success_rate" and isinstance(value, (int, float)):
+        ci = agg.get("success_ci95")
+        ci_text = f" [{ci[0]:.2f}, {ci[1]:.2f}]" if isinstance(ci, list) else ""
+        return f"{value:.2f} ({agg.get('success_count', '-')}/{agg.get('count', '-')}){ci_text}"
+    if key == "mean_latency_ms" and isinstance(value, (int, float)):
+        return f"{value:.0f}（n={agg.get('latency_measured_count', 0)}，{agg.get('latency_source', '')}）"
+    if key == "tokens" and isinstance(value, dict):
+        return f"mean total {value.get('mean_total_tokens', '-')}（{value.get('source', '')}）"
+    return str(value)
+
+
 def _write_real_comparison(path: Path, all_results: list[CaseResult],
-                           per_mode: dict, summary: dict, metadata: dict) -> None:
-    lines = ["# CodeBuddy Benchmark: Baseline vs MCP（真实执行）", "",
+                           per_mode: dict, summary: dict, metadata: dict,
+                           statistics: dict | None = None,
+                           hypotheses: list[dict] | None = None) -> None:
+    modes = [m for m in MODE_ORDER if m in summary]
+    comparators = [m for m in modes if m != MODE_MCP]
+    arms = metadata.get("arms", {})
+    lines = ["# CodeBuddy Benchmark（真实执行）：弱基线 / 强基线 / MCP", "",
              f"> Agent: {metadata.get('agent')}  |  Model: {metadata.get('model')}  |  "
              f"Driver: codebuddy-manual (manual_execution=true)",
              f"> Runs/task: {metadata.get('runs_per_task')}  |  Tasks: {metadata.get('task_count')}  |  "
              f"Commit: {metadata.get('git_commit')}",
-             "> 控制变量：唯一差异为是否访问 plugin-dev-helper MCP。",
-             "> Token/Cost 无法从 CodeBuddy 程序化获取，标记 UNAVAILABLE。", ""]
+             "> 控制变量：各条件使用同一 Agent、任务 prompt、初始 fixture 与 Evaluator；"
+             "条件之间只相差「能否访问 MCP」与「是否自带 SDK 上下文」。", ""]
     lines += [
         "## Experiment",
         "",
-        "- 目的：定量验证 Coding Agent（CodeBuddy）接入 Plugin Dev Helper MCP 后在真实插件 SDK 开发任务上的行为变化。",
-        "- 实验设计：同一 CodeBuddy、同一 task prompt、同一初始 fixture，唯一变量为是否可访问 plugin-dev-helper MCP。",
-        "- 控制变量：Agent / 任务集 / fixture / evaluator / validator / acceptance 全部固定；模型元数据 CodeBuddy 未提供，标记 UNAVAILABLE。",
-        "- CodeBuddy 环境：CLI 存在但无 headless 采集接口；本实验以 manual/import 驱动执行（manual_execution=true）。",
-        f"- 任务数量：{metadata.get('task_count')}；重复次数：{metadata.get('runs_per_task')} run/task。",
-        "- Evaluator：ProjectValidator（源码 API/规则确定性校验）+ acceptance 字符串断言；不使用 LLM Judge。",
-        f"- MCP 接入点：{metadata.get('mcp_config', {}).get('url', '')}（已部署 Plugin Dev Helper MCP）。",
-        "- Baseline 的 MCP：工作区不写入 .codebuddy/mcp.json，无 MCP trace。",
+        "- 目的：定量验证 Coding Agent（CodeBuddy）接入 Plugin Dev Helper MCP 后，在插件 SDK 开发任务上的产出变化。",
+        "- 弱基线（baseline）：无 MCP、无 SDK 类型声明与文档，Agent 只能依赖模型先验。",
+        "- 强基线（strong-baseline）：无 MCP，但工作区自带 SDK 类型声明与开发文档，且被要求完成后运行类型检查。"
+          "它代表「把 SDK 和文档直接交给 Agent」这一更简单的替代方案；MCP 的增益必须相对它来评估。",
+        "- MCP（mcp）：可访问 Plugin Dev Helper MCP。",
+        "- 任务在运行前登记了 MCP 价值假设（gain / neutral / risk），报告按假设分组呈现，不以结果反推任务。",
+        "- Evaluator：ProjectValidator（源码 API/规则确定性校验）+ TypeScript typecheck/build + acceptance 字符串断言；不使用 LLM Judge。",
+        f"- MCP 接入点：{arms.get(MODE_MCP, {}).get('url', '')}（已部署 Plugin Dev Helper MCP）。",
         "",
     ]
     # 汇总表
     lines.append("## 汇总")
     lines.append("")
-    lines.append("| Metric | Baseline | MCP | Delta |")
-    lines.append("|---:|---:|---:|---:|")
+    delta_labels = [f"Δ(MCP−{MODE_LABELS[m]})" for m in comparators]
+    lines.append("| Metric | " + " | ".join(MODE_LABELS[m] for m in modes) + " | "
+                 + " | ".join(delta_labels) + (" |" if delta_labels else ""))
+    lines.append("|" + "---|" * (len(modes) + len(delta_labels) + 1))
     metric_pairs = [
         ("Task Success Rate", "task_success_rate"),
         ("First Pass Success Rate", "first_pass_success_rate"),
@@ -889,32 +1185,107 @@ def _write_real_comparison(path: Path, all_results: list[CaseResult],
         ("Token", "tokens"),
     ]
     for label, key in metric_pairs:
-        b = summary.get("baseline", {}).get(key, "UNAVAILABLE")
-        mc = summary.get("mcp", {}).get(key, "UNAVAILABLE")
-        if isinstance(b, (int, float)) and isinstance(mc, (int, float)):
-            delta = round(mc - b, 4)
-        else:
-            delta = "-"
-        lines.append(f"| {label} | {b} | {mc} | {delta} |")
+        cells = [_rate_cell(summary[m], key) for m in modes]
+        for comparator in comparators:
+            mcp_value, other = summary[MODE_MCP].get(key), summary[comparator].get(key)
+            if key in {"task_success_rate", "api_correctness", "constraint_violation_rate",
+                       "hallucination_rate", "first_pass_success_rate"} and isinstance(mcp_value, (int, float)) \
+                    and isinstance(other, (int, float)):
+                cells.append(f"{round(mcp_value - other, 4):+.2f}")
+            else:
+                cells.append("-")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    lines.append("")
+    lines.append("> 成功率括号内为 x/n 与 Wilson 95% 置信区间；n 为计入聚合的 run 数（NOT_RUN 与隔离失效的 run 不计入）。")
     lines.append("")
 
     # First Pass 说明（UNAVAILABLE 的语义解释）
     lines.append("> **First Pass Success Rate = UNAVAILABLE**：当前 CodeBuddy trace 无法可靠区分")
     lines.append("> 「首次候选实现」与「后续自修复」，因此不把 Final Success 当作 First Pass，")
-    lines.append("> 也不伪造该指标。详见 § 已知限制。")
+    lines.append("> 也不伪造该指标。详见 § Limitations。")
+    lines.append("")
+
+    # 统计检验
+    lines.append("## 统计检验")
+    lines.append("")
+    comparisons = (statistics or {}).get("comparisons", {})
+    if comparisons:
+        lines.append("| 对比 | MCP 成功率 | 对照成功率 | Δ | Fisher p（双侧） | 0.05 水平 | 结论 |")
+        lines.append("|---|---|---|---:|---:|---|---|")
+        for name, item in comparisons.items():
+            verdict = "显著" if item["significant_at_0_05"] is True else (
+                "不显著" if item["significant_at_0_05"] is False else "无法检验")
+            comparator = next(k for k in MODE_ORDER if k in item and k != MODE_MCP)
+            control = item[comparator]
+            p_value = item["fisher_p_two_sided"]
+            p_text = "<0.0001" if isinstance(p_value, float) and p_value < 0.0001 else str(p_value)
+            lines.append(
+                f"| MCP vs {MODE_LABELS[comparator]} | {item['mcp']['success']}/{item['mcp']['n']} | "
+                f"{control['success']}/{control['n']} | "
+                f"{item['delta']:+.2f} | {p_text} | {verdict} | {item['interpretation']} |")
+    else:
+        lines.append("- 本次运行没有可比较的条件（需要 MCP 与至少一个对照条件同时有已执行的 run）。")
+    lines.append("")
+    for caveat in (statistics or {}).get("caveats", []):
+        lines.append(f"- {caveat}")
+    lines.append("")
+
+    # 按预登记假设分组
+    lines.append("## 按预登记假设分组")
+    lines.append("")
+    if hypotheses:
+        lines.append("| 假设 | 任务数 | " + " | ".join(MODE_LABELS[m] for m in modes) + " |")
+        lines.append("|---|---:|" + "---|" * len(modes))
+        for row in hypotheses:
+            cells = []
+            for m in modes:
+                cell = row.get(m)
+                if not cell or not cell["n"]:
+                    cells.append("NOT_RUN")
+                    continue
+                text = f"成功 {cell['success']}/{cell['n']}"
+                if m == MODE_MCP:
+                    calls = cell.get("mean_mcp_calls")
+                    text += f"，平均 MCP 调用 {calls}"
+                cells.append(text)
+            lines.append(f"| {row['label']}（{', '.join(row['task_ids'])}） | {len(row['task_ids'])} | "
+                         + " | ".join(cells) + " |")
+    lines.append("")
+    lines.append("- neutral 组用于度量 MCP 的额外开销：成功率应与对照条件相当，关注 MCP 调用数与耗时。")
+    lines.append("- risk 组检验 Agent 在易混淆候选下是否选错：MCP 既可能帮助消歧，也可能误导，结果以实测为准。")
     lines.append("")
 
     # Per-task
     lines.append("## Per-task")
     lines.append("")
-    lines.append("| Task | Mode | Success | Failure Type | Abstained | Trace F1 | Symbol Cov |")
-    lines.append("|---|---|---|---|---|---|---|")
+    lines.append("| Task | 假设 | Mode | Success | Failure Type | Abstained | MCP Calls | 任务外新增文件 |")
+    lines.append("|---|---|---|---|---|---|---:|---:|")
     for r in all_results:
-        tm = r.trace_metrics or {}
-        f1 = tm.get("tool_selection", {}).get("f1", "-") if tm else "-"
-        cov = tm.get("symbol_coverage", "-") if tm else "-"
-        lines.append(f"| {r.case_id} | {r.mode} | {r.success} | {r.failure_type or '-'} | "
-                     f"{r.abstained} | {f1} | {cov} |")
+        calls = (r.trace_metrics or {}).get("call_count", "-") if r.trace_metrics else "-"
+        lines.append(f"| {r.case_id} | {r.extra.get('mcp_value_hypothesis', '-')} | {r.mode} | {r.success} | "
+                     f"{r.failure_type or '-'} | {r.abstained} | {calls} | "
+                     f"{len(r.extra.get('extra_files', []))} |")
+    lines.append("")
+
+    # 开销
+    lines.append("## 成本与开销")
+    lines.append("")
+    lines.append("| Metric | " + " | ".join(MODE_LABELS[m] for m in modes) + " |")
+    lines.append("|---|" + "---|" * len(modes))
+    for key, label in (("mean_extra_files", "平均任务外新增文件数"), ("mean_mcp_calls", "平均 MCP 调用数")):
+        cells = []
+        for m in modes:
+            if key == "mean_extra_files":
+                values = [len(r.extra.get("extra_files", [])) for r in per_mode.get(m, [])]
+            else:
+                values = [(r.trace_metrics or {}).get("call_count") for r in per_mode.get(m, [])
+                          if r.trace_metrics]
+                values = [v for v in values if isinstance(v, (int, float))]
+            cells.append(f"{sum(values) / len(values):.2f}" if values else "UNAVAILABLE")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    lines.append("")
+    lines.append("- 耗时与 token 仅在工作区提供操作者实测 `timing.json` 时汇总，并标注来源；"
+                 "CodeBuddy 不提供程序化统计，未记录即为 UNAVAILABLE，不估算。")
     lines.append("")
 
     # MCP 使用行为（仅 MCP 条件存在真实 trace）
@@ -983,7 +1354,9 @@ def _now() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Coding Agent Benchmark (Baseline vs MCP)")
-    parser.add_argument("--mode", choices=["baseline", "mcp", "both"], default="both")
+    parser.add_argument("--mode", choices=["baseline", "strong-baseline", "mcp", "both", "all"],
+                        default="both",
+                        help="实验条件：both=baseline+mcp（历史口径）；all=baseline+strong-baseline+mcp")
     parser.add_argument("--driver", choices=["reference", "codebuddy-manual", "codebuddy-cli"],
                         default="reference")
     parser.add_argument("--endpoint", default=None, help="(已废弃) 旧 external driver 参数；请使用 codebuddy-manual")

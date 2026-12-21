@@ -15,11 +15,19 @@
 from __future__ import annotations
 
 from .base import (
+    CONTEXT_DOCS_DIR,
+    MODE_BASELINE,
+    MODE_MCP,
+    MODE_ORDER,
+    MODE_STRONG_BASELINE,
     AgentRunResult,
     BenchmarkDriver,
     CodeBuddyConfig,
     UNAVAILABLE,
+    context_pack_present,
+    install_context_pack,
     normalize_codebuddy_trace,
+    resolve_modes,
 )
 from .codebuddy import CodeBuddyCLIDriver, CodeBuddyManualDriver
 from .reference import ReferenceDriver
@@ -33,4 +41,12 @@ __all__ = [
     "ReferenceDriver",
     "CodeBuddyManualDriver",
     "CodeBuddyCLIDriver",
+    "MODE_BASELINE",
+    "MODE_STRONG_BASELINE",
+    "MODE_MCP",
+    "MODE_ORDER",
+    "resolve_modes",
+    "context_pack_present",
+    "install_context_pack",
+    "CONTEXT_DOCS_DIR",
 ]

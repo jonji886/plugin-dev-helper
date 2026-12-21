@@ -1,24 +1,59 @@
 {
   "baseline": {
-    "task_success_rate": 0.2,
-    "first_pass_success_rate": 0.2,
-    "api_correctness": 0.8,
+    "task_success_rate": 0.0,
+    "success_count": 0,
+    "success_ci95": [
+      0.0,
+      0.2425
+    ],
+    "first_pass_success_rate": "UNAVAILABLE",
+    "api_correctness": 0.8333,
     "constraint_violation_rate": 0.0,
-    "hallucination_rate": 0.2,
-    "abstention_correct_rate": 0.5,
-    "mean_latency_ms": 46.72,
+    "hallucination_rate": 0.1667,
+    "abstention_correct_rate": 0.0,
+    "mean_latency_ms": 2282.85,
+    "latency_measured_count": 12,
+    "latency_source": "harness_elapsed",
     "tokens": "UNAVAILABLE",
-    "count": 10
+    "count": 12,
+    "not_run_count": 0
+  },
+  "strong-baseline": {
+    "task_success_rate": 0.0,
+    "success_count": 0,
+    "success_ci95": [
+      0.0,
+      0.2425
+    ],
+    "first_pass_success_rate": "UNAVAILABLE",
+    "api_correctness": 0.8333,
+    "constraint_violation_rate": 0.0,
+    "hallucination_rate": 0.1667,
+    "abstention_correct_rate": 0.0,
+    "mean_latency_ms": 2339.45,
+    "latency_measured_count": 12,
+    "latency_source": "harness_elapsed",
+    "tokens": "UNAVAILABLE",
+    "count": 12,
+    "not_run_count": 0
   },
   "mcp": {
-    "task_success_rate": 1.0,
-    "first_pass_success_rate": 1.0,
+    "task_success_rate": 0.9167,
+    "success_count": 11,
+    "success_ci95": [
+      0.6461,
+      0.9851
+    ],
+    "first_pass_success_rate": "UNAVAILABLE",
     "api_correctness": 1.0,
     "constraint_violation_rate": 0.0,
     "hallucination_rate": 0.0,
-    "abstention_correct_rate": 1.0,
-    "mean_latency_ms": 21.83,
+    "abstention_correct_rate": 0.0,
+    "mean_latency_ms": 2161.24,
+    "latency_measured_count": 12,
+    "latency_source": "harness_elapsed",
     "tokens": "UNAVAILABLE",
-    "count": 10
+    "count": 12,
+    "not_run_count": 0
   }
 }

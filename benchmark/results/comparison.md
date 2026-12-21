@@ -10,7 +10,8 @@
 | L0 | MCP 工具级黄金评测 | EXECUTED（PASS） | 见 § 2，数据集 58/58 = 100% |
 | L1 | MCP 多轮序列评测 | EXECUTED（PASS） | 见 § 3，Sequence 6/6 = 100% |
 | L2 | Agent 工具行为评测 | TOOLING READY | `scripts/check_agent_trace.py` 已就绪，需真实轨迹落盘后评分 |
-| L3 | CodeBuddy 端到端（无 MCP vs 有 MCP） | EXECUTED（manual, 1 run/task；当前门禁离线重评） | [`reevaluation-codebuddy-20261206.json`](reevaluation-codebuddy-20261206.json) · [历史原报告](codebuddy-20260921-155307/comparison.md) |
+| L3 | CodeBuddy 端到端（弱基线 vs 有 MCP） | EXECUTED（manual, 1 run/task；当前门禁离线重评）。**强基线条件尚未执行** | [`reevaluation-codebuddy-20261206.json`](reevaluation-codebuddy-20261206.json) · [历史原报告](codebuddy-20260921-155307/comparison.md) |
+| L3 | CodeBuddy 端到端（强基线 / 新增 T11–T12） | **NOT_RUN**（协议与 harness 已就绪，需用 `--mode all` 重新执行真实 Agent） | 协议见 [`../README.md §6`](../README.md) |
 | L4 | MCP 稳定性评测 | EXECUTED（PASS） | 见 § 4，240 次调用 100% |
 
 ### 关键语义说明（本次工程改造后）
@@ -19,9 +20,10 @@
   「后续自修复」，因此 L3 的 First Pass Success Rate 标记为 **UNAVAILABLE**，不伪造成功率，
   也不把 Final Success 当作 First Pass。历史 run（`codebuddy-20260921-155307`）使用旧语义
   （`first_pass = final_acceptance`），已在其 metadata 中标注，不篡改历史。
-- **Baseline 隔离**：Baseline 工作区不写入 `.codebuddy/mcp.json`；import 时对每个 baseline run
-  做 `verify_isolation`（检查工作区是否意外含 MCP 配置），若检测到 MCP 则该 run 标记为
-  `INVALID_ENVIRONMENT` 并排除出正式 Baseline 聚合。
+- **三个实验条件**：`baseline`（弱基线，无 MCP、无 SDK 上下文）、`strong-baseline`（无 MCP，自带 SDK 类型声明与
+  文档，并被要求运行类型检查）、`mcp`。已有真实数据只覆盖弱基线与 MCP。
+- **环境校验**：import 时对每个 run 做 `verify_isolation`，同时检查工作区的 MCP 配置与 SDK 上下文包是否符合该条件的设计；
+  与设计不符的 run 标记 `INVALID_ENVIRONMENT` 并排除出正式聚合。
 - **结果路径**：公开结果统一使用相对仓库根的路径，不暴露本机绝对路径。
 
 ---
@@ -33,7 +35,7 @@ python scripts/check_benchmark_task.py --all --mode both \
   --json benchmark/results/acceptance.json
 ```
 
-结果：**10/10 通过（mode=both）**，即「初始态按预期失败 + 参考解通过」同时成立。
+结果：**12/12 通过（mode=both）**，即「初始态按预期失败 + 参考解通过」同时成立。
 
 | 任务 | 类别 | 初始态 | 参考解 | 说明 |
 |------|------|--------|--------|------|
@@ -47,6 +49,8 @@ python scripts/check_benchmark_task.py --all --mode both \
 | T08 | 修复错误参数 | FAIL（符合预期） | PASS | 初始 `dat` 字段，tsc TS2561 |
 | T09 | 拒绝编造 | PASS（初始态即通过） | PASS | 见下方说明 |
 | T10 | 信息不足 | FAIL（符合预期） | PASS | 初始未调用 API |
+| T11 | 纯逻辑（不依赖 SDK） | FAIL（符合预期） | PASS | 初始 `throw not implemented`；预期 MCP 无增益（`neutral`） |
+| T12 | 同名 API 易混淆 | FAIL（符合预期） | PASS | 初始未调用 API；干扰项 `IDP.Miniapp.exit` / `IDP.Kada.RoutingFace.exit` 可通过类型检查但验收不通过（`risk`） |
 
 ### 修复的两处不可满足断言
 
@@ -78,7 +82,7 @@ degradation / unsupported / error_safety 六类。
 | Status Accuracy | **100.00%** | 100% | PASS |
 | Determinism Rate（同参重复 3 次） | **100.00%** | ≥ 99% | PASS |
 | Not-Found Precision | **6/6 = 100.00%** | 100% | PASS |
-| Task Symbol Coverage | **14/14 = 100.00%** | 100% | PASS |
+| Task Symbol Coverage | **15/15 = 100.00%** | 100% | PASS |
 | **GATE** | — | — | **PASS** |
 
 分类通过率：happy_path 21/21、boundary 24/24、not_found 6/6、degradation 1/1、unsupported 4/4、error_safety 2/2。
@@ -136,10 +140,21 @@ python scripts/check_mcp_stability.py --rounds 30 --concurrency 5
 
 ## 5. Agent 增益对比（L3，CodeBuddy E2E）
 
-真实 Agent（CodeBuddy）端到端结果 **已执行**，详见
-[`codebuddy-20260921-155307/comparison.md`](codebuddy-20260921-155307/comparison.md)。
+真实 Agent（CodeBuddy）端到端结果 **已执行（仅弱基线与 MCP 两个条件）**，详见
+[`codebuddy-20260921-155307/comparison.md`](codebuddy-20260921-155307/comparison.md) 与
+[`reevaluation-codebuddy-20261206.json`](reevaluation-codebuddy-20261206.json)。
 
-- 实验变量：仅 **Plugin Dev Helper MCP 是否可用**（baseline = 不可用，mcp = 可用）。
-- 当前公开结果：**1 run/task**（非 3 runs），样本量小，不声称统计稳定。
+- 已有实验变量：仅 **Plugin Dev Helper MCP 是否可用**（弱基线 = 不可用，mcp = 可用）。
+- **1 run/task**（非 3 runs），样本量小。
+- 统计口径：弱基线 4/10、MCP 10/10，Fisher 精确检验（双侧）p = 0.0108（0.05 水平显著）；
+  Wilson 95% 置信区间分别为 [0.17, 0.69] 与 [0.72, 1.00]，成功率的估计仍不精确。
 - **First Pass Success Rate = UNAVAILABLE**：当前 CodeBuddy 轨迹无法可靠区分首次候选实现与自修复。
-- 如需重新执行并提升样本量，见 `../README.md` 与 `../benchmark/README.md` 的协议（`--runs N`）。
+- **尚未验证**：强基线（`strong-baseline`，自带 SDK 类型声明与文档并被要求类型检查）**没有真实数据**，
+  因此目前不能回答「把 SDK 直接交给 Agent 是否已经足够」；新增的 T11 / T12 同样 **NOT_RUN**。
+  执行方式见 `../README.md` §6（`--driver codebuddy-manual --mode all`）。
+
+### reference 驱动自检（不是 Agent 分数）
+
+`agent_benchmark_summary.json` / `agent_benchmark_statistics.json` / `agent_benchmark_comparison.md` 为
+确定性 stand-in 的管线自检：MCP 条件叠加参考解，弱基线与强基线均为 fixture 原样（下界）。
+强基线在该自检中同样为下界，**不代表真实 Agent 在强基线条件下的表现**。

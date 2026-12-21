@@ -26,6 +26,9 @@ from .base import (
     AgentRunResult,
     BenchmarkDriver,
     CodeBuddyConfig,
+    context_pack_present,
+    MODE_MCP,
+    MODE_STRONG_BASELINE,
     STATUS_ERROR,
     STATUS_MANUAL_PENDING,
     STATUS_MANUAL_REQUIRED,
@@ -33,7 +36,9 @@ from .base import (
     STATUS_TIMEOUT,
     UNAVAILABLE,
     copy_tree,
+    install_context_pack,
     normalize_codebuddy_trace,
+    strong_baseline_note,
 )
 
 
@@ -51,6 +56,23 @@ class CodeBuddyManualDriver(BenchmarkDriver):
         self.benchmark_dir = Path(benchmark_dir)
         self.config = config
 
+    # ------------------------------------------------------------------ 强基线上下文
+
+    def _install_strong_baseline_context(self, workspace: Path) -> list[str]:
+        """强基线：把 SDK 类型声明与文档装进工作区（不写任何 MCP 配置）。"""
+        root = self.benchmark_dir.parent
+        return install_context_pack(
+            workspace,
+            sdk_dir=root / "node_modules" / "@manycore" / "idp-sdk",
+            docs_dir=root / "docs" / "rag",
+            base_tsconfig=self.benchmark_dir / "fixtures" / "tsconfig.base.json",
+        )
+
+    def _local_tsc(self) -> str | None:
+        """工作区内可用的类型检查命令；仅用于写进强基线说明，不替 Agent 执行。"""
+        local_tsc = self.benchmark_dir.parent / "node_modules" / ".bin" / "tsc"
+        return str(local_tsc) if local_tsc.is_file() else None
+
     # ------------------------------------------------------------------ 准备
 
     def produce(self, case, mode: str, workspace: Path) -> dict[str, str]:
@@ -59,14 +81,16 @@ class CodeBuddyManualDriver(BenchmarkDriver):
         if fixture_dir.exists():
             copy_tree(fixture_dir, workspace)
 
-        # 写 task prompt（真实 Agent 执行时使用）
-        (workspace / "task_prompt.md").write_text(
-            f"# {case.id} {case.name}\n\n{case.user_request}\n", encoding="utf-8"
-        )
+        # 写 task prompt（真实 Agent 执行时使用）；强基线追加「自带上下文 + 必须类型检查」的环境说明
+        prompt = f"# {case.id} {case.name}\n\n{case.user_request}\n"
+        if mode == MODE_STRONG_BASELINE:
+            self._install_strong_baseline_context(workspace)
+            prompt += strong_baseline_note(self._local_tsc())
+        (workspace / "task_prompt.md").write_text(prompt, encoding="utf-8")
 
         cb_dir = workspace / ".codebuddy"
         mcp_json = cb_dir / "mcp.json"
-        if mode == "mcp" and self.config.mcp_enabled and self.config.mcp_servers:
+        if mode == MODE_MCP and self.config.mcp_enabled and self.config.mcp_servers:
             cb_dir.mkdir(parents=True, exist_ok=True)
             mcp_json.write_text(
                 json.dumps({"mcpServers": self.config.mcp_servers}, ensure_ascii=False, indent=2),
@@ -90,7 +114,7 @@ class CodeBuddyManualDriver(BenchmarkDriver):
     def prepare_run(self, case, mode: str, workspace: Path) -> AgentRunResult:
         """准备一次 Manual 执行：复制 fixture + 写 prompt + MCP 配置，等待真实 Agent 执行。"""
         files = self.produce(case, mode, workspace)
-        mcp_on = bool(mode == "mcp" and self.config.mcp_enabled and self.config.mcp_servers)
+        mcp_on = bool(mode == MODE_MCP and self.config.mcp_enabled and self.config.mcp_servers)
         return AgentRunResult(
             status=STATUS_MANUAL_PENDING,
             workspace=str(workspace),
@@ -105,6 +129,7 @@ class CodeBuddyManualDriver(BenchmarkDriver):
                 "mode": mode,
                 "mcp_enabled": mcp_on,
                 "mcp_servers": list(self.config.mcp_servers.keys()) if mcp_on else [],
+                "context_pack": context_pack_present(workspace),
                 "prompt_path": str(workspace / "task_prompt.md"),
                 "files": sorted(files.keys()),
                 "note": "manual run: solve task in real CodeBuddy, then import result",

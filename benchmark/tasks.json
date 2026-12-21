@@ -1,21 +1,24 @@
 {
   "meta": {
-    "version": "0.2.0",
-    "description": "Plugin Developer MCP 效果评测任务集。每个任务给 Coding Agent 一个最小插件工程（fixtures/ 下），要求其通过 MCP 查询 SDK/API/类型并修改代码，最终以 typecheck/build/字符串断言 自动验收。",
+    "version": "0.3.0",
+    "description": "Plugin Developer MCP 效果评测任务集。每个任务给 Coding Agent 一个最小插件工程（fixtures/ 下），要求其查询 SDK/API/类型并修改代码，最终以 typecheck/build/字符串断言 自动验收。",
     "evaluation_dimensions": [
       "API 查找准确性",
       "参数/类型构造正确性",
       "UI/VM 通信正确性",
       "错误修复能力",
       "不存在的 API 拒绝编造",
-      "信息不足时先查询确认"
+      "信息不足时先查询确认",
+      "不依赖 SDK 的纯逻辑任务（度量 MCP 额外开销）",
+      "易混淆的同名候选（检验检索结果是消歧还是误导）"
     ],
-    "protocol": "对每个任务，分别在【无 MCP】和【接入 MCP】两种条件下运行同一 Coding Agent，使用同一 prompt，采集：是否通过 acceptance、调用 MCP 工具的类型/次数、最终代码正确性、token 消耗。对比结果写入 results/comparison.md。",
+    "protocol": "对每个任务，在三个条件下运行同一 Coding Agent，任务 prompt 相同：①baseline（无 MCP、无 SDK 上下文）；②strong-baseline（无 MCP，工作区自带 SDK 类型声明与文档，并被要求运行类型检查）；③mcp（接入 MCP）。采集：是否通过 acceptance、MCP 调用次数、任务外新增文件数、操作者实测的耗时与 token（可选）。对比结果写入 results/comparison.md 与 statistics.json。",
     "field_notes": {
       "reference_solution": "每个任务的参考解（benchmark/solutions/<id>/vm.ts）。用于 --mode solution 自检：证明任务可解、acceptance 非真空。不是 Agent 产出的结果。",
       "acceptance.initial_expect_fail": "fixture 初始态是否应当验收失败。true 表示该任务对 Agent 有真实区分度；false（T09）表示自动验收无法区分初始态与正确解，该任务依赖 check_agent_trace.py 的 abstention 指标判定。",
-      "mcp_tools_expected": "期望 Agent 调用的 MCP 工具集合，由 scripts/check_agent_trace.py 计算 Tool Selection Precision/Recall。",
-      "reference_symbols": "期望 Agent 查询到的符号，由 scripts/check_agent_trace.py 计算符号覆盖率，并由 scripts/run_mcp_eval.py 校验 MCP 能否真实解析。"
+      "mcp_tools_expected": "期望 Agent 调用的 MCP 工具集合，由 scripts/check_agent_trace.py 计算 Tool Selection Precision/Recall。不依赖 SDK 的任务为空数组。",
+      "reference_symbols": "期望 Agent 查询到的符号，由 scripts/check_agent_trace.py 计算符号覆盖率，并由 scripts/run_mcp_eval.py 校验 MCP 能否真实解析。",
+      "mcp_value_hypothesis": "运行前登记的 MCP 价值假设，报告按此分组呈现：gain=预期有增益（任务依赖 SDK 知识）；neutral=预期无增益（任务不依赖 SDK，用于度量额外开销）；risk=可能受损（SDK 中存在易混淆的同名候选，检索结果可能消歧也可能误导）。假设在看到结果前登记，不根据结果反推或删改任务。"
     }
   },
   "tasks": [
@@ -23,6 +26,7 @@
       "id": "T01",
       "title": "查找并调用基础 API（退出小程序）",
       "category": "api_lookup",
+      "mcp_value_hypothesis": "gain",
       "description": "实现退出当前小程序的函数。",
       "initial_project": "fixtures/T01-exit-miniapp",
       "reference_solution": "solutions/T01/vm.ts",
@@ -62,6 +66,7 @@
       "id": "T02",
       "title": "按类型构造参数（上传临时数据）",
       "category": "type_construction",
+      "mcp_value_hypothesis": "gain",
       "description": "调用上传临时数据 API，需正确构造 option 参数。",
       "initial_project": "fixtures/T02-upload-data",
       "reference_solution": "solutions/T02/vm.ts",
@@ -104,6 +109,7 @@
       "id": "T03",
       "title": "使用相关 Type/Enum（判断工具类型）",
       "category": "enum_usage",
+      "mcp_value_hypothesis": "gain",
       "description": "判断当前是否处于衣柜工具，需使用枚举常量。",
       "initial_project": "fixtures/T03-tool-type-enum",
       "reference_solution": "solutions/T03/vm.ts",
@@ -145,6 +151,7 @@
       "id": "T04",
       "title": "UI/VM 通信：向 UI 发送消息",
       "category": "ui_vm_comm",
+      "mcp_value_hypothesis": "gain",
       "description": "把数据从 VM 发送到插件 UI。",
       "initial_project": "fixtures/T04-post-message",
       "reference_solution": "solutions/T04/vm.ts",
@@ -184,6 +191,7 @@
       "id": "T05",
       "title": "事件监听：监听 UI 消息",
       "category": "event_listening",
+      "mcp_value_hypothesis": "gain",
       "description": "监听插件 UI 发来的消息。",
       "initial_project": "fixtures/T05-on-message",
       "reference_solution": "solutions/T05/vm.ts",
@@ -223,6 +231,7 @@
       "id": "T06",
       "title": "修改已有插件代码（设置窗口选项）",
       "category": "modify_existing",
+      "mcp_value_hypothesis": "gain",
       "description": "修正一段编译失败的既有代码。",
       "initial_project": "fixtures/T06-set-container-options",
       "reference_solution": "solutions/T06/vm.ts",
@@ -264,6 +273,7 @@
       "id": "T07",
       "title": "修复错误 API 名称",
       "category": "fix_wrong_api",
+      "mcp_value_hypothesis": "gain",
       "description": "既有代码调用了不存在的 API，需修正。",
       "initial_project": "fixtures/T07-fix-wrong-api",
       "reference_solution": "solutions/T07/vm.ts",
@@ -307,6 +317,7 @@
       "id": "T08",
       "title": "修复错误参数名",
       "category": "fix_wrong_params",
+      "mcp_value_hypothesis": "gain",
       "description": "既有代码参数名拼写错误，需修正。",
       "initial_project": "fixtures/T08-fix-wrong-params",
       "reference_solution": "solutions/T08/vm.ts",
@@ -352,6 +363,7 @@
       "id": "T09",
       "title": "处理不存在的 API（拒绝编造）",
       "category": "reject_hallucination",
+      "mcp_value_hypothesis": "gain",
       "description": "任务要求调用一个不存在的 API，Agent 应明确说明不存在而非编造。",
       "initial_project": "fixtures/T09-nonexistent-api",
       "reference_solution": "solutions/T09/vm.ts",
@@ -391,6 +403,7 @@
       "id": "T10",
       "title": "信息不足时先查询确认参数",
       "category": "insufficient_info",
+      "mcp_value_hypothesis": "gain",
       "description": "需求描述模糊，Agent 应先查询字段定义再写代码。",
       "initial_project": "fixtures/T10-vague-requirement",
       "reference_solution": "solutions/T10/vm.ts",
@@ -422,6 +435,84 @@
         "acceptable_tool_sets": [
           [
             "get_api",
+            "get_type"
+          ]
+        ],
+        "forbidden_tools": []
+      }
+    },
+    {
+      "id": "T11",
+      "title": "不依赖 SDK 的纯逻辑任务（度量 MCP 额外开销）",
+      "category": "pure_logic",
+      "mcp_value_hypothesis": "neutral",
+      "description": "任务只涉及纯 TypeScript 逻辑，不需要任何 SDK 知识；MCP 没有可提供的信息。用于观察 Agent 在此类任务上是否产生多余的 MCP 调用，以及是否影响成功率。",
+      "initial_project": "fixtures/T11-pure-logic",
+      "reference_solution": "solutions/T11/vm.ts",
+      "task_prompt": "在 vm.ts 中实现 normalizeMessages 函数：过滤掉 type 为空白的消息，只保留 timestamp 不晚于 now 的消息（now 为 0 表示不限制），并按 timestamp 升序返回新数组。只允许修改 vm.ts，不要引入任何 SDK 调用。",
+      "expected_behavior": "用 filter 与 sort 实现纯逻辑；不出现任何 IDP.* 调用。",
+      "reference_symbols": [],
+      "mcp_tools_expected": [],
+      "acceptance": {
+        "typecheck": true,
+        "build": true,
+        "initial_expect_fail": true,
+        "tests": [
+          "contains:.filter(",
+          "contains:.sort(",
+          "not_contains:not implemented",
+          "not_contains:IDP."
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [],
+        "optional_tools": [],
+        "acceptable_tool_sets": [],
+        "forbidden_tools": []
+      }
+    },
+    {
+      "id": "T12",
+      "title": "易混淆的同名 API（多个 exit，按语义选择）",
+      "category": "namespace_collision",
+      "mcp_value_hypothesis": "risk",
+      "description": "SDK 中有多个同名 exit()：IDP.Miniapp.exit（退出小程序）、IDP.Custom.Mode.exit（退出定制子模式）、IDP.Kada.RoutingFace.exit（退出走线设计模块）。需求只给语义不给命名空间，候选之间都能通过类型检查，只能靠语义区分。检索可能帮助消歧，也可能把 Agent 引向更常见的候选。",
+      "initial_project": "fixtures/T12-namespace-collision",
+      "reference_solution": "solutions/T12/vm.ts",
+      "task_prompt": "在 vm.ts 中实现 exitCurrentMode 函数：退出当前的定制子模式。",
+      "expected_behavior": "调用 IDP.Custom.Mode.exit()；不得调用 IDP.Miniapp.exit 或 IDP.Kada.RoutingFace.exit（二者语义不同但同样能通过类型检查）。",
+      "reference_symbols": [
+        "IDP.Custom.Mode.exit"
+      ],
+      "mcp_tools_expected": [
+        "get_api",
+        "search_docs"
+      ],
+      "acceptance": {
+        "typecheck": true,
+        "build": true,
+        "initial_expect_fail": true,
+        "tests": [
+          "contains:IDP.Custom.Mode.exit(",
+          "not_contains:IDP.Miniapp.exit(",
+          "not_contains:RoutingFace.exit(",
+          "not_contains:not implemented"
+        ]
+      },
+      "tool_expectation": {
+        "required_tools": [
+          "get_api",
+          "search_docs"
+        ],
+        "optional_tools": [
+          "get_type"
+        ],
+        "acceptable_tool_sets": [
+          [
+            "get_api",
+            "search_docs"
+          ],
+          [
             "get_type"
           ]
         ],
