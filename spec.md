@@ -276,12 +276,11 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
   - `strong-baseline`（强基线）：无 MCP，工作区自带 SDK 类型声明与开发文档，prompt 要求完成后运行类型检查；
     代表「把 SDK 直接交给 Agent」这一更简单的替代方案，MCP 的增益必须相对它评估；
   - `mcp`：可访问 Plugin Dev Helper MCP。
-- **任务**：以当前 `benchmark/tasks.json` 为准（当前 12 个），**不硬编码**。每个任务在运行前登记
+- **任务**：以当前 `benchmark/tasks.json` 为准（当前 16 个），**不硬编码**。每个任务在运行前登记
   `mcp_value_hypothesis`（`gain` / `neutral` / `risk`），报告按假设分组，不根据结果反推任务。
 - **重复（runs）**：支持 `--runs N`。每次 run 使用**独立 workspace**（`workspaces/<mode>/<task>-r<k>`），
-  从同一 fixture **干净复制**，不复用上次被修改的 workspace。正式建议 12 tasks × 3 runs × 3 conditions。
-- **最近真实 Agent run**：`benchmark/results/codebuddy-20260921-155307/`（**1 run/task**，仅弱基线与 MCP，原始结果保留为历史数据）。当前判分器对已保存 artifacts 的离线重评见 `benchmark/results/reevaluation-codebuddy-20261206.json`；没有重跑 Agent。
-  **强基线条件、T11 / T12 尚无真实 Agent 数据（NOT_RUN）**。
+  从同一 fixture 干净复制，排除预制 `dist/` / `build/` 与 `node_modules/`；目标 workspace 若已有构建产物则拒绝复用。
+- **真实 Agent 结果状态**：2026-09 弱基线/MCP 仅有历史 artifacts 离线重评；2026-12-21 旧 headless / T13–T16 批次已作废。修复后 sandbox run 尝试 16 任务 × strong-baseline/MCP 共 32 次，全部 HTTP 429 provider quota error（code 6004），0 token / 0 tool calls；有效 run = 0。配额提示 2026-12-22 13:24:54 UTC+8 重置。报告见 `benchmark/results/codebuddy-isolated-20261221-1923/codebuddy-20261221-205729/comparison.md`。
 - **结果目录**：`benchmark/results/codebuddy-<timestamp>/`；旧结果保留为 Historical Run，不覆盖、不篡改。
 
 ## 12.2 隔离（Isolation）
@@ -290,11 +289,11 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **强基线条件**：workspace 写入 `node_modules/@manycore/idp-sdk/index.d.ts` 与 `docs/`，tsconfig 的编译选项内联、
   SDK 引用改为工作区内相对路径（否则 fixture 的 `extends` 与 SDK 引用在隔离工作区中悬空）；不得含 MCP 配置。
 - **弱基线条件**：workspace 既不含 MCP 配置，也不含 SDK 上下文包。
-- 仅靠「工作区不写配置」不构成强隔离——CodeBuddy 仍可能合并用户级 / 全局配置。因此增加 **Isolation Verification**：
-  - import 时对每个 run 检查工作区的 MCP 配置与上下文包是否都符合该条件的设计（`verify_isolation`）；
-  - 任一项与设计不符 → 该 run 标记 `INVALID_ENVIRONMENT`，**排除出正式聚合**；
-  - 工作区缺失无法检查 → `isolation_verified = UNAVAILABLE`；
-  - metadata 记录 `mode / mcp_expected / mcp_detected / context_pack_expected / context_pack_detected / isolation_verified`。
+- `copy_tree` 排除 fixture 中预制 `dist/` / `build/`，目标 workspace 有旧构建产物时拒绝复用。
+- **OS 隔离**：macOS runner 通过 `sandbox-exec` 拒绝当前仓库根目录的读写，仅允许当前任务 workspace；TypeScript compiler 路径只读例外。host 在子进程退出后写入 attestation，import 必须校验。
+- **Trace 审计**：每个 run 必须有匹配任务的 trace；审计直接文件工具路径、Bash 父目录遍历和仓库外路径，缺 trace 或可见越界访问 → `INVALID_ENVIRONMENT`。
+- 该 profile 限制仓库树，不限制网络或整个用户主目录；LLM 与 MCP 网络请求仍开放。trace audit 是 OS policy 的补充，不替代它。
+- metadata 记录 `mode / mcp_expected / mcp_detected / context_pack_expected / context_pack_detected / trace_access_audit / sandbox_attestation_verified / isolation_verified`。
 
 ## 12.3 指标语义
 
@@ -306,13 +305,12 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **工具期望**：`required_tools / optional_tools / acceptable_tool_sets / forbidden_tools`；
   Task Outcome 优先于 Tool Path（见 §11）。
 - **聚合**：多次 run 报 `overall / per-task / run_count`（如 `T07: Baseline 1/3, MCP 3/3`）。
-- **成本**：CodeBuddy 不提供程序化统计；仅当工作区提供操作者实测 `timing.json` 时汇总耗时与 token，
-  并标注来源 `operator_recorded`，否则 `UNAVAILABLE`，不估算。自动可得的开销代理指标：MCP 调用次数、任务外新增文件数。
+- **成本**：manual/import 仅当工作区提供操作者实测 `timing.json` 时汇总耗时与 token，并标注来源 `operator_recorded`；headless runner 可采集运行耗时与 token。First Pass 仍为 `UNAVAILABLE`。2026-12-21 headless 批次已作废，其中的 token / latency 不能用于条件成本比较。自动开销代理指标：MCP 调用次数、任务外新增文件数。
 - **统计**：每个条件附 Wilson 95% 置信区间；MCP 与每个对照条件的差异附 Fisher 精确检验（双侧）p 值，
   写入 `statistics.json`。`p ≥ 0.05` 时报告写「样本量不足以区分，不能据此声称有增益，也不能声称无增益」。
   检验把每个 run 视为独立样本，同任务多 run 存在任务内相关，p 值偏乐观。
 
-当前门禁离线重评（来源为历史 1 run/task artifacts；不是新 Agent run，且没有强基线）：
+当前门禁离线重评（来源为历史 1 run/task artifacts；不是新 Agent run；没有有效的强基线对照，2026-12-21 批次已作废）：
 
 | Metric | Baseline | MCP | Delta |
 |---|---:|---:|---:|
@@ -334,7 +332,20 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 ## 12.4 手工 vs 自动
 
 - **自动**：`--prepare`（生成隔离工作区）/ `--import`（回灌 + 评估 + 聚合 + comparison）/ Import 时的隔离校验。
-- **手工**：在真实 CodeBuddy 中逐 workspace 执行任务（无 headless 采集接口）。
+- **可自动执行（2026-12-21 起）**：`scripts/run_codebuddy_headless.py` 用 CodeBuddy Code 2.189.0 的
+  `-p/--print` + `--output-format stream-json` + `--mcp-config` + `--permission-mode` 真实执行并采集：
+  最终回答、工具调用（含 deferred 包装层 `DeferExecuteTool` 内的真实 MCP 工具名与参数）、
+  token 用量、耗时；工作区 `trace.json` 归一化到 canonical schema 后由 `--import` 用同一 Evaluator 评分。
+- **手工**：仍保留，用于需要人判断或确实无法 headless 的宿主（如 WorkBuddy 桌面版无 CLI）。
+
+## 12.5 headless 采集的三个必要事实（否则条件会失效）
+
+1. **MCP 工具是 deferred 工具**：默认 `acceptEdits` 下经 `DeferExecuteTool` 的调用会被拒绝，
+   `mcp` 条件会退化成「配了但不可用」。必须 `--permission-mode bypassPermissions` 并显式
+   `--allowedTools`；验收标准是轨迹里 MCP 调用数 > 0，而不是「配置成功」。
+2. **对照组必须强制隔离**：调用方机器上可能已存在用户级同名 MCP server。
+   非 MCP 条件一律 `--strict-mcp-config` + 空 MCP 表，否则 baseline / strong-baseline 被污染。
+3. **权限模式对所有条件一致**：只对 mcp 条件放开权限，会把权限差异误记成 MCP 的效果。
 - `codebuddy-cli` 驱动在无法采集时显式 `NOT_RUN`，不伪造。
 
 **Reference Driver**（`scripts/agent_drivers/reference.py`）保留，仅用于 harness / evaluator 自检
@@ -363,7 +374,8 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 | MCP 默认放开跨域（`*`），需显式收紧 `MCP_ALLOWED_ORIGINS` | **Known Gap / 需配置** |
 | 不记录代码、Token、凭据到 MCP telemetry | Implemented |
 | CORS / OPTIONS 预检静态不可判定，标记需宿主验证 | Implemented（标记）+ Known Gap（不自动判定） |
-| 多租户鉴权 / 权限体系 | **Known Gap（未实现）** |
+| 入口粗粒度保护：可选 Bearer 令牌（`MCP_AUTH_TOKEN`）+ 每 IP 每分钟限流（`MCP_RATE_LIMIT_PER_MINUTE`，429 + Retry-After） | Implemented（默认关闭/公网 120） |
+| 多租户鉴权 / 按工具授权 / 配额计费 | **Known Gap（未实现）** |
 | Prompt 注入防护 / 输出内容安全过滤 | **Known Gap（未实现）** |
 
 # 15. Acceptance Criteria
@@ -373,6 +385,8 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **Knowledge build 可复现**：`python scripts/run_pipeline.py` 产出 `data/knowledge/_index.json`、
   `data/graph/dependency_graph.json`、`data/chroma/`。
 - **RAG 回归门禁**：`eval/gate.json` 阈值（Recall@5 / Correctness 下降 ≤0.03，Citation Validity ≥0.90）。
+- **确定性门禁 v2**：`eval/cases_v1/` 冻结集（48 条，dev/holdout 各 24，manifest 记 SHA-256）；安全切片由本地测量脚本执行，当前该脚本未纳入 GitHub Actions；pytest 检查冻结集一致性，不等于 CI 已运行完整门禁。
+- **主路径 smoke**：`python scripts/smoke_local.py` 无需模型密钥，输出 PASS/SKIPPED/FAIL（7/4/0）。
 - **Validator**：五类检查可运行；`validate_plugin_project` 对合法工程 `valid=true`。
 - **Runtime tests**：状态机非法迁移报错、Checkpoint/Resume 可用、Repair 有界收敛。
 - **Runtime Retry Tests**：瞬时错误重试成功（attempts=2）、重试耗尽 → `FAILED / RETRY_EXHAUSTED`、
@@ -383,7 +397,7 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 - **Benchmark harness**：`reference` 自检通过；`codebuddy-manual` 支持 prepare/import；
   `codebuddy-cli` 无法采集时显式 NOT_RUN。
 - **MCP deterministic gate**：`run_mcp_eval.py` + `run_mcp_sequences.py` + `check_mcp_stability.py` GATE PASS。
-- **CodeBuddy 实验**：真实实验为 1 run/task（仅弱基线与 MCP）；当前 evaluator 对已保存 artifacts 的离线重评单独归档，未重新运行 Agent；First Pass 标记 UNAVAILABLE。强基线条件为 NOT_RUN。
+- **CodeBuddy 实验**：2026-09 弱基线 artifacts 有离线重评；2026-12 headless 及 T13–T16 对照因预制答案泄漏、跨工作区访问证据与工具统计错误作废。harness 已增加拒绝旧构建产物和 trace 路径审计，但修复后尚未重跑 Agent；当前无有效强基线结论。
 - **CI**：GitHub Actions 用 `uv sync --locked --extra dev` 安装 Python 锁定依赖，并执行 pytest、MCP gates、前端 lint/build；不依赖真实 CodeBuddy。
 - **Documentation consistency**：本 SPEC 与 README 中的技术名词均可在代码中找到依据；
   README 的测试命令与 CI 一致。
@@ -392,28 +406,24 @@ Build Gate（配置了 build 命令才真正执行；未配置 = SKIPPED，不�
 # 16. Known Limitations
 
 - Fixture 是最小 TypeScript 工程，不等价于真实宿主插件运行环境。
-- 真实 CodeBuddy Benchmark 为 **1 run/task（manual）**，样本量小，不代表统计稳定结论；协议支持 `--runs N`。
-- **强基线（`strong-baseline`）尚无真实 Agent 数据**：现有对比只说明 MCP 优于「没有 SDK 知识的 Agent」，
-  不说明 MCP 优于「把 SDK 类型声明与文档直接交给 Agent」。新增的 T11（不依赖 SDK）与 T12（同名候选易混淆）同样 NOT_RUN。
-- 任务集由本项目作者设计；`mcp_value_hypothesis` 是运行前登记的假设，假设是否成立取决于尚未执行的实验。
+- 2026-09 CodeBuddy 数据是弱基线 artifacts 的单次离线重评；2026-12-21 headless、T13–T16 与闸门矩阵虽真实执行，但后来发现 T04 预制 `dist/` 答案被读取、跨工作区访问轨迹及 MCP 调用统计错误，已标为 `INVALID_ENVIRONMENT`，不能支持受控结论或成本结论。修复后尚未重跑。
+- 任务集由本项目作者设计；`mcp_value_hypothesis` 是运行前登记的假设，不是结论。
 - **First Pass Success 因 CodeBuddy 轨迹无法区分首次候选实现与自修复，标记 `UNAVAILABLE`**，不估算、不伪造。
-- CodeBuddy 的 token / cost / latency 无法程序化获取 → `UNAVAILABLE`（不估算、不伪造）。
-- baseline 是否真正禁用全局 MCP 取决于 CodeBuddy 配置合并行为；仅能做工作区级 `verify_isolation`，无法保证全局配置合并。
-- `TaskRuntime` 的 Build Gate 仍要求配置 `build_cmd`；Coding Agent Benchmark 的任务级 typecheck/build 则已实际执行 TypeScript 检查和 emit。Fixtures 仍不等价于真实宿主运行环境。
+- 旧 manual artifacts 的 token / cost / latency 不可得；headless 虽记录了新实验用量，但该批次已作废，不能引用为条件成本差异。
+- `verify_isolation` 检查 MCP / 上下文配置、host-written macOS Seatbelt attestation 与 trace 越界路径；Seatbelt 限制仓库树到当前 workspace，网络及仓库外文件不在该 profile 的完整隔离范围。2026-12-21 sandbox 批次 32 次均遇 HTTP 429 quota error，所有尝试排除，未得有效 Agent 样本。
+- `TaskRuntime` 的 Build Gate 仍要求配置 `build_cmd`；Coding Agent Benchmark 的任务级 typecheck/build 则执行 TypeScript 检查和 emit。Fixtures 仍不等价于真实宿主运行环境。
+- Validator 不能解析的源码作用域 / 依赖以 `incomplete` 返回并令 `valid=false`；这不替代新增构建器的解析支持。
 - Runtime Retry 仅覆盖 Agent / Provider 调用与 MCP 瞬时调用，未扩展为分布式任务重试。
 - ADR-003 提到「连续两轮 Issue 无变化即止损」，代码中未显式实现该判定。
 - 检索词法侧为自研关键字打分，非 BM25；`graph_builder/` 为空占位。
-- Acceptance 仍使用部分字符串断言；扫描会去掉 JS/TS 注释，但子串匹配不能覆盖全部运行时语义（例如消息通道的实际行为）。
-- Chat Golden Dataset 为 24 条，足以回归但不代表完整分布。
-- MCP 默认放开跨域；无多租户鉴权与内容安全过滤。
+- MCP 默认放开跨域；无多租户鉴权与内容安全过滤。Compose 默认关闭历史 / 指标 / Badcase 管理 API（`ADMIN_API_ENABLED=false`），但该开关不保护聊天 API 或 MCP。
 
 # 17. Future Work
 
 仅列**尚未实现且确有价值**的事项（不引入无需求支撑的复杂组件）：
 
-- Coding Agent Benchmark 自动化：补齐 CodeBuddy headless / transcript 采集（当前为 manual/import）。
-- 执行强基线与新增任务的真实 Agent 实验（`--mode all`），回答「MCP 相对把 SDK 直接交给 Agent 是否有增益」。
-- 扩大 Benchmark 任务集与重复次数（当前协议已支持 `--runs N`，可用真实 Agent 跑满 3 runs），建立统计置信区间。
+- 在 2026-12-22 13:24:54 UTC+8 配额重置后，使用同一 `hy4flash-free` 模型重跑 strong-baseline vs MCP；本次 macOS Seatbelt 已阻断仓库跨 workspace 读写，但 32 次调用全被 HTTP 429 quota error 拦截，未得到有效 Agent 样本。换模型需作为单独实验条件报告。
+- 扩大 Benchmark 任务集与重复次数；只有通过隔离审计的新运行才能作为对照结果。
 - Repair Loop 接入真实 LLM 驱动（当前默认确定性），并实现 ADR-003 的「无变化即止损」。
 - 补充真实酷家乐宿主环境验收与更高信号的行为测试；本地 TypeScript 编译门禁不替代宿主运行验证。
 - MCP 鉴权与内容安全过滤；`graph_builder/` 归位或删除空目录。

@@ -6,6 +6,122 @@
 
 ## [Unreleased]
 
+### Corrected / Fixed（2026-12-21 · 评测完整性与公开接口）
+
+- 将 2026-12-21 headless、T13–T16 与闸门矩阵对照标记为 `INVALID_ENVIRONMENT`：原始 trace 显示 T04 读取预制 `dist/vm.js` 答案，且有工作区间路径访问；旧评分器也把普通工具调用算成 MCP Calls。此前 Changelog 中这些批次的结果仅保留为历史记录，不是有效对照结论。
+- Benchmark 复制排除 `dist/` / `build/`；发现目标工作区已有构建产物则拒绝复用；macOS CodeBuddy 子进程由 `sandbox-exec` 限制仓库读写到当前任务 workspace，并由 import 核验 host 写入的 sandbox attestation 与 trace；MCP 工具统计只计 MCP 调用。
+- sandbox runner 已实际尝试 16 个任务 × 2 条件共 32 次；全部被 `hy4flash-free` provider quota HTTP 429（code 6004）阻断，0 token、0 tool calls、无 Agent 产出；有效 runs 为 0。报告位于 `benchmark/results/codebuddy-isolated-20261221-1923/codebuddy-20261221-205729/comparison.md`。
+- Validator 作用域/依赖不确定时返回 `incomplete` 且 `valid=false`，不再静态宣布覆盖不完整的项目通过。
+- Compose 公网部署默认关闭会话历史、指标与 Badcase 管理 API；本地通过 `ADMIN_API_ENABLED` 显式开启。
+
+### Added（2026-12-21 晚 · 2×2 闸门矩阵与规则漏检修复）
+
+- 新增 `scripts/compare_gate_matrix.py` 与 `benchmark/results/gate-ab/matrix.md`：
+  按「校验器可得性 × 是否强制」汇总四格，并单独统计「未真正产出（源码与 fixture 一致）」，
+  避免把「模型没写」误记为「闸门的副作用」。
+- 补跑缺格「公网 8 工具 + 强制」：T14 初始 KJL-VM-002 → 修复一次 → 通过；T15/T16 未改动源码（未真正产出）。
+- 修复 KJL-VM-004 漏检：`_vm_modifies_return` 新增「IDP 结果变量 + `var[i].prop =` + map/forEach 回调内赋值」三类检测；
+  新增 `tests/test_readonly_assignment_rule.py`（6 条，4 应报 / 2 不应报）。
+- 记录作用域限制：`manifest.main` 指向 `dist/` 构建产物、源码在 `src/` 时解析为 SCOPE_UNCERTAIN，
+  vm 级规则不执行；该限制使 T15 只能由 acceptance 字符串判定。列入下一步修复。
+
+### Added（2026-12-21 晚 · 闸门 A/B 实验，原始数据已作废）
+
+- 新增 `scripts/run_gate_ab.py` 与对照报告生成脚本；实现生成后强制校验、最多修复一次的实验流程。
+- 原始 T13–T16 输出保留供审计；后续发现 2026-12-21 同批次存在预制答案泄漏和跨工作区访问证据，故 A/B 结果不能作为受控闸门效果或成本结论。修复后尚未重跑。
+
+### Added（2026-12-21 晚 · 多文件 / 跨 API 任务 T13–T16，原始对照已作废）
+
+- 新增 T13 多文件往返、T14 跨 API 导出、T15 只读对象规则、T16 跨 API 读取 + 降级及参考解；任务可解性检查为 16/16。
+- 保留当时的 CodeBuddy headless artifacts 与 trace 供复核；后续审计发现同批次存在工作区污染 / 访问证据，原先的 3/4、耗时、token 和 MCP 调用差异不作受控实验结论。
+- 后续 T13–T16 及闸门矩阵在文件系统隔离重跑前均标为探索记录，不用于对外宣称 MCP 增益或成本差异。
+
+### Added（2026-12-21 晚 · holdout v2：独立留出集）
+
+- 新增 `scripts/build_eval_cases_v2.py` 与 `eval/cases_v2/`（38 条，只用于评估、无 dev 切片）。
+  用独立脚本而不是改 v1 生成器，避免冻结集被「改过的生成器」重新生成。
+- 与 v1 的不重叠由构建期断言 + `tests/test_eval_frozen_set.py` 的双重保证：
+  精确符号、歧义组、多证据主条目、不可回答符号均零交集。
+- `scripts/run_measurement.py` 新增 `--cases-version v1|v2`，结果写入 `eval/results_{version}/`。
+- v2 一次性结果（实现冻结后）：六类切片全部 100%，Recall@5 84.7%，幻觉/错版本放行 0/0，拒答 100%，
+  延迟 P50 126.1 ms；安全门禁与质量门禁均 PASS。
+
+### Added（2026-12-21 晚 · 召回侧：符号固定与文档锚定）
+
+- **符号固定** @BT@mcp_server/services/symbol_pin.py@BT@：查询里点名的符号先排到最前，再做证据扩展。
+  只认索引内精确/唯一后缀命中，歧义或查不到就不固定（@BT@MCP_MAX_PINNED_SYMBOLS@BT@ 默认 2，0 关闭），
+  预算不变，被固定项带 @BT@pinned@BT@ 与 @BT@retrieval.pinned_by@BT@ 标记。
+- **文档锚定** @BT@mcp_server/services/doc_anchor.py@BT@：流程/概念类问题（怎么/如何/通信/导出…）
+  在结果里没有「最相关那篇」文档时，用词法重合（中文 2-gram + 技术缩写）挑一篇替换最后一条
+  （@BT@MCP_DOC_ANCHOR_ENABLED@BT@ 默认开）。解决 1032 个 API 把 3 篇流程文档挤出 top-5 的类别不平衡问题。
+- 效果（同一冻结集、无 LLM）：多证据齐全率 dev 75% → **100%**、holdout 50% → **100%**；
+  Recall@5 dev 75.9% → **80.6%**、holdout 66.7% → **81.0%**；安全项保持 0/0/100%。
+- 新增 @BT@tests/test_search_symbol_pin_and_anchor.py@BT@（10 条）：固定首位、概念查询不固定、
+  预算不变、未知/歧义符号不固定、缺项时创建、流程意图识别、锚定替换最弱项、无意图不锚定、已含最佳文档不重复锚定。
+- 修复锚定自身的自伤写法：先追加再按原长度截断会把刚补的文档切掉；改为替换最后一条。
+- @BT@tests/@BT@ 总数 263 → 273。
+
+### Added（2026-12-21 晚 · 检索证据扩展）
+
+- **依赖证据扩展** @BT@mcp_server/services/evidence.py@BT@：@BT@search_docs@BT@ 命中类型或函数后，
+  把知识索引里真实存在的直接依赖放进新字段 @BT@related_evidence@BT@（含 @BT@evidence.role/parent_symbol/depth@BT@），
+  **不改动主结果排序**。约束：只取索引内真实 ID、只展开一层、默认上限 3
+  （@BT@MCP_MAX_RELATED_EVIDENCE@BT@，0 可关闭）、限定版本时只带同版本。
+- 效果（确定性评测）：多证据关键证据齐全率 **dev 0% → 75%、holdout 0% → 50%**，
+  证据完整度（逐条平均）两边 83.3%；安全项（幻觉放行 / 错版本放行 / 拒答）保持 0/0/100%。
+  留出集仍未达标（50% < 75%），剩余缺口是「查询没召回目标符号」的召回问题，不是扩展问题。
+- 新增 @BT@tests/test_search_evidence_expansion.py@BT@（7 条）：真实依赖、上限、0 关闭、
+  索引外引用不补、函数展开/文档不展开、版本过滤、未收录版本不返回扩展、无命中不产生扩展。
+
+### Fixed（2026-12-21 晚 · 量尺两处缺陷）
+
+- 多证据判定把「主结果前 5 条」当成合并证据，等于把 @BT@related_evidence@BT@ 重新截断（扩展已生效却仍判 0）。
+  改为按合并集算证据完整性，同时保留主结果 Recall@5 作为排序指标。
+- 分层判定用 @BT@outcome.passed and ok@BT@ 串联初始 @BT@False@BT@，导致「证据齐全」也永久判失败；
+  改为逐层 @BT@checks@BT@ 列表统一 @BT@all()@BT@。
+- 移除 @BT@Precision@3@BT@ 门禁：依赖题的答案由扩展提供，主结果本就不是那 3 个符号，
+  用主结果精度设门槛等于要求结构上不可达的指标（与此前「单证据题上限 1/3」同类）。该值仍计算并报告，作为噪声观测。
+
+### Benchmark（2026-12-21 晚 · strong-baseline headless 批次，后续作废）
+
+- 当时完成 CodeBuddy Code 2.189.0 headless 运行并生成逐 run trace / timing / 汇总；初始 Changelog 记录的 12/12、耗时、token 与 MCP Calls 数字现**已作废**，不要引用为对照结论。
+- 复核发现 T04 MCP 工作区读取预制 `dist/vm.js` 参考答案，多个 trace 记录跨条件工作区读取；旧 isolation check 只检查 MCP 配置和上下文包，旧 scorer 把普通工具调用也算作 MCP Calls。
+- 原始产物保留，不篡改。新代码加入构建产物排除、旧 workspace 拒绝、trace 路径审计及 MCP 来源过滤；修复后真实 Agent 重跑为 NOT_RUN。
+- 不能从这个批次得出 MCP 的成功率 / 成本增益结论。### Added（2026-12-21 晚 · 量尺与收口）
+
+- **确定性评测 v2**：新增 `eval/measurement.py`（安全门禁与质量指标分离）与 `scripts/run_measurement.py`；
+  `scripts/build_eval_cases.py` 从真实索引生成冻结集 `eval/cases_v1/`（48 条，dev/holdout 各 24，manifest 记 SHA-256），
+  生成时逐条校验：符号必须存在、歧义必须真的跨 ≥2 个 namespace、不可回答必须真的不存在、版本必须真的未收录。
+  修复旧量尺两处缺陷：子串式 Recall（多证据缺来源也算通过）与空回归集。
+- **非空回归集**：`eval/regression_cases.json` 由冻结集的版本冲突与不可回答切片生成（10 条，期望行为 abstain）。
+- **量尺自身的两处 bug 修复**（都由真实运行暴露）：
+  检索结果字段是 `symbol` 而非 `id`，只认 `id` 会让召回恒为 0 而安全切片全绿（「越坏越安全」）；
+  `Precision@3` 在单证据题上数学上限只有 1/3，却设了 0.5 门槛（永远不可能通过），改为只在期望集合 ≥2 的切片上计算。
+- **CodeBuddy headless 真实执行器** `scripts/run_codebuddy_headless.py`：`-p/--print` + `stream-json` +
+  `--mcp-config` + `--strict-mcp-config` + `--permission-mode`，采集最终回答、工具调用（展开
+  `DeferExecuteTool` 包装层）、token 与耗时，写 `trace.json` / `timing.json` 供同一 Evaluator 评分。
+- **`--mode strong-mcp`**：只跑「强基线 vs MCP」配对，直接回答「SDK 已在手时 MCP 是否仍有增益」。
+- **3 条可验收流程知识单元**（`knowledge_units/flow/`）：UI↔VM 消息往返、方案 JSON 导出与读取、
+  manifest 加载与宿主诊断；每条含出处、版本适用范围、正例与反例工程，`tests/test_flow_knowledge_units.py`
+  验证正例无 CRITICAL/HIGH、反例确实被 `KJL-UI-001` / `KJL-VM-002` / `KJL-MANIFEST-003` 命中。
+- **入口收口**（`mcp_server/hardening.py`）：可选 Bearer 令牌 `MCP_AUTH_TOKEN`（401 + WWW-Authenticate）、
+  每 IP 固定窗口限流 `MCP_RATE_LIMIT_PER_MINUTE`（429 + Retry-After，本地默认关闭、公网默认 120）、
+  `/health` 与 `/ready` 保持开放；`tests/test_mcp_access_control.py` 覆盖令牌缺失/错误/正确与限流窗口。
+- **主路径 smoke** `scripts/smoke_local.py`：无需模型密钥，逐步输出 PASS/SKIPPED/FAIL（当前 7/4/0），
+  明确区分「可静态判定」与「需 Agent 执行 / 需宿主验收」。
+- **一页案例** `docs/case-fde-plugin-dev-helper.md`：用户问题 → 替代方案 → 交付边界 → 验收证据 → 失败回流。
+
+### Changed（2026-12-21 晚）
+
+- `scripts/run_coding_agent_benchmark.py`：`--out-dir` 统一解析为绝对路径（相对路径会让 workspace 与 ROOT 比较失败）；
+  `--mode` 增加 `strong-mcp`。
+- `spec.md` 新增 §12.5「headless 采集的三个必要事实」（deferred 工具权限、对照组强制隔离、权限模式一致），
+  §14 记录入口收口的真实能力与仍未实现的鉴权体系，§15 增加确定性门禁 v2 与 smoke 验收。
+- `README.md` 新增量尺 v2 口径与真实数字（dev/holdout 分列）、公网入口收口、常见问题（真实踩坑）；
+  `.env.example` 与 `deploy/docker-compose.yml` 暴露 `MCP_AUTH_TOKEN` / `MCP_RATE_LIMIT_PER_MINUTE`。
+- 飞书教程 FAQ 补充三条真实踩坑（浏览器「本地网络访问」权限提示、固定高度 ≠ 自适应、MCP 调用被权限拒绝）与入口收口说明。
+
+
 ### Fixed（2026-12-21）
 - 真实宿主案例驱动修复：规则默认不再静默截断；按 manifest 和可识别依赖区分 UI/VM/开发服务器，未知作用域给出告警；同一 API 的每个调用点均检查参数。
 - SDK 解析保留函数返回值与方法参数可选性；旧产物缺失证据时不猜测。指定未收录版本返回 `version_unavailable`；超长代码校验拒绝而非截断后冒充通过。需重建知识索引后才能使用新 SDK 元数据。
