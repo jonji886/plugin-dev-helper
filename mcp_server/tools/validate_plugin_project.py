@@ -62,7 +62,18 @@ def register(mcp, container) -> None:
                 typecheck_status = "PASSED"
             payload["typecheck_status"] = typecheck_status
             payload["build_status"] = "NOT_RUN"
-            if not result.validation_complete:
+            if payload["error_count"] > 0:
+                # 确定性 CRITICAL/HIGH 违规优先于作用域不确定性：已知不可交付就是 invalid，
+                # 覆盖不完整只降低「通过」声明的可信度，不软化确定性结论。
+                payload["status"] = "invalid"
+                payload["message"] = (
+                    f"发现 {payload['error_count']} 个错误 / 共 {payload['issue_count']} 条问题，请按要求修复后复核。"
+                )
+                if not result.validation_complete:
+                    payload["message"] += (
+                        f"另有 {payload['incomplete_count']} 项源码作用域/依赖无法确认，修复后仍需复核覆盖面。"
+                    )
+            elif not result.validation_complete:
                 payload["status"] = "incomplete"
                 payload["message"] = (
                     f"校验不完整：有 {payload['incomplete_count']} 项源码作用域/依赖无法确认；"

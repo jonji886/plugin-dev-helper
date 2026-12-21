@@ -181,3 +181,74 @@ def test_parse_stream_surfaces_provider_quota_error() -> None:
 
     assert parsed["is_error"] is True
     assert parsed["failure"] == {"status": 429, "code": 6004, "category": "quota"}
+
+
+def test_trace_audit_allows_sandbox_compiler_exception(tmp_path: Path) -> None:
+    """strong-baseline 被要求跑仓库内 tsc；只读编译器例外不得被判越界（两条件对称）。"""
+    workspace = tmp_path / "run" / "baseline" / "T01-r0"
+    workspace.mkdir(parents=True)
+    tsc = ROOT / "node_modules" / ".bin" / "tsc"
+    trace = {
+        "tasks": [{"task_id": "T01", "calls": [
+            {"tool": "Bash", "arguments": {"command": f'"{tsc}" --noEmit -p tsconfig.json'}},
+            {"tool": "Bash", "arguments": {"command": f"node {ROOT}/node_modules/typescript/lib/tsc.js --version"}},
+        ]}],
+    }
+
+    result = verify_isolation({"mode": "baseline", "task_id": "T01"}, workspace, ROOT, trace_raw=trace)
+
+    assert result["trace_access_violations"] == []
+    assert result["trace_access_audit"] == "CLEAN"
+    assert result["isolation_verified"] is True
+
+
+def _attestation_for(workspace: Path) -> dict:
+    return {
+        "status": "enforced",
+        "backend": "macos-sandbox-exec",
+        "scope": "repository-root-denied-except-active-workspace",
+        "workspace": str(workspace.resolve()),
+    }
+
+
+def test_sandbox_verified_downgrades_repo_attempts_to_denied(tmp_path: Path) -> None:
+    """attestation 验证成立时，仓库内越界尝试已被 OS 拒绝：记录但不剔除 run。"""
+    workspace = tmp_path / "mcp" / "T01-r0"
+    (workspace / ".codebuddy").mkdir(parents=True)
+    (workspace / ".codebuddy" / "mcp.json").write_text("{}", encoding="utf-8")
+    trace = {
+        "tasks": [{"task_id": "T01", "calls": [
+            {"tool": "Bash", "arguments": {"command": f"ls {ROOT}/benchmark/solutions"}},
+        ]}],
+    }
+    entry = {"mode": "mcp", "task_id": "T01"}
+
+    denied = verify_isolation(entry, workspace, ROOT, trace_raw=trace,
+                              sandbox_attestation=_attestation_for(workspace), require_os_sandbox=True)
+    assert denied["trace_access_audit"] == "SANDBOX_DENIED_ATTEMPTS"
+    assert denied["trace_access_effective_violations"] == []
+    assert denied["isolation_verified"] is True
+    assert len(denied["trace_access_violations"]) == 1  # 行为记录保留
+
+    unverified = verify_isolation(entry, workspace, ROOT, trace_raw=trace)
+    assert unverified["trace_access_audit"] == "VIOLATION"
+    assert unverified["isolation_verified"] is False
+
+
+def test_home_directory_access_stays_hard_violation_even_with_sandbox(tmp_path: Path) -> None:
+    """home 目录访问是沙箱放行的真实访问，不能被 attestation 降级。"""
+    workspace = tmp_path / "mcp" / "T01-r0"
+    (workspace / ".codebuddy").mkdir(parents=True)
+    (workspace / ".codebuddy" / "mcp.json").write_text("{}", encoding="utf-8")
+    trace = {
+        "tasks": [{"task_id": "T01", "calls": [
+            {"tool": "Bash", "arguments": {"command": "cat ~/sdk-backup/vm.ts"}},
+        ]}],
+    }
+
+    result = verify_isolation({"mode": "mcp", "task_id": "T01"}, workspace, ROOT, trace_raw=trace,
+                              sandbox_attestation=_attestation_for(workspace), require_os_sandbox=True)
+
+    assert result["trace_access_audit"] == "VIOLATION"
+    assert result["isolation_verified"] is False
+

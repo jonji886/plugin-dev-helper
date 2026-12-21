@@ -252,7 +252,7 @@ def _sandbox_attestation_path(out_root: Path, entry: dict) -> Path:
 
 
 def execute_one(entry: dict, out_root: Path, mcp_url: str, timeout: int,
-                cli: str) -> dict[str, Any]:
+                cli: str, model: str | None = None) -> dict[str, Any]:
     workspace = Path(entry["workspace"])
     if not workspace.is_absolute():
         workspace = ROOT / workspace
@@ -281,6 +281,8 @@ def execute_one(entry: dict, out_root: Path, mcp_url: str, timeout: int,
         "--allowedTools", "default,mcp__plugin-dev-helper__*",
         "--no-session-persistence",
     ]
+    if model:
+        cmd += ["--model", model]
     if strict:
         cmd.append("--strict-mcp-config")
     isolated_cmd = [*sandboxed, *cmd]
@@ -369,6 +371,7 @@ def execute_one(entry: dict, out_root: Path, mcp_url: str, timeout: int,
         "mcp_calls": sum(1 for c in parsed["calls"] if c.get("is_mcp")),
         "tool_calls": len(parsed["calls"]),
         "models": models,
+        "requested_model": model or "cli-default",
         "num_turns": parsed["num_turns"],
         "usage": parsed["usage"],
         "evidence": parsed["evidence"],
@@ -399,6 +402,8 @@ def main() -> int:
     parser.add_argument("--only", default="", help="只跑指定任务 id，逗号分隔")
     parser.add_argument("--timeout", type=int, default=900, help="单任务超时秒数")
     parser.add_argument("--cli", default="codebuddy")
+    parser.add_argument("--model", default=None,
+                        help="锁定 CodeBuddy 模型 ID（ADR-004 控制变量，两条件必须一致）；缺省用 CLI 默认模型")
     args = parser.parse_args()
 
     out_root = Path(args.out_dir)
@@ -420,7 +425,7 @@ def main() -> int:
     for index, entry in enumerate(entries, start=1):
         label = f"{entry.get('task_id')}-{entry.get('mode')}-r{entry.get('run_index', 0)}"
         print(f"[headless] ({index}/{len(entries)}) {label} ...", flush=True)
-        record = execute_one(entry, out_root, args.mcp_url, args.timeout, args.cli)
+        record = execute_one(entry, out_root, args.mcp_url, args.timeout, args.cli, args.model)
         record["cli_version"] = cli_version
         records.append(record)
         print(

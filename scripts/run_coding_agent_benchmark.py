@@ -1099,11 +1099,26 @@ def _rel_if_possible(path: str | None, root: Path) -> str | None:
 
 
 def _trace_workspace_access_violations(trace_raw: dict | None, workspace: Path, root: Path) -> list[str]:
-    """Reject recorded tool calls that reference paths outside the active task workspace."""
+    """Reject recorded tool calls that reference paths outside the active task workspace.
+
+    与 OS 沙箱策略对齐：sandbox profile 只读放行的 TypeScript 编译器路径
+    （node_modules/typescript 与 node_modules/.bin/tsc）不算越界——strong-baseline
+    条件本来就要求用仓库内的 tsc 做类型检查，且该例外对所有条件对称。
+    """
     if not trace_raw:
         return []
     workspace = workspace.resolve()
     root = root.resolve()
+    compiler_exceptions = (
+        root / "node_modules" / "typescript",
+        root / "node_modules" / ".bin" / "tsc",
+    )
+
+    def _allowed(candidate: Path) -> bool:
+        if _is_relative_to(candidate, workspace):
+            return True
+        return any(_is_relative_to(candidate, exc) for exc in compiler_exceptions)
+
     violations: list[str] = []
 
     def record(task_id: str, tool: str, detail: str) -> None:
@@ -1124,7 +1139,7 @@ def _trace_workspace_access_violations(trace_raw: dict | None, workspace: Path, 
                         continue
                     candidate = Path(value)
                     candidate = (candidate if candidate.is_absolute() else workspace / candidate).resolve()
-                    if not _is_relative_to(candidate, workspace):
+                    if not _allowed(candidate):
                         record(task_id, tool, f"path outside task workspace: {value}")
             # Bash cannot be reliably sandboxed from a trace. Conservatively reject parent
             # traversal, home-directory paths, and absolute paths into this checkout outside
@@ -1138,7 +1153,7 @@ def _trace_workspace_access_violations(trace_raw: dict | None, workspace: Path, 
                 for match in re.finditer(re.escape(str(root)), command):
                     suffix = command[match.start():].split()[0].strip("'\"`;&|()")
                     candidate = Path(suffix).resolve()
-                    if not _is_relative_to(candidate, workspace):
+                    if not _allowed(candidate):
                         record(task_id, tool, f"absolute checkout path outside task workspace: {suffix}")
     return sorted(set(violations))
 
@@ -1196,20 +1211,34 @@ def verify_isolation(entry: dict, workspace: Path, root: Path, trace_raw: dict |
         and sandbox_attestation.get("scope") == "repository-root-denied-except-active-workspace"
         and sandbox_attestation.get("workspace") == expected_workspace
     )
+    # OS 沙箱验证成立时，仓库内越界引用已被内核拒绝（deny file-read* repo-root，
+    # 例外仅 workspace 与只读编译器）：记录为 denied attempts，不使 run 失效。
+    # home 目录引用是沙箱放行的真实访问，无法证明被拒，始终视为硬违规。
+    hard_violations = [v for v in trace_access_violations if "home-directory" in v]
+    denied_attempts = [v for v in trace_access_violations if v not in hard_violations]
+    effective_violations = hard_violations + ([] if sandbox_verified else denied_attempts)
     verified = (
         (mcp_detected == mcp_expected)
         and context_verified
         and trace_available
-        and not trace_access_violations
+        and not effective_violations
         and (sandbox_verified or not require_os_sandbox)
     )
+    if not trace_available:
+        audit = "UNAVAILABLE"
+    elif not trace_access_violations:
+        audit = "CLEAN"
+    elif not effective_violations:
+        audit = "SANDBOX_DENIED_ATTEMPTS"
+    else:
+        audit = "VIOLATION"
     return {
         "mode": mode, "mcp_expected": mcp_expected,
         "mcp_detected": mcp_detected,
         "context_pack_expected": context_expected, "context_pack_detected": context_detected,
-        "trace_access_audit": "CLEAN" if trace_available and not trace_access_violations
-                              else ("VIOLATION" if trace_access_violations else "UNAVAILABLE"),
+        "trace_access_audit": audit,
         "trace_access_violations": trace_access_violations,
+        "trace_access_effective_violations": effective_violations,
         "sandbox_attestation_verified": sandbox_verified,
         "isolation_verified": verified,
     }
@@ -1227,7 +1256,7 @@ def _summarize_isolation(manifest: dict) -> dict:
         "workspaces_by_mode": by_mode,
         "baseline_workspaces": sum(n for m, n in by_mode.items() if m != MODE_MCP),
         "mcp_workspaces": by_mode.get(MODE_MCP, 0),
-        "note": "per-run isolation_verified 见各 result.extra.isolation；MCP/context 不符、OS sandbox attestation 缺失、轨迹缺失或记录到工作区外路径访问时，该 run 不计入正式聚合（INVALID_ENVIRONMENT）。OS policy confines project-root access to the active workspace; trace audit is supplementary.",
+        "note": "per-run isolation_verified 见各 result.extra.isolation；MCP/context 不符、OS sandbox attestation 缺失、轨迹缺失、或存在硬违规路径访问（home 目录，或无 attestation 时的任何工作区外引用）时，该 run 不计入正式聚合（INVALID_ENVIRONMENT）。attestation 验证成立时，仓库内越界引用已被 OS 拒绝，记为 SANDBOX_DENIED_ATTEMPTS 供行为分析，不剔除 run。只读编译器路径（node_modules/typescript、.bin/tsc）为两条件对称的既定例外。OS policy confines project-root access to the active workspace; trace audit is supplementary.",
     }
 
 
