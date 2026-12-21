@@ -1,0 +1,60 @@
+{
+  "id": "FLOW-UI-VM-001",
+  "title": "UI 与 VM 的消息往返",
+  "version_applicability": "酷家乐工具插件（IDP SDK 1.83.0）；UI 运行在 iframe，VM 运行在沙箱虚拟机",
+  "sources": [
+    {
+      "type": "doc",
+      "path": "docs/rag/工具插件代码结构.md",
+      "anchor": "用户界面(UI) 和 虚拟机代码(VM) 的通信示例"
+    },
+    {
+      "type": "sdk",
+      "symbols": [
+        "IDP.Miniapp.view.defaultFrame.onMessageReceive",
+        "IDP.Miniapp.view.defaultFrame.postMessage",
+        "IDP.Miniapp.view.mountPoints.main"
+      ]
+    }
+  ],
+  "claim": "UI 只能通过 window.parent.postMessage 请求 VM；VM 用 defaultFrame.onMessageReceive 接收，用 defaultFrame.postMessage 回传；UI 监听 window 的 message 事件。插件 API 只能在 VM 里调用。",
+  "entities": [
+    "IDP.Miniapp.view.defaultFrame.onMessageReceive",
+    "IDP.Miniapp.view.defaultFrame.postMessage",
+    "IDP.Miniapp.view.mountPoints.main"
+  ],
+  "positive": {
+    "files": {
+      "manifest.json": "{\n  \"name\": \"flow-ui-vm\",\n  \"version\": \"0.1.0\",\n  \"frame\": \"page.html\",\n  \"main\": \"vm.js\"\n}\n",
+      "page.html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head><meta charset=\"UTF-8\"><title>flow</title></head>\n<body>\n<pre id=\"out\"></pre>\n<script src=\"page.js\"></script>\n</body>\n</html>\n",
+      "page.js": "const out = document.getElementById('out');\n\nfunction requestDesignId() {\n  window.parent.postMessage({ type: 'getDesignId' }, '*');\n}\n\nwindow.addEventListener('message', (event) => {\n  const data = event.data;\n  if (!data || typeof data !== 'object') return;\n  if (data.action === 'designId') {\n    out.textContent = String(data.value);\n  }\n});\n\nrequestDesignId();\n",
+      "vm.js": "\"use strict\";\nconst frame = IDP.Miniapp.view.defaultFrame;\nframe.mount(IDP.Miniapp.view.mountPoints.main);\nconst layout = IDP.UI.computeLayout();\nframe.resize(layout.windowWidth, layout.windowHeight);\n\nframe.onMessageReceive((data) => {\n  if (!data || typeof data !== 'object') return;\n  if (data.type === 'getDesignId') {\n    frame.postMessage({ action: 'designId', value: IDP.Design.getDesignId() }, '*');\n  }\n});\n",
+      "package.json": "{\n  \"name\": \"flow-ui-vm\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": { \"start\": \"node dev-server.js\" }\n}\n",
+      "dev-server.js": "\"use strict\";\nconst http = require('node:http');\nconst fs = require('node:fs');\nconst path = require('node:path');\nconst types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };\n\nconst server = http.createServer((req, res) => {\n  res.setHeader('Access-Control-Allow-Origin', '*');\n  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');\n  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');\n  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }\n  const name = (req.url || '/').split('?')[0].replace(/^\\//, '') || 'manifest.json';\n  fs.readFile(path.join(__dirname, name), (error, buffer) => {\n    if (error) { res.writeHead(404); return res.end('Not found'); }\n    res.writeHead(200, { 'Content-Type': types[path.extname(name)] || 'application/octet-stream' });\n    res.end(buffer);\n  });\n});\n\nserver.listen(8080, '127.0.0.1');\n"
+    },
+    "expect": {
+      "max_severity": "MEDIUM",
+      "codes_absent": [
+        "KJL-UI-001",
+        "KJL-COMM-001",
+        "KJL-COMM-002"
+      ]
+    }
+  },
+  "negative": {
+    "rationale": "在 UI 里直接调用插件 API：这正是最常见、也最容易在模型生成里复现的错误。",
+    "files": {
+      "manifest.json": "{\n  \"name\": \"flow-ui-vm-bad\",\n  \"version\": \"0.1.0\",\n  \"frame\": \"page.html\",\n  \"main\": \"vm.js\"\n}\n",
+      "page.html": "<!DOCTYPE html>\n<html lang=\"zh-CN\"><body><script src=\"page.js\"></script></body></html>\n",
+      "page.js": "function exitPlugin() {\n  IDP.Miniapp.exit();\n}\n\nwindow.addEventListener('message', () => {});\n",
+      "vm.js": "\"use strict\";\nconst frame = IDP.Miniapp.view.defaultFrame;\nframe.mount(IDP.Miniapp.view.mountPoints.main);\nframe.onMessageReceive(() => {});\n",
+      "package.json": "{\n  \"name\": \"flow-ui-vm-bad\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": { \"start\": \"node dev-server.js\" }\n}\n",
+      "dev-server.js": "\"use strict\";\nconst http = require('node:http');\nhttp.createServer((req, res) => {\n  res.setHeader('Access-Control-Allow-Origin', '*');\n  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');\n  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }\n  res.writeHead(200); res.end('ok');\n}).listen(8080);\n"
+    },
+    "expect": {
+      "codes_present": [
+        "KJL-UI-001"
+      ]
+    }
+  }
+}

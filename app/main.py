@@ -22,7 +22,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 load_dotenv(PROJECT_ROOT / ".env")
 print(f"[env] .env 加载: {'已找到' if (PROJECT_ROOT / '.env').exists() else '未找到'}")
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional, Literal
@@ -165,6 +165,15 @@ def validate_images(images: list[str]) -> None:
         if not (image.startswith("https://") or image.startswith("data:image/")):
             raise HTTPException(status_code=400, detail="图片仅支持 HTTPS URL 或 data:image URL")
 
+
+def require_admin_api_enabled() -> None:
+    """Keep history/metrics/badcase management endpoints off unless explicitly enabled."""
+    enabled = os.getenv("ADMIN_API_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    if not enabled:
+        # Use 404 to avoid advertising disabled management endpoints on public deployments.
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
 @app.get("/api/health")
 async def health():
     """健康检查"""
@@ -217,13 +226,13 @@ async def ready():
     }
 
 
-@app.get("/api/metrics")
+@app.get("/api/metrics", dependencies=[Depends(require_admin_api_enabled)])
 async def metrics():
     """返回最近 1,000 个请求的聚合运行指标。"""
     return metrics_store.metrics()
 
 
-@app.get("/api/metrics/failures")
+@app.get("/api/metrics/failures", dependencies=[Depends(require_admin_api_enabled)])
 async def metric_failures(limit: int = Query(default=50, ge=1, le=1000)):
     """返回低质量候选请求，便于人工归因和沉淀回归案例。"""
     return metrics_store.failure_cases(limit)
@@ -299,7 +308,7 @@ async def chat(request: ChatRequest):
     )
 
 
-@app.get("/api/chat/history", response_model=list[dict])
+@app.get("/api/chat/history", response_model=list[dict], dependencies=[Depends(require_admin_api_enabled)])
 async def get_history(session_id: Optional[str] = None):
     """获取会话历史"""
     agent = get_agent()
@@ -312,7 +321,7 @@ async def get_history(session_id: Optional[str] = None):
     return agent.session_manager.get_all_sessions()
 
 
-@app.delete("/api/chat/history")
+@app.delete("/api/chat/history", dependencies=[Depends(require_admin_api_enabled)])
 async def clear_history(session_id: Optional[str] = None):
     """清除会话历史"""
     agent = get_agent()
@@ -334,13 +343,13 @@ async def submit_feedback(feedback: FeedbackRequest):
         raise HTTPException(status_code=404, detail="未找到对应请求")
 
 
-@app.get("/api/badcases")
+@app.get("/api/badcases", dependencies=[Depends(require_admin_api_enabled)])
 async def badcases(limit: int = Query(default=100, ge=1, le=1000)):
     """列出负反馈生成的待复核案例。"""
     return metrics_store.list_badcases(limit)
 
 
-@app.post("/api/badcases/{badcase_id}/promote")
+@app.post("/api/badcases/{badcase_id}/promote", dependencies=[Depends(require_admin_api_enabled)])
 async def promote_badcase(badcase_id: int, request: BadcasePromotionRequest):
     """将人工标注过的 Badcase 加入回归集；不接受自动生成的伪 gold。"""
     if not request.expected_answer.strip() or not any(item.strip() for item in request.reference_docs):
@@ -353,7 +362,7 @@ async def promote_badcase(badcase_id: int, request: BadcasePromotionRequest):
     return {"status": "PROMOTED", "case": case}
 
 
-@app.patch("/api/badcases/{badcase_id}")
+@app.patch("/api/badcases/{badcase_id}", dependencies=[Depends(require_admin_api_enabled)])
 async def update_badcase_status(badcase_id: int, request: BadcaseStatusRequest):
     if request.status == "PROMOTED":
         if not request.expected_answer.strip() or not any(item.strip() for item in request.reference_docs):

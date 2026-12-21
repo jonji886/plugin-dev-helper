@@ -140,9 +140,13 @@ def test_unknown_bundle_mapping_is_not_guessed(validator, tmp_path):
         "build/main.js": "",
         "src/main.ts": "document.querySelector('x');",
     }, main="build/main.js")
-    found = pairs(validator.validate_project(root))
+    result = validator.validate_project(root)
+    found = pairs(result)
     assert ("SCOPE_UNCERTAIN", "src/main.ts") in found
     assert ("KJL-VM-001", "src/main.ts") not in found
+    assert result.valid is False
+    assert result.as_dict()["validation_complete"] is False
+    assert result.as_dict()["incomplete_count"] >= 1
 
 
 def test_escape_and_symlink_references_are_not_read(validator, tmp_path):

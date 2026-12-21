@@ -7,6 +7,9 @@ services:
     ports:
       - "8000:8000"
     env_file: .env
+    environment:
+      # Disable session history, metrics and badcase management APIs on public deployment.
+      ADMIN_API_ENABLED: "false"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
@@ -34,6 +37,9 @@ services:
       MCP_PROJECT_VALIDATION_ENABLED: "false"
       # DNS rebinding 防护：默认放行本机，追加公网 Host（可经 .env 覆盖）
       MCP_ALLOWED_HOSTS: "${MCP_ALLOWED_HOSTS:-127.0.0.1:*,localhost:*,[::1]:*,124.223.217.62:*}"
+      # 入口收口：限流默认开启（公网）；令牌留空表示不鉴权，需要时在 .env 里设置。
+      MCP_RATE_LIMIT_PER_MINUTE: "${MCP_RATE_LIMIT_PER_MINUTE:-120}"
+      MCP_AUTH_TOKEN: "${MCP_AUTH_TOKEN:-}"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]

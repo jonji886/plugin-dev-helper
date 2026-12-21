@@ -32,6 +32,43 @@ def strip_comments(code: str) -> str:
     return COMMENT_PATTERN.sub(replace, code)
 
 
+def mask_string_literals(code: str) -> str:
+    """把字符串字面量的内容替换为空格（保留长度与换行），并从 API 扫描中排除。
+
+    为什么需要：插件里合法地「提到」一个不存在的 API 是常见的正确行为——
+    例如注释、错误消息、UI 文案里写「本 SDK 不存在 IDP.Miniapp.closeMiniapp」。
+    若把这些文本当成调用，诚实拒答反而会被判成幻觉（真实误判，已在 T09 复现）。
+    真实调用写在字符串之外，因此屏蔽字符串不会漏掉真正的用法。
+    已知边界：模板字符串里的 ${...} 表达式也会被一并屏蔽，属于宁可少报的选择。
+    """
+    characters = list(code)
+    index = 0
+    length = len(code)
+    while index < length:
+        char = code[index]
+        if char in {'"', "'", chr(96)}:
+            quote = char
+            index += 1
+            while index < length:
+                if code[index] == "\\":
+                    characters[index] = " "
+                    index += 1
+                    if index < length:
+                        if code[index] != "\n":
+                            characters[index] = " "
+                        index += 1
+                    continue
+                if code[index] == quote:
+                    index += 1
+                    break
+                if code[index] != "\n":
+                    characters[index] = " "
+                index += 1
+            continue
+        index += 1
+    return "".join(characters)
+
+
 def line_of(text: str, index: int) -> int:
     return text.count("\n", 0, index) + 1
 
@@ -171,7 +208,8 @@ class UsageValidator:
         raw_code = code or ""
         if len(raw_code) > 200_000:
             raw_code = raw_code[:200_000]
-        clean = strip_comments(raw_code)
+        # 先剥离注释，再屏蔽字符串内容：注释与文案里「提到」某个 API 不算调用。
+        clean = mask_string_literals(strip_comments(raw_code))
 
         issues: list[dict[str, Any]] = []
         checked: list[str] = []

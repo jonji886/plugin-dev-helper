@@ -81,8 +81,17 @@ class ValidationResult:
     def errors(self) -> list[Issue]:
         return [i for i in self.issues if i.severity == "CRITICAL" or i.severity == "HIGH"]
 
+    def incomplete_issues(self) -> list[Issue]:
+        """Issues that prevent the validator from claiming complete rule coverage."""
+        return [i for i in self.issues if i.code in {"SCOPE_UNCERTAIN", "SCOPE_UNREADABLE"}]
+
+    @property
+    def validation_complete(self) -> bool:
+        return not self.incomplete_issues()
+
     def as_dict(self) -> dict[str, Any]:
         errors = self.errors()
+        incomplete = self.incomplete_issues()
         by_severity: dict[str, int] = {}
         by_category: dict[str, int] = {}
         for issue in self.issues:
@@ -90,13 +99,16 @@ class ValidationResult:
             by_category[issue.category] = by_category.get(issue.category, 0) + 1
         return {
             "valid": self.valid,
+            "validation_complete": self.validation_complete,
             "issue_count": len(self.issues),
             "error_count": len(errors),
+            "incomplete_count": len(incomplete),
             "runtime_check": self.runtime_check,
             "summary": {
                 "by_severity": by_severity,
                 "by_category": by_category,
                 "repairable": sum(1 for i in self.issues if i.repairable),
+                "validation_complete": self.validation_complete,
                 **self.summary,
             },
             "issues": [i.to_dict() for i in self.issues],
@@ -143,9 +155,10 @@ class ProjectValidator:
         issues.extend(self._build_check(root))
 
         errors = [i for i in issues if i.severity in {"CRITICAL", "HIGH"}]
+        validation_complete = not any(i.code in {"SCOPE_UNCERTAIN", "SCOPE_UNREADABLE"} for i in issues)
         runtime_check = self._runtime_check(root, manifest)
         result = ValidationResult(
-            valid=not errors,
+            valid=not errors and validation_complete,
             issues=issues,
             runtime_check=runtime_check,
             summary={
@@ -790,8 +803,39 @@ class ProjectValidator:
 
     @staticmethod
     def _vm_modifies_return(text: str) -> bool:
-        # 粗略：IDP 调用后链式赋值，例如 `IDP.x().y =` 或 `result.prop =`
-        return bool(re.search(r"IDP\.[A-Za-z0-9_.]+\(\)\.[A-Za-z0-9_]+\s*=", text))
+        """检测 VM 直接修改 IDP 返回对象（KJL-VM-004）。
+
+        覆盖三种真实写法：
+        1. 链式赋值：IDP.x().prop = ...
+        2. 先接住再赋值：const items = await IDP.x(); items[0].prop = ...
+        3. 遍历时改元素（最常见）：items.map(item => { item.prop = ... })
+           —— 旧实现只认第 1 种，导致「在 map 里修改返回对象」被漏检（真实失败：T15）。
+        """
+        if re.search(r"IDP\.[A-Za-z0-9_.]+\(\)\.[A-Za-z0-9_]+\s*=", text):
+            return True
+
+        derived = {
+            match.group(1)
+            for match in re.finditer(
+                r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:await\s+)?IDP\.[A-Za-z0-9_.]+\s*\(",
+                text,
+            )
+        }
+        if not derived:
+            return False
+        for name in derived:
+            escaped = re.escape(name)
+            if re.search(rf"\b{escaped}\s*\[\s*[^\]]+\]\s*\.\s*[A-Za-z_$][\w$]*\s*=(?!=)", text):
+                return True
+            for match in re.finditer(
+                rf"\b{escaped}\s*\.\s*(?:map|forEach)\s*\(\s*(?:async\s*)?\(?\s*([A-Za-z_$][\w$]*)",
+                text,
+            ):
+                callback_param = match.group(1)
+                body = text[match.end():match.end() + 400]
+                if re.search(rf"\b{re.escape(callback_param)}\s*\.\s*[A-Za-z_$][\w$]*\s*=(?!=)", body):
+                    return True
+        return False
 
     @staticmethod
     def _vm_promise_without_catch(text: str) -> bool:

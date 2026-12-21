@@ -1,0 +1,65 @@
+{
+  "id": "FLOW-HOST-003",
+  "title": "manifest 加载与宿主诊断",
+  "version_applicability": "酷家乐云设计工具宿主 + 本地 HTTP Server（loadApp 注入开发模式）",
+  "sources": [
+    {
+      "type": "doc",
+      "path": "docs/rag/工具插件代码结构.md",
+      "anchor": "3. manifest.json配置"
+    },
+    {
+      "type": "experiment",
+      "path": "demos/host-flow-test-20261221",
+      "note": "本仓库真实宿主实验样例（读取两个定制模型、点击选中通过）"
+    },
+    {
+      "type": "sdk",
+      "symbols": [
+        "IDP.Miniapp.view.defaultFrame",
+        "IDP.Miniapp.view.defaultFrame.resize"
+      ]
+    }
+  ],
+  "claim": "宿主只通过 manifest.json 的 frame/main 定位 UI 与 VM 文件；入口必须位于插件目录内且真实存在。注入用 __miniappUtils.enableDev() + loadApp(name, manifestUrl)，manifestUrl 的端口必须与 npm start 实际端口一致。HTTPS 宿主页加载 http://localhost 资源会触发浏览器「本地网络访问」权限提示，需人工允许；窗口高度需由 resize 显式设置，固定值不等于自适应。",
+  "entities": [
+    "IDP.Miniapp.view.defaultFrame",
+    "IDP.Miniapp.view.defaultFrame.resize"
+  ],
+  "positive": {
+    "files": {
+      "manifest.json": "{\n  \"name\": \"flow-host\",\n  \"version\": \"0.1.0\",\n  \"frame\": \"page.html\",\n  \"main\": \"vm.js\"\n}\n",
+      "page.html": "<!DOCTYPE html>\n<html lang=\"zh-CN\"><body><pre id=\"out\"></pre><script src=\"page.js\"></script></body></html>\n",
+      "page.js": "const out = document.getElementById('out');\nwindow.addEventListener('message', (event) => {\n  const data = event.data;\n  if (data && data.action === 'ready') out.textContent = 'ready';\n});\n",
+      "vm.js": "\"use strict\";\nconst frame = IDP.Miniapp.view.defaultFrame;\nframe.mount(IDP.Miniapp.view.mountPoints.main);\nconst layout = IDP.UI.computeLayout();\nframe.resize(layout.windowWidth, Math.min(layout.windowHeight, 600));\nframe.postMessage({ action: 'ready' }, '*');\n",
+      "package.json": "{\n  \"name\": \"flow-host\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": { \"start\": \"node dev-server.js\" }\n}\n",
+      "dev-server.js": "\"use strict\";\nconst http = require('node:http');\nconst fs = require('node:fs');\nconst path = require('node:path');\nconst types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };\n\nhttp.createServer((req, res) => {\n  res.setHeader('Access-Control-Allow-Origin', '*');\n  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');\n  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');\n  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }\n  const name = (req.url || '/').split('?')[0].replace(/^\\//, '') || 'manifest.json';\n  fs.readFile(path.join(__dirname, name), (error, buffer) => {\n    if (error) { res.writeHead(404); return res.end('Not found'); }\n    res.writeHead(200, { 'Content-Type': types[path.extname(name)] || 'application/octet-stream' });\n    res.end(buffer);\n  });\n}).listen(8080);\n"
+    },
+    "expect": {
+      "max_severity": "MEDIUM",
+      "codes_absent": [
+        "KJL-MANIFEST-001",
+        "KJL-MANIFEST-002",
+        "KJL-MANIFEST-003",
+        "KJL-MANIFEST-006"
+      ]
+    }
+  },
+  "negative": {
+    "rationale": "manifest 的 main 指向不存在的文件：宿主加载时才会报 404，静态校验必须提前挡住。",
+    "files": {
+      "manifest.json": "{\n  \"name\": \"flow-host-bad\",\n  \"version\": \"0.1.0\",\n  \"frame\": \"page.html\",\n  \"main\": \"dist/main.js\"\n}\n",
+      "page.html": "<!DOCTYPE html>\n<html lang=\"zh-CN\"><body><script src=\"page.js\"></script></body></html>\n",
+      "page.js": "window.addEventListener('message', () => {});\n",
+      "vm.js": "\"use strict\";\nconst frame = IDP.Miniapp.view.defaultFrame;\nframe.mount(IDP.Miniapp.view.mountPoints.main);\n",
+      "package.json": "{\n  \"name\": \"flow-host-bad\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": { \"start\": \"node dev-server.js\" }\n}\n",
+      "dev-server.js": "\"use strict\";\nconst http = require('node:http');\nhttp.createServer((req, res) => {\n  res.setHeader('Access-Control-Allow-Origin', '*');\n  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }\n  res.writeHead(200); res.end('ok');\n}).listen(8080);\n"
+    },
+    "expect": {
+      "codes_present": [
+        "KJL-MANIFEST-003"
+      ],
+      "any_of": true
+    }
+  }
+}

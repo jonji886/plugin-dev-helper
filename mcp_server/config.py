@@ -19,6 +19,15 @@ def _positive_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+def _non_negative_int(name: str, default: int) -> int:
+    """允许 0 的整数配置（0 常用来显式关闭某项能力）。"""
+    try:
+        value = int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+    return value if value >= 0 else default
+
+
 def _positive_float(name: str, default: float) -> float:
     try:
         value = float(os.getenv(name, str(default)))
@@ -61,11 +70,21 @@ class MCPSettings:
     max_example_chars: int
     max_code_chars: int
     max_candidates: int
+    # 检索证据扩展：命中类型时带回其引用的关键证据（0 = 关闭）
+    max_related_evidence: int
+    # 符号固定：查询里点名且索引内唯一的符号优先排序（0 = 关闭）
+    max_pinned_symbols: int
+    # 文档锚定：流程/概念类问题补一篇最相关文档（0 = 关闭）
+    doc_anchor_enabled: int
     telemetry_enabled: bool
     tool_timeout_seconds: float
     default_sdk_version: str
     allowed_hosts: tuple[str, ...]
     allowed_origins: tuple[str, ...]
+    # 公网入口保护：auth_token 为空表示不启用鉴权（保持既有公开演示可用）；
+    # rate_limit_per_minute 为 0 表示关闭限流。两者都不是多租户权限体系。
+    auth_token: str = ""
+    rate_limit_per_minute: int = 0
     # 本地实例可校验本机工程；公网实例应显式禁用路径读取工具。
     project_validation_enabled: bool = True
     # 放在新增字段尾部并提供默认值，兼容旧的直接构造调用方。
@@ -101,6 +120,10 @@ def get_mcp_settings() -> MCPSettings:
         max_example_chars=_positive_int("MCP_MAX_EXAMPLE_CHARS", 4000),
         max_code_chars=_positive_int("MCP_MAX_CODE_CHARS", 20000),
         max_candidates=_positive_int("MCP_MAX_CANDIDATES", 5),
+        # 0 是合法取值（关闭），因此不能用 _positive_int 的「<=0 取默认」语义。
+        max_related_evidence=_non_negative_int("MCP_MAX_RELATED_EVIDENCE", 3),
+        max_pinned_symbols=_non_negative_int("MCP_MAX_PINNED_SYMBOLS", 2),
+        doc_anchor_enabled=_non_negative_int("MCP_DOC_ANCHOR_ENABLED", 1),
         rules_path=Path(os.getenv("MCP_RULES_PATH", str(project_root / "rules" / "kujiale"))),
         telemetry_enabled=_env_flag("MCP_TELEMETRY_ENABLED", True),
         tool_timeout_seconds=_positive_float("MCP_TOOL_TIMEOUT_SECONDS", 30.0),
@@ -108,4 +131,9 @@ def get_mcp_settings() -> MCPSettings:
         project_validation_enabled=_env_flag("MCP_PROJECT_VALIDATION_ENABLED", local_host),
         allowed_hosts=_csv_list("MCP_ALLOWED_HOSTS", DEFAULT_ALLOWED_HOSTS),
         allowed_origins=_csv_list("MCP_ALLOWED_ORIGINS", ()),
+        # 公网默认给一个宽松上限，避免脚本刷接口；本地默认不限流。
+        auth_token=os.getenv("MCP_AUTH_TOKEN", "").strip(),
+        rate_limit_per_minute=_positive_int(
+            "MCP_RATE_LIMIT_PER_MINUTE", 0 if local_host else 120
+        ),
     )

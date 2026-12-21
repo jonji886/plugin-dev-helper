@@ -1,4 +1,5 @@
 import asyncio
+import os
 import json
 import tempfile
 import unittest
@@ -51,6 +52,16 @@ class FakeAgentRunner:
 
 
 class ApiTests(unittest.TestCase):
+    def setUp(self):
+        self._previous_admin_api_enabled = os.environ.get("ADMIN_API_ENABLED")
+        os.environ["ADMIN_API_ENABLED"] = "true"
+
+    def tearDown(self):
+        if self._previous_admin_api_enabled is None:
+            os.environ.pop("ADMIN_API_ENABLED", None)
+        else:
+            os.environ["ADMIN_API_ENABLED"] = self._previous_admin_api_enabled
+
     def test_chat_returns_structured_citations_and_clear_all_removes_sessions(self):
         previous_runner = main.agent_runner
         previous_metrics_store = main.metrics_store

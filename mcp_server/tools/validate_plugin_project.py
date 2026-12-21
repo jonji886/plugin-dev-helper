@@ -62,11 +62,20 @@ def register(mcp, container) -> None:
                 typecheck_status = "PASSED"
             payload["typecheck_status"] = typecheck_status
             payload["build_status"] = "NOT_RUN"
-            payload["status"] = "ok" if result.valid else "invalid"
-            payload["message"] = (
-                "项目校验通过（本地静态）。" if result.valid
-                else f"发现 {payload['error_count']} 个错误 / 共 {payload['issue_count']} 条问题，请按要求修复后复核。"
-            )
+            if not result.validation_complete:
+                payload["status"] = "incomplete"
+                payload["message"] = (
+                    f"校验不完整：有 {payload['incomplete_count']} 项源码作用域/依赖无法确认；"
+                    "不能将该结果视为通过，需补齐入口映射或人工复核。"
+                )
+            elif not result.valid:
+                payload["status"] = "invalid"
+                payload["message"] = (
+                    f"发现 {payload['error_count']} 个错误 / 共 {payload['issue_count']} 条问题，请按要求修复后复核。"
+                )
+            else:
+                payload["status"] = "ok"
+                payload["message"] = "项目校验通过（本地静态）。"
             return payload
 
         return container.telemetry.guarded(

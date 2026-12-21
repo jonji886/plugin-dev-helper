@@ -111,6 +111,17 @@ def create_app(settings: MCPSettings | None = None,
 
     app.routes.insert(0, Route("/health", health, methods=["GET"]))
     app.routes.insert(0, Route("/ready", ready, methods=["GET"]))
+
+    # 入口收口：可选 Bearer 鉴权 + 每 IP 限流。默认关闭，靠环境变量启用，
+    # 因此不会破坏既有客户端；但它只是粗粒度保护，不能替代网关鉴权与 HTTPS。
+    from mcp_server.hardening import AccessControlMiddleware, RateLimiter
+
+    app.add_middleware(
+        AccessControlMiddleware,
+        protected_path=settings.streamable_http_path,
+        auth_token=settings.auth_token,
+        limiter=RateLimiter(limit_per_minute=settings.rate_limit_per_minute),
+    )
     setattr(app, "plugin_container", resolved_container)
     return app
 

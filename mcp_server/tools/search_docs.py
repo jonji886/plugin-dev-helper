@@ -72,12 +72,49 @@ def register(mcp, container) -> None:
                     if not item.get("sdk_version") or item.get("sdk_version") == sdk_version
                 ]
 
+            # 符号固定：查询里点名的符号先排到最前，再做证据扩展。
+            # 顺序很重要：先固定，扩展才有正确的挂载点（问 X 的依赖，得先有 X）。
+            from mcp_server.services.symbol_pin import pin_symbols
+
+            results = pin_symbols(
+                container.knowledge,
+                query,
+                results,
+                limit=settings.max_pinned_symbols,
+                content_chars=settings.max_search_content_chars,
+            )
+
+            # 文档锚定：流程/概念类问题确保带回最相关的一篇文档（仅在结果里没有文档时）。
+            from mcp_server.services.doc_anchor import anchor_document
+
+            if settings.doc_anchor_enabled:
+                results = anchor_document(
+                    container.knowledge,
+                    query,
+                    results,
+                    content_chars=settings.max_search_content_chars,
+                )
+
+            # 证据扩展：命中类型时把它引用的关键证据一并带回。
+            # 主结果与排序不变，扩展项放在 related_evidence 并标注来源与角色，
+            # 便于调用方区分「检索命中」与「依赖补充」，也避免挤掉正常首条结果。
+            from mcp_server.services.evidence import expand_evidence
+
+            related = expand_evidence(
+                container.knowledge,
+                results,
+                limit=settings.max_related_evidence,
+                sdk_version=sdk_version,
+            )
+
             status = "ok" if results else "not_found"
             return {
                 "query": query,
                 "sdk_version": sdk_version,
                 "mode": mode,
                 **({"fallback_reason": fallback_reason} if fallback_reason else {}),
+                "related_evidence": related,
+                "related_count": len(related),
                 "status": status,
                 "result_count": len(results),
                 "results": results,
