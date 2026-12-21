@@ -66,6 +66,8 @@ class MCPSettings:
     default_sdk_version: str
     allowed_hosts: tuple[str, ...]
     allowed_origins: tuple[str, ...]
+    # 本地实例可校验本机工程；公网实例应显式禁用路径读取工具。
+    project_validation_enabled: bool = True
     # 放在新增字段尾部并提供默认值，兼容旧的直接构造调用方。
     rules_path: Path = field(
         default_factory=lambda: Path(__file__).resolve().parent.parent / "rules" / "kujiale"
@@ -78,8 +80,10 @@ def get_mcp_settings() -> MCPSettings:
 
     settings = get_settings()
     project_root = Path(__file__).resolve().parent.parent
+    host = os.getenv("MCP_HOST", "127.0.0.1")
+    local_host = host.strip().lower() in {"127.0.0.1", "localhost", "::1"}
     return MCPSettings(
-        host=os.getenv("MCP_HOST", "0.0.0.0"),
+        host=host,
         port=_positive_int("MCP_PORT", 8001),
         streamable_http_path=os.getenv("MCP_STREAMABLE_HTTP_PATH", "/mcp"),
         stateless_http=_env_flag("MCP_STATELESS_HTTP", True),
@@ -101,6 +105,7 @@ def get_mcp_settings() -> MCPSettings:
         telemetry_enabled=_env_flag("MCP_TELEMETRY_ENABLED", True),
         tool_timeout_seconds=_positive_float("MCP_TOOL_TIMEOUT_SECONDS", 30.0),
         default_sdk_version=os.getenv("MCP_DEFAULT_SDK_VERSION", ""),
+        project_validation_enabled=_env_flag("MCP_PROJECT_VALIDATION_ENABLED", local_host),
         allowed_hosts=_csv_list("MCP_ALLOWED_HOSTS", DEFAULT_ALLOWED_HOSTS),
         allowed_origins=_csv_list("MCP_ALLOWED_ORIGINS", ()),
     )

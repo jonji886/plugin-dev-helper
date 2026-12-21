@@ -1,0 +1,21 @@
+# 构建上下文排除项：两个 Dockerfile（deploy/Dockerfile、deploy/Dockerfile.mcp）
+# 只 COPY 后端源码与 data/hf_cache，前端由 deploy/frontend/Dockerfile 以独立上下文构建。
+# 目的：避免把 3+ GB 的 frontend/node_modules 送入构建上下文。
+
+frontend
+node_modules
+.venv
+venv
+.git
+tests
+benchmark
+demos
+docs
+.minimax
+.pytest_cache
+.ruff_cache
+.mypy_cache
+**/__pycache__
+*.pyc
+data/knowledge.bak-*
+data/chroma.bak-*

@@ -212,7 +212,7 @@ class KnowledgeService:
                 "description": definition.get("description", ""),
                 "parameters": [
                     {"name": p.get("name", ""), "type": p.get("type", ""),
-                     "optional": False, "description": ""}
+                     "optional": p.get("optional"), "description": p.get("description", "")}
                     for p in definition.get("parameters", []) or []
                 ],
                 "returnType": definition.get("return_type") or definition.get("returnType"),
@@ -296,8 +296,8 @@ class KnowledgeService:
             return PathResolution(found=False, symbol=symbol or "", confirmed_prefix=parts[0] if parts else "")
 
         node_id = parts[0]
-        entry: dict | None = None
-        type_entry: dict | None = None
+        entry: dict | None = self.get_entry(node_id)
+        type_entry: dict | None = self._type_container(entry)
         last_member: MemberRef | None = None
         owner_entry: dict | None = None
 

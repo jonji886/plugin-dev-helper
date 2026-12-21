@@ -9,9 +9,18 @@ from __future__ import annotations
 
 import threading
 from pathlib import Path
+from time import monotonic
 from typing import Any
 
 from mcp_server.services.common import citation, truncate
+
+
+class RetrievalUnavailable(Exception):
+    """检索后端暂不可用；reason 仅使用固定类别，不包含异常内容。"""
+
+    def __init__(self, reason: str):
+        self.reason = reason
+        super().__init__(reason)
 
 
 class RetrievalService:
@@ -23,6 +32,22 @@ class RetrievalService:
         self._store = None
         self._lock = threading.RLock()
         self._available: bool | None = None
+        self._retry_at: float | None = None
+        self._unavailable_reason = "index_unavailable"
+
+    _RETRY_SECONDS = 30.0
+
+    def _mark_unavailable(self, reason: str, *, reset_store: bool = False) -> None:
+        self._available = False
+        self._unavailable_reason = reason
+        self._retry_at = monotonic() + self._RETRY_SECONDS
+        if reset_store:
+            self._store = None
+
+    @property
+    def unavailable_reason(self) -> str:
+        with self._lock:
+            return self._unavailable_reason
 
     @property
     def store(self):
@@ -37,12 +62,19 @@ class RetrievalService:
             return self._store
 
     def is_available(self) -> bool:
-        if self._available is None:
-            try:
-                self._available = self.store.count() > 0
-            except Exception:
-                self._available = False
-        return self._available
+        with self._lock:
+            if self._available is False and (self._retry_at is None or monotonic() < self._retry_at):
+                return False
+            if self._available is None or self._available is False:
+                try:
+                    if self.store.count() > 0:
+                        self._available = True
+                        self._retry_at = None
+                    else:
+                        self._mark_unavailable("index_empty")
+                except (OSError, RuntimeError, ImportError):
+                    self._mark_unavailable("index_unavailable", reset_store=True)
+            return bool(self._available)
 
     def warmup(self) -> dict[str, Any]:
         try:
@@ -62,7 +94,21 @@ class RetrievalService:
                 boost_overview = self._boost_overview(query)
             except Exception:
                 boost_overview = False
-        return self.store.search_hybrid(query, top_k=top_k, boost_overview=boost_overview)
+        # 串行化后端调用，避免首次失败及退避到期时并发重复加载模型。
+        with self._lock:
+            if self._available is False:
+                raise RetrievalUnavailable(self._unavailable_reason)
+            try:
+                return self.store.search_hybrid(query, top_k=top_k, boost_overview=boost_overview)
+            except (OSError, RuntimeError, ImportError) as error:
+                # 词法索引与文档读取属于数据处理，不应伪装成检索后端故障。
+                tb = error.__traceback__
+                while tb is not None:
+                    if tb.tb_frame.f_code.co_name in {"_keyword_search", "keyword_score", "_load_knowledge_index"}:
+                        raise
+                    tb = tb.tb_next
+                self._mark_unavailable("search_unavailable", reset_store=True)
+                raise RetrievalUnavailable("search_unavailable") from None
 
     def enrich(self, results: list[dict], knowledge, content_chars: int) -> list[dict]:
         """把检索结果装配成带 citation 的结构化结果。"""

@@ -249,6 +249,19 @@ def test_aggregate_abstention_rate():
     assert agg["abstention_correct_rate"] == 0.5
 
 
+
+def test_aggregate_excludes_not_run_from_success_denominator():
+    from scripts.run_coding_agent_benchmark import CaseResult
+
+    completed = _res(success=True)
+    not_run = CaseResult(
+        case_id="T09", mode="mcp", run_index=0, success=False, latency_ms=0,
+        failure_type="NOT_RUN", extra={"run_status": "NOT_RUN"},
+    )
+    summary = aggregate([completed, not_run])
+    assert summary["task_success_rate"] == 1.0
+    assert summary["count"] == 1
+    assert summary["not_run_count"] == 1
 def _res(success=True, failure_type="", hallucination=False, abstain_expected=False,
          abstained=False) -> "object":
     from scripts.run_coding_agent_benchmark import CaseResult

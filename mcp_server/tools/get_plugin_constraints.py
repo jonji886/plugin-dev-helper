@@ -7,6 +7,10 @@ from typing import Annotated, Any
 from pydantic import Field
 
 
+# Bound the response if the rule catalogue grows unexpectedly.
+MAX_CONSTRAINTS = 1000
+
+
 def register(mcp, container) -> None:
     @mcp.tool(
         name="get_plugin_constraints",
@@ -28,7 +32,10 @@ def register(mcp, container) -> None:
                     "message": "当前 Guardrail 仅支持 kujiale 工具插件。",
                     "data": {"constraints": [], "required_patterns": [], "references": []},
                 }
-            rules = container.kujiale_rules.query(component, task, limit=8)
+            engine = container.kujiale_rules
+            component_key = (component or "all").strip().lower()
+            total_count = sum(rule.matches_scope(component_key) for rule in engine.rules())
+            rules = engine.query(component, task, limit=MAX_CONSTRAINTS)
             constraints = [rule.as_constraint() for rule in rules]
             required_patterns: list[str] = []
             references: list[str] = []
@@ -47,6 +54,8 @@ def register(mcp, container) -> None:
                     "component": component,
                     "task": task,
                     "constraints": constraints,
+                    "total_count": total_count,
+                    "truncated": len(constraints) < total_count,
                     "required_patterns": required_patterns,
                     "references": references,
                 },

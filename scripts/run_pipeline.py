@@ -8,7 +8,12 @@ import time
 import json
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from dotenv import load_dotenv
+
+load_dotenv(PROJECT_ROOT / ".env")
 
 from sdk_parser import SDKParser
 from knowledge_builder import KnowledgeBuilder, GraphBuilder

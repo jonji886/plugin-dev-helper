@@ -3,7 +3,13 @@
   "version": "1.0.0",
   "description": "插件开发 AI Agent - SDK 知识库",
   "private": true,
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
+  },
   "dependencies": {
     "@manycore/idp-sdk": "^1.83.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

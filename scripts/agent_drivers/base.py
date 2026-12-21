@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -72,6 +73,86 @@ class BenchmarkDriver:
 
     def produce(self, case, mode: str, workspace: Path) -> dict[str, str]:
         raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# 实验条件（arm）
+# ---------------------------------------------------------------------------
+
+MODE_BASELINE = "baseline"                  # 无 MCP、无 SDK 上下文（模型先验，弱基线）
+MODE_STRONG_BASELINE = "strong-baseline"    # 无 MCP，但自带 SDK 类型声明与文档并被要求跑类型检查
+MODE_MCP = "mcp"                            # 接入 Plugin Dev Helper MCP
+MODE_ORDER = (MODE_BASELINE, MODE_STRONG_BASELINE, MODE_MCP)
+
+# 任务不得使用 MCP 的条件；其余条件必须能访问 MCP。
+NO_MCP_MODES = (MODE_BASELINE, MODE_STRONG_BASELINE)
+
+# 强基线上下文包在隔离工作区内的位置（与线上 MCP 使用同一份 SDK 类型声明与文档）。
+CONTEXT_SDK_DIR = Path("node_modules") / "@manycore" / "idp-sdk"
+CONTEXT_DOCS_DIR = Path("docs")
+CONTEXT_PACK_SENTINEL = CONTEXT_SDK_DIR / "index.d.ts"
+
+
+def resolve_modes(mode_arg: str) -> list[str]:
+    """把 --mode 参数解析为条件列表；顺序固定，报告列顺序随之稳定。"""
+    if mode_arg == "both":
+        return [MODE_BASELINE, MODE_MCP]
+    if mode_arg == "all":
+        return list(MODE_ORDER)
+    return [mode_arg]
+
+
+def context_pack_present(workspace: Path) -> bool:
+    return (Path(workspace) / CONTEXT_PACK_SENTINEL).is_file()
+
+
+def install_context_pack(workspace: Path, sdk_dir: Path, docs_dir: Path,
+                         base_tsconfig: Path | None = None) -> list[str]:
+    """把 SDK 类型声明与开发文档复制进工作区，并让 tsconfig 在工作区内自洽。
+
+    fixture 的 tsconfig 以 `../tsconfig.base.json` 和 `../../../node_modules/...` 引用仓库内的文件；
+    复制到隔离工作区后这两个引用都悬空（等价于「未安装 SDK」）。强基线代表「开发者已 npm install
+    SDK」的真实环境，因此把基础编译选项内联进 tsconfig，并让 SDK 引用指向工作区内的类型声明，
+    使类型检查可以直接运行。返回复制进来的相对路径。
+    """
+    workspace = Path(workspace)
+    copied: list[str] = []
+    for source_dir, target_dir in ((sdk_dir, CONTEXT_SDK_DIR), (docs_dir, CONTEXT_DOCS_DIR)):
+        if not Path(source_dir).is_dir():
+            continue
+        for item in sorted(Path(source_dir).rglob("*")):
+            if not item.is_file() or "node_modules" in item.relative_to(source_dir).parts:
+                continue
+            relative = target_dir / item.relative_to(source_dir)
+            target = workspace / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(item.read_text(encoding="utf-8", errors="ignore"), encoding="utf-8")
+            copied.append(str(relative))
+
+    tsconfig_path = workspace / "tsconfig.json"
+    if tsconfig_path.is_file():
+        config = json.loads(tsconfig_path.read_text(encoding="utf-8"))
+        if base_tsconfig and base_tsconfig.is_file():
+            base = json.loads(base_tsconfig.read_text(encoding="utf-8"))
+            compiler_options = dict(base.get("compilerOptions") or {})
+            compiler_options.update(config.get("compilerOptions") or {})
+            config["compilerOptions"] = compiler_options
+        config.pop("extends", None)
+        config["files"] = [f"./{CONTEXT_PACK_SENTINEL.as_posix()}"]
+        tsconfig_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return copied
+
+
+def strong_baseline_note(tsc_cmd: str | None) -> str:
+    """强基线的环境说明：写进 task_prompt.md，是本条件的处理变量（treatment）之一。"""
+    check_command = f"{tsc_cmd} --noEmit -p tsconfig.json" if tsc_cmd else "npx tsc --noEmit -p tsconfig.json"
+    return (
+        "\n## 环境说明\n\n"
+        "- 本工程已包含插件 SDK 的类型声明（`node_modules/@manycore/idp-sdk/index.d.ts`）"
+        "和开发文档（`docs/`），可直接阅读。\n"
+        "- 本任务不可访问任何 MCP 工具；SDK 用法以工程内的类型声明为准。\n"
+        f"- 完成后必须运行类型检查 `{check_command}`，并修复到无错误后再交付。\n"
+    )
 
 
 def copy_tree(src: Path, dst: Path) -> None:

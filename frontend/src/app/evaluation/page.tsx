@@ -7,6 +7,8 @@ import { Badcase } from "@/types/chat";
 export default function EvaluationPage() {
   const [cases, setCases] = useState<Badcase[]>([]);
   const [error, setError] = useState("");
+  const [expectedAnswers, setExpectedAnswers] = useState<Record<number, string>>({});
+  const [referenceDocs, setReferenceDocs] = useState<Record<number, string>>({});
 
   const refresh = async () => {
     try {
@@ -27,8 +29,23 @@ export default function EvaluationPage() {
   }, []);
 
   const changeStatus = async (id: number, status: Badcase["status"]) => {
-    await updateBadcase(id, status);
-    await refresh();
+    try {
+      let annotation: { expectedAnswer: string; referenceDocs: string[] } | undefined;
+      if (status === "PROMOTED") {
+        const expectedAnswer = (expectedAnswers[id] || "").trim();
+        const sources = (referenceDocs[id] || "").split(",").map((value) => value.trim()).filter(Boolean);
+        if (!expectedAnswer || sources.length === 0) {
+          setError("晋升前请填写人工确认的标准答案和至少一个正确来源 ID（逗号分隔）。");
+          return;
+        }
+        annotation = { expectedAnswer, referenceDocs: sources };
+      }
+      setError("");
+      await updateBadcase(id, status, annotation);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   return (
@@ -49,7 +66,29 @@ export default function EvaluationPage() {
               <td className="whitespace-nowrap px-4 py-3 text-xs">{item.model || "-"}<br />{item.prompt_version || "-"}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-zinc-500">{item.created_at ? new Date(item.created_at).toLocaleString("zh-CN") : "-"}</td>
               <td className="px-4 py-3"><span className="rounded bg-zinc-100 px-2 py-1 text-xs dark:bg-zinc-800">{item.status}</span></td>
-              <td className="whitespace-nowrap px-4 py-3"><button onClick={() => void changeStatus(item.id, "PROMOTED")} disabled={item.status === "PROMOTED"} className="mr-2 rounded bg-blue-600 px-2 py-1 text-xs text-white disabled:opacity-40">Promote</button><button onClick={() => void changeStatus(item.id, "IGNORED")} className="rounded border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700">Ignore</button></td>
+              <td className="min-w-64 px-4 py-3">
+                <textarea
+                  aria-label={"标准答案 " + item.id}
+                  value={expectedAnswers[item.id] || ""}
+                  onChange={(event) => setExpectedAnswers((previous) => ({ ...previous, [item.id]: event.target.value }))}
+                  placeholder="人工确认的标准答案（必填）"
+                  disabled={item.status === "PROMOTED"}
+                  className="mb-2 w-full rounded border border-zinc-300 bg-transparent px-2 py-1.5 text-xs dark:border-zinc-700"
+                  rows={2}
+                />
+                <input
+                  aria-label={"正确来源 " + item.id}
+                  value={referenceDocs[item.id] || ""}
+                  onChange={(event) => setReferenceDocs((previous) => ({ ...previous, [item.id]: event.target.value }))}
+                  placeholder="正确来源 ID，多个用逗号分隔（必填）"
+                  disabled={item.status === "PROMOTED"}
+                  className="mb-2 w-full rounded border border-zinc-300 bg-transparent px-2 py-1.5 text-xs dark:border-zinc-700"
+                />
+                <div className="flex gap-2">
+                  <button onClick={() => void changeStatus(item.id, "PROMOTED")} disabled={item.status === "PROMOTED"} className="rounded bg-blue-600 px-2 py-1 text-xs text-white disabled:opacity-40">标注并晋升</button>
+                  <button onClick={() => void changeStatus(item.id, "IGNORED")} className="rounded border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700">忽略</button>
+                </div>
+              </td>
             </tr>)}</tbody>
           </table>
           {cases.length === 0 && <p className="p-8 text-center text-sm text-zinc-500">暂无 badcase</p>}

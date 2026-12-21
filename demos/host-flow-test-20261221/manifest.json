@@ -1,0 +1,6 @@
+{
+  "name": "方案数据查看器测试",
+  "version": "0.1.0",
+  "frame": "page.html",
+  "main": "vm.js"
+}

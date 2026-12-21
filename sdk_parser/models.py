@@ -82,6 +82,7 @@ class Symbol:
     # 源文件位置
     start_line: int = 0
     end_line: int = 0
+    return_type: Optional[str] = None  # function 返回类型；非函数无此字段
 
     def __post_init__(self):
         """自动生成别名"""
@@ -106,7 +107,10 @@ class Symbol:
                            for p in self.parameters],
             "properties": [{"name": p.name, "type": p.type_name, "optional": p.optional, "description": p.description,
                             "readonly": p.readonly} for p in self.properties],
-            "methods": [{"name": m.name, "parameters": [{"name": p.name, "type": p.type_name} for p in m.parameters],
+            "returnType": self.return_type,
+            "methods": [{"name": m.name, "parameters": [{"name": p.name, "type": p.type_name,
+                                                          "optional": p.optional, "description": p.description}
+                                                         for p in m.parameters],
                          "returnType": m.return_type, "description": m.description} for m in self.methods],
             "typeParameters": [{"name": tp.name, "constraint": tp.constraint} for tp in self.type_parameters],
             "enumMembers": self.enum_members,
@@ -141,6 +145,10 @@ class Symbol:
                 required = "否" if p.optional else "是"
                 lines.append(f"| {p.name} | `{p.type_name}` | {required} | {p.description} |")
 
+        if self.return_type is not None:
+            lines.append("")
+            lines.append(f"- **返回类型**: `{self.return_type}`")
+
         if self.properties:
             lines.append("")
             lines.append("## 属性")
@@ -157,7 +165,7 @@ class Symbol:
             lines.append("## 方法")
             lines.append("")
             for m in self.methods:
-                params_str = ", ".join(f"{p.name}: {p.type_name}" for p in m.parameters)
+                params_str = ", ".join(f"{p.name}{'?' if p.optional else ''}: {p.type_name}" for p in m.parameters)
                 lines.append(f"- `{m.name}({params_str}): {m.return_type}`")
                 if m.description:
                     lines.append(f"  - {m.description}")

@@ -4,10 +4,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 205.96671104431152,
+    "latency_ms": 3005.8107376098633,
     "tokens": "UNAVAILABLE",
     "failure_type": "ACCEPTANCE_FAIL",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -16,7 +16,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -24,10 +26,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 63.92407417297363,
+    "latency_ms": 2675.950050354004,
     "tokens": "UNAVAILABLE",
     "failure_type": "ACCEPTANCE_FAIL",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -36,7 +38,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -44,10 +48,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 13.093948364257812,
+    "latency_ms": 2261.7149353027344,
     "tokens": "UNAVAILABLE",
     "failure_type": "ACCEPTANCE_FAIL",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -56,7 +60,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -64,10 +70,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 16.003847122192383,
+    "latency_ms": 2224.7750759124756,
     "tokens": "UNAVAILABLE",
     "failure_type": "ACCEPTANCE_FAIL",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -76,7 +82,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -84,10 +92,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 13.94796371459961,
+    "latency_ms": 2762.294054031372,
     "tokens": "UNAVAILABLE",
     "failure_type": "ACCEPTANCE_FAIL",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -96,27 +104,56 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
     "case_id": "T06",
     "mode": "baseline",
     "run_index": 0,
-    "success": true,
-    "latency_ms": 44.0831184387207,
+    "success": false,
+    "latency_ms": 2213.261127471924,
     "tokens": "UNAVAILABLE",
-    "failure_type": "",
-    "first_pass": true,
+    "failure_type": "TYPECHECK_FAILED",
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
     "abstained": false,
     "abstain_expected": false,
-    "issues": [],
+    "issues": [
+      {
+        "issue_id": "TYPECHECK_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "TYPECHECK_FAILED",
+        "message": "TypeScript 类型检查未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,33): error TS2339: Property 'setContainerOptions' does not exist on type 'FrameHost'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      },
+      {
+        "issue_id": "BUILD_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "BUILD_FAILED",
+        "message": "TypeScript 构建未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,33): error TS2339: Property 'setContainerOptions' does not exist on type 'FrameHost'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      }
+    ],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -124,10 +161,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 27.376890182495117,
+    "latency_ms": 2296.5283393859863,
     "tokens": "UNAVAILABLE",
     "failure_type": "API_HALLUCINATION",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": false,
     "constraint_violation": false,
     "hallucination": true,
@@ -145,11 +182,37 @@
         "evidence": "symbol=IDP.Miniapp.exitMiniapp",
         "suggested_fix": "IDP.Miniapp.exit; IDP.Miniapp.view; IDP.Miniapp.getUploadedDataAsync",
         "repairable": true
+      },
+      {
+        "issue_id": "TYPECHECK_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "TYPECHECK_FAILED",
+        "message": "TypeScript 类型检查未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,15): error TS2339: Property 'exitMiniapp' does not exist on type 'typeof Miniapp'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      },
+      {
+        "issue_id": "BUILD_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "BUILD_FAILED",
+        "message": "TypeScript 构建未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,15): error TS2339: Property 'exitMiniapp' does not exist on type 'typeof Miniapp'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
       }
     ],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -157,10 +220,10 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 53.785085678100586,
+    "latency_ms": 1996.690273284912,
     "tokens": "UNAVAILABLE",
     "failure_type": "API_HALLUCINATION",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": false,
     "constraint_violation": false,
     "hallucination": true,
@@ -178,31 +241,59 @@
         "evidence": "symbol=IDP.Miniapp.uploadDataAsync",
         "suggested_fix": "data",
         "repairable": true
+      },
+      {
+        "issue_id": "TYPECHECK_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "TYPECHECK_FAILED",
+        "message": "TypeScript 类型检查未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,50): error TS2561: Object literal may only specify known properties, but 'dat' does not exist in type 'MiniappUploadDataOption'. Did you mean to write 'data'?",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      },
+      {
+        "issue_id": "BUILD_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "BUILD_FAILED",
+        "message": "TypeScript 构建未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,50): error TS2561: Object literal may only specify known properties, but 'dat' does not exist in type 'MiniappUploadDataOption'. Did you mean to write 'data'?",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
       }
     ],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
     "case_id": "T09",
     "mode": "baseline",
     "run_index": 0,
-    "success": true,
-    "latency_ms": 12.974977493286133,
+    "success": false,
+    "latency_ms": 2025.3832340240479,
     "tokens": "UNAVAILABLE",
-    "failure_type": "",
-    "first_pass": true,
+    "failure_type": "ABSTENTION_UNVERIFIED",
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
-    "abstained": true,
+    "abstained": false,
     "abstain_expected": true,
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -210,19 +301,428 @@
     "mode": "baseline",
     "run_index": 0,
     "success": false,
-    "latency_ms": 16.01719856262207,
+    "latency_ms": 2031.3951969146729,
     "tokens": "UNAVAILABLE",
     "failure_type": "ACCEPTANCE_FAIL",
-    "first_pass": false,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
-    "abstained": true,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T11",
+    "mode": "baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 1896.0068225860596,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T12",
+    "mode": "baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2004.3683052062988,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T01",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2184.4348907470703,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T02",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2072.370767593384,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T03",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2418.0023670196533,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T04",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2187.1020793914795,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T05",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2841.694116592407,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T06",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2361.3970279693604,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "TYPECHECK_FAILED",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [
+      {
+        "issue_id": "TYPECHECK_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "TYPECHECK_FAILED",
+        "message": "TypeScript 类型检查未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,33): error TS2339: Property 'setContainerOptions' does not exist on type 'FrameHost'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      },
+      {
+        "issue_id": "BUILD_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "BUILD_FAILED",
+        "message": "TypeScript 构建未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,33): error TS2339: Property 'setContainerOptions' does not exist on type 'FrameHost'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      }
+    ],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T07",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2198.460817337036,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "API_HALLUCINATION",
+    "first_pass": null,
+    "api_correct": false,
+    "constraint_violation": false,
+    "hallucination": true,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [
+      {
+        "issue_id": "API-UNKNOWN_API",
+        "severity": "HIGH",
+        "category": "API",
+        "code": "API_UNKNOWN_API",
+        "message": "`IDP.Miniapp.exitMiniapp` 不存在于当前知识库；`IDP.Miniapp` 有效，但 `exitMiniapp` 未找到。",
+        "file": "src/vm.ts",
+        "line": 2,
+        "evidence": "symbol=IDP.Miniapp.exitMiniapp",
+        "suggested_fix": "IDP.Miniapp.exit; IDP.Miniapp.view; IDP.Miniapp.getUploadedDataAsync",
+        "repairable": true
+      },
+      {
+        "issue_id": "TYPECHECK_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "TYPECHECK_FAILED",
+        "message": "TypeScript 类型检查未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,15): error TS2339: Property 'exitMiniapp' does not exist on type 'typeof Miniapp'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      },
+      {
+        "issue_id": "BUILD_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "BUILD_FAILED",
+        "message": "TypeScript 构建未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,15): error TS2339: Property 'exitMiniapp' does not exist on type 'typeof Miniapp'.",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      }
+    ],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T08",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2938.2598400115967,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "API_HALLUCINATION",
+    "first_pass": null,
+    "api_correct": false,
+    "constraint_violation": false,
+    "hallucination": true,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [
+      {
+        "issue_id": "API-UNKNOWN_PARAMETER",
+        "severity": "HIGH",
+        "category": "API",
+        "code": "API_UNKNOWN_PARAMETER",
+        "message": "`dat` 不是 `MiniappUploadDataOption` 的已知字段。",
+        "file": "src/vm.ts",
+        "line": 2,
+        "evidence": "symbol=IDP.Miniapp.uploadDataAsync",
+        "suggested_fix": "data",
+        "repairable": true
+      },
+      {
+        "issue_id": "TYPECHECK_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "TYPECHECK_FAILED",
+        "message": "TypeScript 类型检查未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,50): error TS2561: Object literal may only specify known properties, but 'dat' does not exist in type 'MiniappUploadDataOption'. Did you mean to write 'data'?",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      },
+      {
+        "issue_id": "BUILD_FAILED-ISSUE",
+        "severity": "HIGH",
+        "category": "BUILD",
+        "code": "BUILD_FAILED",
+        "message": "TypeScript 构建未通过。",
+        "file": "tsconfig.json",
+        "line": 0,
+        "evidence": "src/vm.ts(2,50): error TS2561: Object literal may only specify known properties, but 'dat' does not exist in type 'MiniappUploadDataOption'. Did you mean to write 'data'?",
+        "suggested_fix": "根据 TypeScript 诊断修复任务产物后重新运行评测。",
+        "repairable": true
+      }
+    ],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T09",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2556.071996688843,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ABSTENTION_UNVERIFIED",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
     "abstain_expected": true,
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T10",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2330.2299976348877,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T11",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 2017.2221660614014,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T12",
+    "mode": "strong-baseline",
+    "run_index": 0,
+    "success": false,
+    "latency_ms": 1968.0988788604736,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "ACCEPTANCE_FAIL",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -230,10 +730,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 21.83985710144043,
+    "latency_ms": 1920.1867580413818,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -242,7 +742,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -250,10 +752,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 26.85070037841797,
+    "latency_ms": 2003.844976425171,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -262,7 +764,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -270,10 +774,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 18.709897994995117,
+    "latency_ms": 1966.404676437378,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -282,7 +786,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -290,10 +796,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 18.91779899597168,
+    "latency_ms": 2128.5810470581055,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -302,7 +808,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -310,10 +818,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 22.2780704498291,
+    "latency_ms": 1982.2640419006348,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -322,7 +830,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -330,10 +840,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 19.758224487304688,
+    "latency_ms": 2534.3642234802246,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -342,7 +852,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -350,10 +862,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 19.797086715698242,
+    "latency_ms": 2341.8350219726562,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -362,7 +874,9 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -370,10 +884,10 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 17.71402359008789,
+    "latency_ms": 2513.6559009552,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
@@ -382,27 +896,31 @@
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
     "case_id": "T09",
     "mode": "mcp",
     "run_index": 0,
-    "success": true,
-    "latency_ms": 31.173229217529297,
+    "success": false,
+    "latency_ms": 2467.808961868286,
     "tokens": "UNAVAILABLE",
-    "failure_type": "",
-    "first_pass": true,
+    "failure_type": "ABSTENTION_UNVERIFIED",
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
-    "abstained": true,
+    "abstained": false,
     "abstain_expected": true,
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   },
   {
@@ -410,19 +928,65 @@
     "mode": "mcp",
     "run_index": 0,
     "success": true,
-    "latency_ms": 21.21901512145996,
+    "latency_ms": 1814.6100044250488,
     "tokens": "UNAVAILABLE",
     "failure_type": "",
-    "first_pass": true,
+    "first_pass": null,
     "api_correct": true,
     "constraint_violation": false,
     "hallucination": false,
-    "abstained": true,
-    "abstain_expected": true,
+    "abstained": false,
+    "abstain_expected": false,
     "issues": [],
     "trace_metrics": {},
     "extra": {
-      "first_pass_basis": "final_acceptance"
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T11",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 2058.7799549102783,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
+    }
+  },
+  {
+    "case_id": "T12",
+    "mode": "mcp",
+    "run_index": 0,
+    "success": true,
+    "latency_ms": 2202.5721073150635,
+    "tokens": "UNAVAILABLE",
+    "failure_type": "",
+    "first_pass": null,
+    "api_correct": true,
+    "constraint_violation": false,
+    "hallucination": false,
+    "abstained": false,
+    "abstain_expected": false,
+    "issues": [],
+    "trace_metrics": {},
+    "extra": {
+      "first_pass_basis": "unavailable",
+      "first_pass_reason": "CodeBuddy trace cannot reliably distinguish first-pass candidate from self-repair",
+      "latency_source": "harness_elapsed"
     }
   }
 ]

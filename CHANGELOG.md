@@ -6,7 +6,23 @@
 
 ## [Unreleased]
 
+### Fixed（2026-12-21）
+- 真实宿主案例驱动修复：规则默认不再静默截断；按 manifest 和可识别依赖区分 UI/VM/开发服务器，未知作用域给出告警；同一 API 的每个调用点均检查参数。
+- SDK 解析保留函数返回值与方法参数可选性；旧产物缺失证据时不猜测。指定未收录版本返回 `version_unavailable`；超长代码校验拒绝而非截断后冒充通过。需重建知识索引后才能使用新 SDK 元数据。
+- 向量检索故障时带原因降级并可恢复；本机 MCP 默认监听 loopback，公网部署默认不注册服务器路径校验工具。类型检查、构建和宿主验收状态分开。
+- 前端 Next.js / eslint-config-next 升级至 16.5.3；实际构建结果以本次验证记录为准。
+- 新增根目录 `.dockerignore`：构建上下文不再包含 `frontend/node_modules`（3.4 GB → 约 130 MB），`deploy/Dockerfile.mcp` 构建时间从数分钟降到秒级。
+- 线上 MCP 镜像已按本轮修复重建并切换（8 个知识工具、新知识索引）；旧镜像保留 `deploy-mcp:rollback-20261221` 以便回滚。同步 `data/` 到线上必须显式写完整目标路径，`rsync -a data/knowledge host:dest/` 会把目录落到 `dest/knowledge`。
+
+### Added（2026-12-21 下午）
+- 黄金集覆盖 `validate_plugin_project`（MCP-PV01–PV04，58 → 62 例）：`run_mcp_eval.py` 支持 `{repo_root}` 占位符；新增 `benchmark/fixtures/golden-plugin-invalid/` 与 `tests/test_golden_project_validation.py`（fixture 存在性 + 诚实性边界锁）。
+- `scripts/report_mcp_telemetry.py`：逐工具调用率/耗时报表（读 SQLite 遥测，本机与 `docker exec` 均可用），为 ADR-005 的可证伪删减条件提供数据机制；不新增公开 HTTP 端点。
+
 ### Added
+- **Benchmark 新增强基线条件** `strong-baseline`（`--mode strong-baseline` / `--mode all`）：无 MCP，工作区自带 SDK 类型声明与开发文档，tsconfig 在工作区内自洽，prompt 要求完成后运行类型检查。用于回答「把 SDK 直接交给 Agent 是否已经足够」；MCP 的增益须相对它评估。`verify_isolation` 同时校验各条件的 MCP 配置与上下文包，`metadata.arms` 记录三个条件的定义
+- **预登记的 MCP 价值假设** `mcp_value_hypothesis`（gain / neutral / risk），报告按假设分组（`hypotheses.json`）；新增任务 T11（不依赖 SDK 的纯逻辑任务，neutral）与 T12（三个同名 `exit()` 易混淆，risk），任务集 10 → 12，可解性验收 12/12
+- **统计与成本口径**：成功率附 Wilson 95% 置信区间，条件间差异附 Fisher 精确检验（双侧），写入 `statistics.json` 与 `comparison.md`；样本不足时明确写「不足以区分」。支持操作者实测 `timing.json`（耗时 / token，标注来源），并报告 MCP 调用次数与任务外新增文件数；未记录项保持 UNAVAILABLE
+- 新增对应测试：强基线工作区内容与工作区内类型检查、环境校验拒绝被污染的条件、Fisher / Wilson 数值、假设分组、成本缺失不估算、T12 干扰项可过类型检查但不通过验收
 - 新增 **CodeBuddy Agent Driver 抽象层** `scripts/agent_drivers/`（`base.py` 定义 `BenchmarkDriver` / `AgentRunResult` / `CodeBuddyConfig` / trace normalizer；`reference.py` 为确定性 stand-in；`codebuddy.py` 提供 `CodeBuddyManualDriver`（prepare/import 真实回灌）与 `CodeBuddyCLIDriver`（headless 不可采集时显式报错，不伪造）），把真实 Coding Agent 与 Benchmark Harness 解耦
 - `scripts/run_coding_agent_benchmark.py` 重构：新增 `--driver reference|codebuddy-manual|codebuddy-cli`、`--runs N`、隔离工作区（`results/workspaces/<mode>/<task>-r<run>`）、baseline/MCP 的 `.codebuddy/mcp.json` 切换、CodeBuddy trace → canonical schema 归一化、`--prepare/--import` 手动工作流，以及 `aggregate.json` / `per-task` / `Failure Analysis` / `comparison.md` / `metadata.json` 输出；不可得数据标记 UNAVAILABLE
 - **执行真实 CodeBuddy Baseline vs MCP 实验**（10 任务 × 2 条件 × 1 run/task，manual/import）：结果 `benchmark/results/codebuddy-20260921-155307/`（Task Success Rate 0.6 → 1.0，Hallucination 0.3 → 0.0，Abstention 0.5 → 1.0；token/cost/latency 标记 UNAVAILABLE）
@@ -15,6 +31,11 @@
 - 更新 `benchmark/README.md`：L2/L3 状态改为「已有真实轨迹 / 已执行（manual）」并记录真实 Baseline vs MCP 结果
 
 ### Changed
+- `validate_plugin_project` 现在扫描 manifest 指向的 build/dist 实际入口（其余生成依赖仍排除）；修复无效项目 MCP 响应错误读取 `error_count` 导致诊断丢失。
+- Coding Agent Benchmark 读取任务 typecheck/build 标记并执行真实 SDK TypeScript 检查/emit；构建失败阻断成功，注释不再满足源码断言，T05 校验完整 UI 消息通道，T09 拒答要求显式 trace。缺少源产物标 NOT_RUN 且不进成功率分母。
+- 对历史 CodeBuddy artifact 按新门禁离线重评：Baseline 4/10、MCP 10/10；未重新运行 Agent，结果另存 `benchmark/results/reevaluation-codebuddy-20261206.json`，原始历史文件不改。
+- LLM / 检索失败会返回结构化 `error_type`，API 指标不再把 fallback 错误答案记为成功；Badcase 晋升要求人工标准答案及正确来源，RAG Eval 与 Prompt A/B 共用回归集加载器。
+- 移除向量库导入时的强制 Hugging Face 离线默认；首次构建允许下载模型，缓存后可显式离线；本地与 CI 使用 `uv.lock`，Docker 使用从该锁导出的 hash-locked requirements 并单独固定 CPU Torch；Node engines 对齐锁定前端依赖。
 - `scripts/agent_drivers/reference.py` 承接原 harness 内 `ReferenceDriver`；旧 `ExternalDriver`（`--endpoint` stub）移除
 
 ### Added

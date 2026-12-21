@@ -19,7 +19,7 @@ def register(mcp, container) -> None:
     @mcp.tool(
         name="validate_plugin_project",
         description=(
-            "对完整插件工程目录做确定性校验：manifest / 结构 / 平台规则 / API 用法 / 构建。"
+            "对本机插件工程做静态校验：manifest / 结构 / 平台规则 / API 用法；可选类型检查，不执行项目构建。"
             "返回结构化 issue 列表（含 severity、category、code、file、line、evidence、suggested_fix）。"
             "确定性规则优先在本地校验；CORS / OPTIONS / HTTP 探活等宿主项标记 HOST_VALIDATION_REQUIRED。"
         ),
@@ -29,6 +29,12 @@ def register(mcp, container) -> None:
         sdk_version: Annotated[str, Field(description="目标 SDK 版本，例如 1.83.0；留空表示不校验版本")] = "",
     ) -> dict[str, Any]:
         def build() -> dict:
+            if sdk_version:
+                available = container.knowledge.sdk_versions()
+                if sdk_version not in available:
+                    return {"status": "version_unavailable", "valid": False, "issues": [],
+                            "sdk_version": sdk_version, "available_versions": available,
+                            "message": "目标 SDK 版本未收录，无法进行项目校验。"}
             root = Path(project_dir)
             if not root.exists() or not root.is_dir():
                 return {
@@ -45,10 +51,21 @@ def register(mcp, container) -> None:
                 )
             result = validator.validate_project(root)
             payload = result.as_dict()
+            codes = {issue.code for issue in result.issues}
+            if not validator.tsc_cmd or not (root / "tsconfig.json").exists():
+                typecheck_status = "SKIPPED"
+            elif "BUILD_RUN_ERROR" in codes:
+                typecheck_status = "ERROR"
+            elif "BUILD_FAILED" in codes:
+                typecheck_status = "FAILED"
+            else:
+                typecheck_status = "PASSED"
+            payload["typecheck_status"] = typecheck_status
+            payload["build_status"] = "NOT_RUN"
             payload["status"] = "ok" if result.valid else "invalid"
             payload["message"] = (
                 "项目校验通过（本地静态）。" if result.valid
-                else f"发现 {result.error_count} 个错误 / 共 {len(result.issues)} 条问题，请按要求修复后复核。"
+                else f"发现 {payload['error_count']} 个错误 / 共 {payload['issue_count']} 条问题，请按要求修复后复核。"
             )
             return payload
 

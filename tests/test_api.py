@@ -1,4 +1,5 @@
 import asyncio
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -165,6 +166,77 @@ class ApiTests(unittest.TestCase):
         finally:
             main.agent_runner = previous_runner
 
+
+
+    def test_badcase_promotion_requires_human_gold_annotation(self):
+        previous_metrics_store = main.metrics_store
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            dataset = root / "regression.json"
+            main.metrics_store = MetricsStore(root / "app.sqlite3", dataset)
+            main.metrics_store.record_request({
+                "request_id": "badcase-trace", "session_id": "session-1",
+                "query": "Which exit API?", "answer": "Wrong.Api", "status": "success",
+                "retrieved_documents": ["Wrong.Api"],
+            })
+            main.metrics_store.record_feedback("badcase-trace", False, "wrong source", "retrieval_wrong")
+            badcase_id = main.metrics_store.list_badcases()[0]["id"]
+
+            async def request():
+                transport = httpx.ASGITransport(app=main.app)
+                async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                    missing_gold = await client.patch(
+                        f"/api/badcases/{badcase_id}", json={"status": "PROMOTED"}
+                    )
+                    promoted = await client.patch(
+                        f"/api/badcases/{badcase_id}", json={
+                            "status": "PROMOTED",
+                            "expected_answer": "Use IDP.Miniapp.exit to exit the plugin.",
+                            "reference_docs": ["IDP.Miniapp.exit"],
+                        }
+                    )
+                    return missing_gold, promoted
+
+            try:
+                missing_gold, promoted = asyncio.run(request())
+                self.assertEqual(missing_gold.status_code, 422)
+                self.assertEqual(promoted.status_code, 200)
+                case = json.loads(dataset.read_text(encoding="utf-8"))[0]
+                self.assertEqual(case["reference_docs"], ["IDP.Miniapp.exit"])
+                self.assertNotIn("Wrong.Api", case["reference_docs"])
+            finally:
+                main.metrics_store = previous_metrics_store
+
+
+    def test_answer_fallback_with_error_type_is_recorded_as_failed_metric(self):
+        previous_runner = main.agent_runner
+        previous_metrics_store = main.metrics_store
+
+        class FailedAgentRunner(FakeAgentRunner):
+            def chat(self, query, session_id=None, request_id=None, images=None):
+                result = super().chat(query, session_id, request_id, images)
+                result["answer"] = "回答生成失败；以下是知识库兜底信息。"
+                result["error_type"] = "TimeoutError"
+                return result
+
+        main.agent_runner = FailedAgentRunner()
+        with tempfile.TemporaryDirectory() as directory:
+            main.metrics_store = MetricsStore(Path(directory) / "app.sqlite3")
+
+            async def request():
+                transport = httpx.ASGITransport(app=main.app)
+                async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                    response = await client.post("/api/chat", json={"query": "SDK 问题"})
+                    return response, await client.get("/api/metrics")
+
+            try:
+                response, metrics = asyncio.run(request())
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(metrics.json()["successful_requests"], 0)
+                self.assertEqual(metrics.json()["failed_requests"], 1)
+            finally:
+                main.agent_runner = previous_runner
+                main.metrics_store = previous_metrics_store
 
 if __name__ == "__main__":
     unittest.main()

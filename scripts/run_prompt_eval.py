@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from eval.ab_eval import evaluate_ab
+from eval.datasets import load_evaluation_dataset
 from app.model_router import ModelRouter
 from app.prompt_registry import PromptRegistry
 
@@ -44,6 +45,10 @@ def _run_metadata(args, cases: list[dict]) -> dict:
         "answer_context_max_chars": int(os.getenv("ANSWER_CONTEXT_MAX_CHARS", "6000")),
         "dataset_path": dataset_path.as_posix(),
         "dataset_sha256": _sha256(dataset_path),
+        "regression_dataset_path": Path(args.regression_dataset).as_posix(),
+        "regression_dataset_sha256": (
+            _sha256(Path(args.regression_dataset)) if Path(args.regression_dataset).exists() else "UNAVAILABLE"
+        ),
         "dataset_case_count": len(cases),
         "baseline_prompt_version": args.baseline,
         "candidate_prompt_version": args.candidate,
@@ -81,10 +86,11 @@ def main() -> int:
     parser.add_argument("--baseline", default="v1")
     parser.add_argument("--candidate", default="v2")
     parser.add_argument("--dataset", default="eval/test_data.json")
+    parser.add_argument("--regression-dataset", default="eval/regression_cases.json")
     parser.add_argument("--gate", default="eval/gate.json")
     parser.add_argument("--output", default="eval/prompt_eval_results.json")
     args = parser.parse_args()
-    cases = json.loads(Path(args.dataset).read_text(encoding="utf-8"))
+    cases = load_evaluation_dataset(Path(args.dataset), Path(args.regression_dataset))
     thresholds = json.loads(Path(args.gate).read_text(encoding="utf-8"))
     report = evaluate_ab(
         cases, args.baseline, args.candidate, thresholds,

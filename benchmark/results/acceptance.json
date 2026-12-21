@@ -140,6 +140,34 @@
         "missing": false
       },
       "verdict": "PASS"
+    },
+    {
+      "id": "T11",
+      "title": "不依赖 SDK 的纯逻辑任务（度量 MCP 额外开销）",
+      "category": "pure_logic",
+      "initial": {
+        "passed": false,
+        "non_vacuous": true
+      },
+      "solution": {
+        "passed": true,
+        "missing": false
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "T12",
+      "title": "易混淆的同名 API（多个 exit，按语义选择）",
+      "category": "namespace_collision",
+      "initial": {
+        "passed": false,
+        "non_vacuous": true
+      },
+      "solution": {
+        "passed": true,
+        "missing": false
+      },
+      "verdict": "PASS"
     }
   ]
 }

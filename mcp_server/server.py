@@ -29,7 +29,7 @@ INSTRUCTIONS = (
     "展开依赖用 get_related_symbols；找官方示例用 get_examples；"
     "涉及酷家乐工具插件时，开发前用 get_plugin_constraints，必要时用 get_plugin_scaffold，"
     "改完单段 API 代码可用 validate_api_usage 自检；"
-    "完成整个工程后，用 validate_plugin_project 做项目级确定性校验（结构 / manifest / 规则 / API / 构建）。"
+    "项目级校验须在项目所在机器运行，不可将远程服务路径当成客户端路径。"
     "声明可运行前，请自行用浏览器或 HTTP 客户端验证本地 HTTP Server 的 manifest/frame/main、CORS 与 OPTIONS 预检。"
     "查不到时会明确返回 not_found，不要臆造 API。"
 )
@@ -53,7 +53,7 @@ def create_mcp_server(settings: MCPSettings | None = None,
             allowed_origins=list(settings.allowed_origins),
         ),
     )
-    register_tools(mcp, resolved_container)
+    register_tools(mcp, resolved_container, project_validation_enabled=settings.project_validation_enabled)
     setattr(mcp, "plugin_container", resolved_container)
     return mcp
 
@@ -91,8 +91,8 @@ def create_app(settings: MCPSettings | None = None,
     mcp = create_mcp_server(settings, resolved_container)
     app = mcp.streamable_http_app()
 
-    # 默认放开跨域：未显式配置 MCP_ALLOWED_ORIGINS 时返回 Access-Control-Allow-Origin: *。
-    # MCP 走 Authorization Bearer，不使用 Cookie 凭证，故 allow_credentials=False 与通配符兼容。
+    # CORS 并非鉴权；公网实例必须独立配置访问控制及本机路径工具暴露策略。
+    # 未配置 MCP_ALLOWED_ORIGINS 时，为兼容已有客户端保持通配符。
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins) or ["*"],

@@ -1,6 +1,7 @@
 """MCP 工具级黄金评测执行器。
 
-针对 benchmark/mcp_golden.json 对 8 个 MCP 工具做确定性断言，
+针对 benchmark/mcp_golden.json 对已注册的 MCP 工具做确定性断言（本机默认含
+validate_plugin_project，共 9 个；公网部署为 8 个知识工具），
 不调用 LLM、不需要 Coding Agent，可直接在 CI 中运行。
 
 指标：
@@ -189,6 +190,21 @@ def stable_payload(payload: dict) -> str:
     return json.dumps(clean, ensure_ascii=False, sort_keys=True)
 
 
+def substitute_placeholders(value: Any) -> Any:
+    """展开参数中的 `{repo_root}` 占位符，使黄金集用例可跨机器复用。
+
+    目前仅用于 validate_plugin_project 的 project_dir（工具要求绝对路径，
+    黄金集 JSON 必须保持机器无关）。
+    """
+    if isinstance(value, str):
+        return value.replace("{repo_root}", str(ROOT))
+    if isinstance(value, dict):
+        return {k: substitute_placeholders(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [substitute_placeholders(v) for v in value]
+    return value
+
+
 class McpEvaluator:
     def __init__(self, repeat: int = 3):
         self.repeat = max(1, repeat)
@@ -260,6 +276,7 @@ class McpEvaluator:
         force = case.get("force", {}) or {}
         injection = case.get("inject_error") or {}
         arguments, restores = self._apply_force(case.get("arguments", {}), force)
+        arguments = substitute_placeholders(arguments)
 
         if injection:
             def boom(*_args, **_kwargs):
@@ -298,7 +315,9 @@ class McpEvaluator:
             # 后续步骤（如故障隔离验证）
             then = case.get("then")
             if then:
-                then_outcome, then_payload = await self._call(then["tool"], then.get("arguments", {}))
+                then_outcome, then_payload = await self._call(
+                    then["tool"], substitute_placeholders(then.get("arguments", {}))
+                )
                 then_failures = (
                     [f"后续 {then['tool']} 被拒绝，未验证故障隔离"]
                     if then_outcome == "rejected"

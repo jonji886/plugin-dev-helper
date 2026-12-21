@@ -13,7 +13,7 @@ rules:
       mode: require
       trigger: postMessage
     confidence: high
-    suggestion: '使用 window.parent.postMessage({ action: "..." }, "*") 将请求发送给 VM。'
+    suggestion: '使用 window.parent.postMessage({ type: "..." }, "*") 将请求发送给 VM。'
     references: [kujiale_plugin_runtime]
     keywords: [UI, VM, postMessage, action, 通信]
     required_patterns: [UI 使用 window.parent.postMessage 发送请求]

@@ -6,6 +6,8 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
+from mcp_server.tools.get_type import _versioned_knowledge
+
 
 def register(mcp, container) -> None:
     @mcp.tool(
@@ -21,8 +23,33 @@ def register(mcp, container) -> None:
         sdk_version: Annotated[str, Field(description="期望的 SDK 版本，留空表示不限")] = "",
     ) -> dict[str, Any]:
         def build() -> dict:
+            knowledge = container.knowledge
+            if sdk_version:
+                available_versions = knowledge.sdk_versions()
+                if sdk_version not in available_versions:
+                    return {
+                        "symbol": symbol, "language": language, "found": False,
+                        "status": "version_unavailable", "example_count": 0, "examples": [],
+                        "requested_sdk_version": sdk_version, "available_sdk_versions": available_versions,
+                        "sdk_version": sdk_version, "available_versions": available_versions,
+                        "message": f"知识库未收录 SDK v{sdk_version}，无法确认该版本的示例。",
+                    }
+                unfiltered = knowledge.resolve_deep(symbol)
+                knowledge = _versioned_knowledge(knowledge, sdk_version)
+                resolution = knowledge.resolve_deep(symbol)
+                # 主题可以没有符号记录；已知其他版本的符号不能冒充目标版本存在。
+                known_entries = ([unfiltered.entry] if unfiltered.found else unfiltered.ambiguous)
+                if not resolution.found and any(
+                    entry and entry.get("sdkVersion") for entry in known_entries
+                ):
+                    return {
+                        "symbol": symbol, "language": language, "status": "not_found",
+                        "found": False, "example_count": 0, "examples": [],
+                        "message": f"知识库中未找到 SDK v{sdk_version} 的符号 `{symbol}`。",
+                    }
+            else:
+                resolution = knowledge.resolve_deep(symbol)
             related: list[str] = []
-            resolution = container.knowledge.resolve_deep(symbol)
             if resolution.found:
                 related = [
                     str(ref)
@@ -32,13 +59,16 @@ def register(mcp, container) -> None:
             examples = container.examples.find(
                 symbol,
                 language=language,
-                knowledge=container.knowledge,
+                knowledge=knowledge,
                 related_symbols=related,
             )
             if sdk_version:
+                # 来源存在不等于版本适用；仅示例自身附带的版本可作为证据。
                 examples = [
-                    item for item in examples
+                    {**item, "version_verified": item.get("sdk_version") == sdk_version}
+                    for item in examples
                     if item.get("verified_source")
+                    and (not item.get("sdk_version") or item.get("sdk_version") == sdk_version)
                 ]
             return {
                 "symbol": symbol,

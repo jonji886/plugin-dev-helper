@@ -67,6 +67,36 @@ def _make_runtime(tmp_path, generate_files, max_repair_attempts=2):
     )
 
 
+def test_agent_artifact_paths_cannot_escape_workspace(tmp_path):
+    rt = _make_runtime(tmp_path, VALID_FILES)
+    workspace = tmp_path / "sandbox"
+    outside = tmp_path / "escape.txt"
+
+    with pytest.raises(ValueError, match="workspace"):
+        rt._write_files(str(workspace), {
+            "safe.txt": "must not be partially written",
+            "../escape.txt": "outside",
+        })
+    assert not (workspace / "safe.txt").exists()
+    assert not outside.exists()
+
+    with pytest.raises(ValueError, match="workspace"):
+        rt._write_files(str(workspace), {str(outside): "absolute path"})
+    assert not outside.exists()
+
+    workspace.mkdir(parents=True, exist_ok=True)
+    outside_dir = tmp_path / "outside"
+    outside_dir.mkdir()
+    link = workspace / "linked"
+    try:
+        link.symlink_to(outside_dir, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("directory symlinks are not available")
+    with pytest.raises(ValueError, match="workspace"):
+        rt._write_files(str(workspace), {"linked/payload.txt": "outside"})
+    assert not (outside_dir / "payload.txt").exists()
+
+
 def test_valid_plugin_completes_without_repair(tmp_path):
     rt = _make_runtime(tmp_path, VALID_FILES)
     task = rt.create_task("create a miniapp plugin", str(tmp_path / "ws"))
