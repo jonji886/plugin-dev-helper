@@ -22,7 +22,7 @@
 | Problem | 插件 SDK/文档分散、类型复杂、API 易幻觉、Agent 缺领域上下文、产出缺确定性验证 |
 | Knowledge | tree-sitter AST 解析 `*.d.ts` + 文档知识单元 + networkx 依赖图 |
 | RAG | 语义检索（Chroma + `all-MiniLM-L6-v2`）+ 词法打分（hybrid），LangGraph 编排，**系统装配可验证 Citation** |
-| MCP | 9 个只读工具，供宿主 IDE / Coding Agent 调用 SDK 查询与校验能力 |
+| MCP | 本机 9 个工具；公网默认 8 个知识/片段工具，项目目录校验仅在本机启用 |
 | Coding Agent | Project Validator（确定性）+ Task Runtime（状态机/Checkpoint/Resume/Artifact 版本）+ 有界 Repair Loop |
 | Reliability | LLM 输出不可信 → 瞬时错误 Retry + 确定性校验 + Build Gate → 通过 / 有界修复 / 拒绝，不把 Prompt 当可靠性边界 |
 | Evaluation | RAG Eval、Prompt A/B + 回归门禁、MCP L0/L1/L4、Agent 轨迹 L2、端到端 Benchmark L3 |
@@ -67,7 +67,7 @@ LangGraph 固定节点：意图识别 → 多轮问题重写 → hybrid 检索 �
 **Citation 由系统确定性装配**（依据检索结果 + 知识索引），不是 LLM 生成，并做 `citation_validity` 校验。
 
 ### 3. MCP for Coding Agents
-一个**只读** MCP Server（Streamable HTTP），把 SDK 查询与校验能力暴露给宿主 IDE / Coding Agent：
+一个 MCP Server（Streamable HTTP），把 SDK 查询与校验能力暴露给宿主 IDE / Coding Agent。项目目录校验会读取**服务进程所在机器**的本地文件，因此默认只在本机开放，不可将公网服务上的路径当成客户端路径：
 
 | 工具 | 作用 |
 |---|---|
@@ -154,7 +154,7 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
 | MCP L0（工具级） | 契约 / 边界 / not_found / 降级 / 幂等（58 条） | 否 | 已执行，GATE PASS | `python scripts/run_mcp_eval.py` |
 | MCP L1（多轮序列） | 跨步骤引用 / 指代传递（6 条） | 否 | 已执行，6/6 | `python scripts/run_mcp_sequences.py` |
 | Agent L2（轨迹） | 工具选择 F1 / 符号覆盖 / 冗余率 / 序列 / 拒答 | 否 | 已有真实轨迹 | `python scripts/check_agent_trace.py benchmark/traces/<run>.json` |
-| Agent E2E L3 | Baseline vs MCP 端到端任务成功率 | 是（真实 Agent） | 已执行（manual, 1 run/task）；First Pass = UNAVAILABLE | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare/--import` |
+| Agent E2E L3 | 弱基线 / 强基线 / MCP 端到端任务成功率 | 是（真实 Agent） | 弱基线与 MCP 已执行（manual, 1 run/task）；**强基线 NOT_RUN** | `python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare/--import --mode all` |
 | MCP L4（稳定性） | 多轮 × 工具 + 并发 + 故障恢复 + 状态泄漏 | 否 | 已执行，GATE PASS | `python scripts/check_mcp_stability.py` |
 
 核心成功判定使用**确定性指标**（Validator + acceptance + 轨迹评分），不以 LLM Judge 为准。
@@ -163,16 +163,17 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
 
 ## Real CodeBuddy Benchmark（Baseline vs MCP）
 
+> 条件说明：三个实验条件为弱基线 `baseline`、强基线 `strong-baseline` 与 `mcp`；下表的真实数据只覆盖弱基线与 MCP。
+
 > 原始 Agent artifacts：[`benchmark/results/codebuddy-20260921-155307/`](benchmark/results/codebuddy-20260921-155307)（保留历史数据） ·
 > 当前门禁下的离线重评：[`reevaluation-codebuddy-20261206.json`](benchmark/results/reevaluation-codebuddy-20261206.json) ·
 > 原始对比报告使用旧判分语义，不能再作为当前成功率依据。
 
 - **Agent**：CodeBuddy（本机 CLI 存在但无 headless 采集接口 → 采用 `manual / import` 驱动执行）
-- **设计**：同一 CodeBuddy、同一 task prompt、同一 fixture，唯一变量为是否可访问 Plugin Dev Helper MCP
-- **Baseline 隔离**：baseline 工作区**不写** `.codebuddy/mcp.json`；import 时对每个 baseline run 做
-  `verify_isolation`（检查工作区是否意外含 MCP 配置），检测到 MCP 则该 run 标记 `INVALID_ENVIRONMENT`
-  并**排除出正式 Baseline 聚合**。无法检查（工作区缺失）时隔离状态 `UNAVAILABLE`。
-- **任务**：10 个 · **重复**：1 run/task（**不声称统计稳定**；协议支持 `--runs N`）
+- **设计**：同一 CodeBuddy、同一任务 prompt、同一 fixture，三个条件只相差「能否访问 MCP」与「是否自带 SDK 上下文」：
+  弱基线 `baseline`（两者皆无）、强基线 `strong-baseline`（无 MCP，自带 SDK 类型声明与文档并被要求类型检查）、`mcp`。
+  已有真实数据只覆盖弱基线与 MCP，见下方「尚未验证：强基线」。
+- **任务**：历史实验 10 个 · **重复**：1 run/task（**不声称统计稳定**；协议支持 `--runs N`）。当前任务集 12 个。
 - **Evaluator**：确定性 ProjectValidator + TypeScript typecheck/build + acceptance；真实 LLM Judge 不参与最终判分
 
 | Metric | Baseline | MCP | Delta |
@@ -186,6 +187,13 @@ timeout），exit_code ≠ 0 即 `BUILD_FAILED` 并阻断交付；**未配置 bu
 | Latency / Token | UNAVAILABLE | UNAVAILABLE | — |
 
 > 以上是对已保存 CodeBuddy artifacts 的**离线重评**，不是重新运行 Agent；baseline 4/10，MCP 10/10。新门禁执行 SDK TypeScript typecheck/build、平台/API 规则和任务验收；T05 错消息通道、T06 类型错误被判失败，T09 必须有明确拒答 trace。原始历史聚合未覆盖，见上方独立重评 JSON。
+
+> **统计边界**：这是同任务、各一次的历史产物离线重评，样本量小且观测可能配对；不据此宣称总体效果显著或真实成功率。下表仅描述这 10 个历史任务的结果，需进一步完成强基线与重复试验。
+
+> **尚未验证：强基线**。上表只有弱基线（无 MCP、无 SDK 上下文）。更简单的替代方案是「把 SDK 类型声明与文档
+> 直接放进工程，让 Agent 自己读并跑类型检查」（`strong-baseline` 条件）。该条件的 harness 与环境校验已实现，
+> 但**还没有真实 Agent 数据**，所以目前只能声称「MCP 优于没有 SDK 知识的 Agent」，不能声称「MCP 优于把 SDK 交给 Agent」。
+> 新增的 T11（不依赖 SDK 的纯逻辑任务）、T12（同名 `exit()` 易混淆）同样待执行。
 
 > **First Pass Success Rate = UNAVAILABLE**：当前 CodeBuddy 真实轨迹无法可靠区分「首次候选实现」
 > 与「后续自修复」，因此**不把 Final Success 当作 First Pass**，也**不伪造**该指标。
@@ -222,7 +230,15 @@ cp .env.example .env          # 首次构建需保持 Hugging Face 在线，缓�
 cd frontend && npm run dev
 ```
 
-**MCP Server**（Streamable HTTP，默认 `http://127.0.0.1:8001/mcp`）：
+**MCP Server**（Streamable HTTP，默认只监听 `127.0.0.1:8001`）：
+
+本机默认启用 `validate_plugin_project`；部署到公网时 `MCP_PROJECT_VALIDATION_ENABLED=false` 禁止暴露服务器本地路径工具。`MCP_HOST=0.0.0.0` 默认关闭该工具，除非显式启用。Host/CORS 检查并非鉴权；现有公网 HTTP 不加密，勿发送源码、客户数据或凭据。项目静态校验返回 `typecheck_status`、`build_status=NOT_RUN` 和宿主验证状态，构建及 HTTP/CORS/OPTIONS 必须另行执行。指定未收录的 SDK 版本返回 `version_unavailable`。升级解析器后需重建知识索引；旧索引里缺失的参数可选性标记为未知，不应猜测。
+
+**线上更新（`deploy/`）**：`docker compose build mcp && docker compose up -d --no-deps mcp`，只重建 MCP 服务，不动 backend/frontend 与其他项目容器。同步源码与知识库时注意两点：`rsync -a dirA dirB host:dest/` 只保留各源目录的最后一段路径（`data/knowledge` 会落成 `dest/knowledge`），需要显式写出完整目标路径；线上目录不要用 `--delete` 镜像同步。根目录 `.dockerignore` 已排除 `frontend`、`tests`、`benchmark` 等目录，避免每次构建传输数 GB 的 `node_modules`。
+
+**真实宿主示例：** [`demos/host-flow-test-20261221/`](demos/host-flow-test-20261221/) 是一次实验样例，不是生产插件。其真实宿主曾验证读取两个模型及点击选中；嵌套模型、空方案、其他环境和自动高度未验证。本机启动样例后，还需用户自行完成酷家乐宿主验收。
+
+**启动本机 MCP：**
 
 ```bash
 .venv/bin/python -m mcp_server
@@ -249,11 +265,12 @@ MCP 客户端配置示例：
 **跑真实 Coding Agent Benchmark（manual）**：
 
 ```bash
-# 1) 准备隔离工作区（baseline 不写 MCP 配置；mcp 写 .codebuddy/mcp.json）
-.venv/bin/python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare --runs 1 --mode both
+# 1) 准备隔离工作区（三个条件：baseline 不含 MCP 与 SDK 上下文；strong-baseline 自带 SDK 类型声明与文档；
+#    mcp 写 .codebuddy/mcp.json）
+.venv/bin/python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --prepare --runs 1 --mode all
 # 2) 在真实 CodeBuddy 中逐一对每个 workspace 执行任务并保存 vm.ts（MCP 条件会真实调用 MCP）
-# 3) 回灌并评估 + 生成 aggregate / per-task / failure analysis / comparison.md
-.venv/bin/python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --import --runs 1 --mode both
+# 3) 回灌并评估 + 生成 aggregate / statistics / hypotheses / per-task / failure analysis / comparison.md
+.venv/bin/python scripts/run_coding_agent_benchmark.py --driver codebuddy-manual --import --runs 1 --mode all
 ```
 
 ---
@@ -294,6 +311,10 @@ deploy/              Docker 镜像与 Compose
 
 - Fixture 为最小 TypeScript 工程，不等价于真实宿主插件运行环境。
 - 真实 CodeBuddy Benchmark 为 **1 run/task（manual）**，样本量小，不代表统计稳定；协议支持 `--runs N`（推荐 3）。
+  成功率附 Wilson 95% 置信区间，条件间差异附 Fisher 精确检验（见 `statistics.json`）；样本不足时报告写「不足以区分」。
+- **强基线条件（`strong-baseline`）尚无真实 Agent 数据**：现有结论只说明 MCP 优于「没有 SDK 知识的 Agent」，
+  不说明 MCP 优于「把 SDK 类型声明与文档直接交给 Agent」。任务集由本项目作者设计，每个任务在运行前登记了
+  MCP 价值假设（gain / neutral / risk），新增的 T11 / T12 待执行。
 - **First Pass Success 因 CodeBuddy 轨迹无法区分首次候选实现与自修复，标记 UNAVAILABLE**，不做任何估算或伪造。
 - CodeBuddy 的 token / cost / latency 无法程序化获取，标记 `UNAVAILABLE`。
 - baseline 是否完全禁用全局 MCP 取决于 CodeBuddy 配置合并行为（已在 metadata 披露；import 时做 `verify_isolation` 校验）。
