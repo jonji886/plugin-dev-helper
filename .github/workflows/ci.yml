@@ -28,10 +28,13 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --extra dev
       - run: npm ci
+      - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/run_pipeline.py
       # 用 pytest 跑全量：unittest discover 只收集 TestCase 子类，会漏掉仓库里大量
       # pytest 风格（函数级）的测试，导致 CI 绿但覆盖远弱于本地。
+      # 顺序说明：部分测试对真实构建的知识索引断言（test_flow_knowledge_units、
+      # test_search_evidence_expansion、test_search_symbol_pin_and_anchor），必须在
+      # run_pipeline 之后执行；索引缺失时它们显式 SKIPPED，不静默通过。
       - run: .venv/bin/python -m pytest tests/ -q
-      - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/run_pipeline.py
       - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/check_retrieval_gate.py
       # MCP 工具级黄金评测：确定性断言，不调用 LLM，依赖上一步构建的 data/knowledge + data/graph + data/chroma
       - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/run_mcp_eval.py --repeat 3

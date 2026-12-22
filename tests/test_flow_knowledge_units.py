@@ -20,6 +20,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+pytestmark = pytest.mark.skipif(
+    not (ROOT / "data" / "knowledge" / "_index.json").is_file(),
+    reason="需要已构建的知识库（data/knowledge）；先运行 scripts/run_pipeline.py。CI 中本测试在知识流水线后执行。",
+)
+
 from mcp_server.config import get_mcp_settings  # noqa: E402
 from mcp_server.runtime import build_container  # noqa: E402
 from mcp_server.services.knowledge import KnowledgeService  # noqa: E402
