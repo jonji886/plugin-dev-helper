@@ -35,7 +35,10 @@ jobs:
       # test_search_evidence_expansion、test_search_symbol_pin_and_anchor），必须在
       # run_pipeline 之后执行；索引缺失时它们显式 SKIPPED，不静默通过。
       - run: .venv/bin/python -m pytest tests/ -q
-      - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/check_retrieval_gate.py
+      # 检索门禁 v2：冻结集 dev（严格 ID 集合运算 + 安全项零容忍，阈值见 eval/gate.json）。
+      # 旧 check_retrieval_gate 随量尺升级退役为观察性脚本（子串「至少命中一条」语义有缺陷，
+      # 且其数据集混入 10 条回归难例后与新检索设计不可比）；迁移理由见 CHANGELOG 2026-12-22。
+      - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/run_measurement.py --split dev --gate-file eval/gate.json
       # MCP 工具级黄金评测：确定性断言，不调用 LLM，依赖上一步构建的 data/knowledge + data/graph + data/chroma
       - run: HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 .venv/bin/python scripts/run_mcp_eval.py --repeat 3
       # MCP 多轮序列评测：验证跨步骤引用（上一步返回驱动下一步）

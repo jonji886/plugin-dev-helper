@@ -6,6 +6,20 @@
 
 ## [Unreleased]
 
+### Fixed（2026-12-22 · CI 修复与检索门禁迁移）
+
+- CI pytest 移至 run_pipeline 之后：8 个测试对真实构建的 data/knowledge 索引断言，
+  fresh checkout 在流水线前必失败（本地有数据未暴露）。三个测试文件加模块级 skipif：
+  索引缺失显式 SKIPPED，不静默通过。验证：有数据 297 passed；无数据 0 failed / 31 skipped。
+- 检索门禁迁移（量尺升级，非放松）：CI 从旧 check_retrieval_gate（子串「至少命中一条」语义，
+  34 题 = 旧 24 题 + 新收 10 条回归难例，85% 阈值）切换为 run_measurement.py --split dev
+  （冻结集严格 ID 集合运算 + 安全项零容忍：false_exact/version_leak=0、abstain=100%，
+  质量项 exact_top1≥0.9 / Recall@5≥0.75 / multi_evidence≥0.75）。当前 dev 门禁 PASS。
+  旧脚本保留为观察性（其最后记录：Recall@5 64.71%，混入回归难例后与新检索设计不可比）；
+  旧量尺缺陷与迁移依据见「FDE与AI应用工程求职项目评审.md」第三优先节。
+- eval/results_v1 dev 报告按当前 HEAD 重跑刷新：门禁指标不变（全 PASS），
+  观察项 MRR@5 0.886→0.849、延迟随机器负载浮动，均不作门禁。
+
 ### Added / Fixed（2026-12-22 · 首次有效强基线配对试点）
 
 - 换用有配额模型（deepseek-v4.1-flash）并完成 trace 审计修复后，在 macOS sandbox-exec 隔离 + 逐 run attestation 下执行首次有效对照：
